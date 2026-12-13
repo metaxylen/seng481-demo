@@ -9,7 +9,8 @@ recordings in the team drive folder and everybody keeps a local copy in this fol
 - **Synthetic (default on a fresh clone):** run `python -m eval.make_synthetic_wer_set` on a Mac. It
   reads the `reference` column and creates `tr_01.wav` ... `en_10.wav` with the macOS voices
   (`say`). Machine voices are clean and slow, so the WER of this set is optimistic. It only proves
-  that the script runs end to end.
+  that the script runs end to end. The `eval/results/wer.csv` committed with T-26 comes from
+  this synthetic set, not from human recordings.
 - **Human (what the report needs):** teammates record the same sentences and replace the files.
 
 ## Recording the human set
@@ -32,4 +33,4 @@ Whisper writes numbers as digits ("15 aralık", "200 words"), while the referenc
 because that is what was said. `normalize_text` does not convert between the two, so every clip
 with a number counts digit-versus-word differences as errors. This raises WER for both models. If the
 team wants a cleaner number, write numbers as digits in `references.csv` (the sentences with numbers
-are tr_02, tr_05, tr_06, tr_07, tr_08, en_02, en_05, en_06, en_08, en_09) before the final run.
+are tr_02, tr_05, tr_06, tr_07, tr_08, tr_09, en_02, en_05, en_06, en_07, en_08, en_09) before the final run.
