@@ -33,6 +33,7 @@ function takeJoinError(): string | null {
 
 const fieldBase =
   "w-full rounded-lg border border-line bg-page px-4 text-fg " +
+  "focus-visible:border-amber focus-visible:outline-offset-1 " +
   "placeholder:text-muted transition-colors hover:border-muted " +
   "aria-[invalid=true]:border-danger";
 const fieldClass = fieldBase + " h-12 text-base";
@@ -94,6 +95,10 @@ export function JoinForm() {
       noValidate
       className="flex w-full flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:p-8"
     >
+      <div className="-mx-6 -mt-6 flex items-center justify-between border-b border-line px-6 py-4 sm:-mx-8 sm:-mt-8 sm:px-8">
+        <h2 className="text-2xl font-semibold tracking-tight">Join a room</h2>
+        <span className="text-sm text-muted">No sign-up</span>
+      </div>
       {noRecorder ? (
         <p
           role="alert"
@@ -223,9 +228,12 @@ export function JoinForm() {
 
       <button
         type="submit"
-        className="h-12 min-h-11 rounded-lg bg-amber px-6 text-base font-bold text-page transition-[background-color,transform] hover:bg-amber/90 active:scale-[0.98]"
+        className="group flex h-14 items-center justify-center gap-3 rounded-xl bg-amber px-6 text-lg font-bold text-page shadow-[inset_0_-3px_0_rgb(0_0_0/0.14)] transition-[background-color,transform] hover:bg-[#f5b752] active:scale-[0.98]"
       >
         Join room
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 10h12M11 5l5 5-5 5" />
+        </svg>
       </button>
     </form>
   );

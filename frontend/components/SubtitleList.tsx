@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SpeakerChip } from "@/components/SpeakerChip";
+import { SpeakerChip, speakerTint, TINT_BG, TINT_TEXT } from "@/components/SpeakerChip";
 import { formatTime } from "@/lib/subtitles";
 import type { SubtitleLine } from "@/lib/roomState";
 
@@ -28,55 +28,76 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
       role="log"
       aria-live="polite"
       aria-label="Live subtitles"
-      className="min-h-0 flex-1 scroll-smooth overflow-y-auto overscroll-contain"
+      // Older lines fade out under the top bar, like a caption roll.
+      className="caption-roll min-h-0 flex-1 scroll-smooth overflow-y-auto overscroll-contain"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-8 px-5 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end gap-6 px-4 pb-6 pt-16 sm:gap-8 sm:px-10 sm:pb-10">
         {lines.length === 0 ? (
-          <p className="max-w-md text-xl text-muted">
-            Nobody has spoken yet. Hold the button below and say something.
-          </p>
+          <div className="flex flex-col items-start gap-4 border-l-2 border-line py-2 pl-5">
+            <span className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.18em] text-muted">
+              <span aria-hidden="true" className="size-2 rounded-full bg-line" />
+              Standing by
+            </span>
+            <p className="max-w-md text-xl text-soft sm:text-2xl">
+              Nobody has spoken yet. Hold the button below and say something.
+            </p>
+          </div>
         ) : null}
         {lines.map((line, i) => {
-          // The newest line is the live one: full-strength text and the amber marker.
-          // Earlier lines step down to the soft tier so the eye stays at the bottom.
-          const newest = i === lines.length - 1;
+          // The newest line is the live one: biggest, full-strength text, solid speaker rule.
+          // The two before it step down to the soft tier; anything older goes quiet.
+          const age = lines.length - 1 - i;
+          const newest = age === 0;
+          const tint = speakerTint(line.speakerName, line.own);
+          const tone = newest ? "text-fg" : age <= 2 ? "text-soft" : "text-muted";
           return (
             <article
               key={line.id}
-              // Your own lines sit to the right on a raised surface, like your side of a chat.
-              className={`line-in flex gap-3 sm:gap-4 ${line.own ? "ml-8 sm:ml-24" : ""}`}
+              className={
+                "line-in relative grid grid-cols-[3px_1fr] gap-x-4 sm:gap-x-6 " +
+                (line.own ? "rounded-r-xl bg-surface/70 py-3 pr-4 sm:py-4 sm:pr-6" : "")
+              }
             >
               <span
                 aria-hidden="true"
-                className={`w-[3px] shrink-0 self-stretch rounded-full transition-colors duration-500 ${newest ? "bg-amber" : "bg-transparent"}`}
+                className={`row-span-3 rounded-full transition-opacity duration-500 ${TINT_BG[tint]} ${newest ? "opacity-100" : "opacity-35"}`}
               />
-              <div className={`min-w-0 flex-1 ${line.own ? "rounded-xl bg-raised px-4 py-3" : ""}`}>
-                <header className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
-                  <SpeakerChip name={line.speakerName} own={line.own} />
-                  <span className="font-bold text-soft">
-                    {line.speakerName}
-                    {line.own ? " (you)" : ""}
+              <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-base">
+                <SpeakerChip name={line.speakerName} own={line.own} size="sm" />
+                <span className={`font-bold ${TINT_TEXT[tint]}`}>
+                  {line.speakerName}
+                  {line.own ? " (you)" : ""}
+                </span>
+                {line.sourceLanguage && line.language && line.sourceText ? (
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-sm font-semibold tracking-wide text-muted"
+                  >
+                    {line.sourceLanguage.toUpperCase()} → {line.language.toUpperCase()}
                   </span>
-                  <time className="tabular-nums text-muted">{formatTime(line.ts)}</time>
-                </header>
-                <p
-                  className={
-                    "mt-2 text-2xl font-bold leading-snug transition-colors duration-500 [overflow-wrap:anywhere] " +
-                    "sm:text-[2.125rem] sm:leading-tight " +
-                    (newest ? "text-fg" : "text-soft")
-                  }
-                >
-                  {line.text}
-                </p>
-                {line.sourceText ? (
-                  <p className="mt-2 text-base text-muted [overflow-wrap:anywhere]">
-                    <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-sm font-bold">
-                      {(line.sourceLanguage ?? "").toUpperCase()}
-                    </span>
-                    {line.sourceText}
-                  </p>
                 ) : null}
-              </div>
+                <time className="ml-auto text-sm tabular-nums text-muted">{formatTime(line.ts)}</time>
+              </header>
+              <p
+                className={
+                  "col-start-2 mt-2 font-bold [overflow-wrap:anywhere] transition-[color,font-size] duration-500 " +
+                  tone +
+                  " " +
+                  (newest
+                    ? "text-[1.625rem] leading-[1.22] sm:text-[2.625rem] sm:leading-[1.12] sm:tracking-[-0.01em]"
+                    : "text-xl leading-snug sm:text-[1.75rem] sm:leading-[1.25]")
+                }
+              >
+                {line.text}
+              </p>
+              {line.sourceText ? (
+                <p className="col-start-2 mt-2 flex items-baseline gap-2 text-base text-muted [overflow-wrap:anywhere]">
+                  <span className="shrink-0 rounded border border-line px-1.5 font-display text-sm font-semibold tracking-wide">
+                    {(line.sourceLanguage ?? "").toUpperCase()}
+                  </span>
+                  <span>{line.sourceText}</span>
+                </p>
+              ) : null}
             </article>
           );
         })}

@@ -239,6 +239,89 @@ h3 {
   animation-delay: 0.4s;
 }
 
+
+/* The caption roll: older lines fade out under the top bar, like a caption crawl on air.
+   A mask on the scroller, not a coloured gradient: only the text fades. */
+.caption-roll {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 4.5rem);
+}
+
+/* The "on air" dot: a soft blink, like a tally light. */
+@keyframes live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: live-dot 1.6s ease-in-out infinite;
+}
+
+/* Join page preview: a little level meter beside the person speaking. */
+@keyframes level {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.level-bar {
+  transform-origin: bottom;
+  animation: level 900ms ease-in-out infinite;
+}
+
+.level-bar:nth-child(2) {
+  animation-delay: -300ms;
+}
+
+.level-bar:nth-child(3) {
+  animation-delay: -600ms;
+}
+
+.level-bar:nth-child(4) {
+  animation-delay: -150ms;
+}
+
+/* Join page preview: the translated line types itself out once, then a caret blinks. */
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.type-in {
+  animation: type-in 1400ms steps(32, end) both;
+}
+
+.caret {
+  animation: caret 1s step-end infinite;
+}
+
+/* A faint measuring grid behind the join page: hairlines only, like a studio monitor. */
+.studio-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .line-in,
   .recap-in,
@@ -246,7 +329,11 @@ h3 {
   .bridge-line,
   .tick,
   .skeleton,
-  .dot-blink {
+  .dot-blink,
+  .live-dot,
+  .level-bar,
+  .type-in,
+  .caret {
     animation: none;
   }
 

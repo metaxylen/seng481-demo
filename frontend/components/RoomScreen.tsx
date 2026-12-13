@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MeetingEndedPanel } from "@/components/MeetingEndedPanel";
 import { ParticipantList } from "@/components/ParticipantList";
@@ -11,6 +12,7 @@ import { SubtitleList } from "@/components/SubtitleList";
 import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
 import { BACKEND_HTTP_URL } from "@/lib/config";
+import { languageLabel } from "@/lib/languages";
 import { buildTranscriptUrl } from "@/lib/transcriptUrl";
 import type { RecordedAudio } from "@/lib/useRecorder";
 import type { RoomApi } from "@/lib/useRoomSocket";
@@ -29,8 +31,8 @@ const STATUS_TEXT = {
 
 // Quiet secondary actions in the top bar; the talk button is the only loud control.
 const quietButton =
-  "flex min-h-11 items-center rounded-lg border border-line px-4 text-base font-bold text-soft " +
-  "transition-colors hover:border-muted hover:text-fg";
+  "flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-line px-3 text-base " +
+  "font-bold text-soft transition-colors hover:border-muted hover:bg-raised hover:text-fg md:px-4";
 
 /** No tts_audio this long after a translation means read-aloud is not working (T-25). */
 const TTS_WAIT_MS = 10_000;
@@ -165,33 +167,51 @@ export function RoomScreen({
     );
   }
 
+  const transcriptUrl = buildTranscriptUrl(BACKEND_HTTP_URL, roomId, language);
+  const live = room.status === "open";
+
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-b border-line bg-surface px-5 py-3 sm:px-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              onClick={room.leave}
-              className="font-display text-2xl font-semibold leading-none tracking-tight [overflow-wrap:anywhere]"
-            >
+      <header className="relative z-10 border-b border-line bg-surface">
+        <div className="flex h-14 items-center gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6">
+          <Link
+            href="/"
+            onClick={room.leave}
+            className="flex min-w-0 items-center gap-2.5 rounded-md"
+          >
+            <BrandMark className="size-7 shrink-0 max-sm:hidden" />
+            <span className="truncate whitespace-nowrap font-display text-xl font-semibold leading-none tracking-tight sm:text-2xl">
               {roomId}
-            </Link>
-            <span className="flex items-center gap-2 text-base text-muted">
-              <span
-                aria-hidden="true"
-                className={`size-2 rounded-full ${STATUS_DOT[room.status]}`}
-              />
-              {STATUS_TEXT[room.status]}
-              {demo ? (
-                <span className="rounded border border-amber/60 px-1.5 text-sm text-amber">
-                  demo
-                </span>
-              ) : null}
             </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <ParticipantList participants={room.participants} selfId={selfId} />
+          </Link>
+          <span
+            className={
+              "flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.14em] sm:text-sm " +
+              (live ? "border-amber/40 text-amber" : "border-line text-muted")
+            }
+          >
+            <span
+              aria-hidden="true"
+              className={`size-2 rounded-full ${live ? "live-dot bg-amber" : STATUS_DOT[room.status]}`}
+            />
+            <span className={live ? "max-sm:sr-only" : ""}>{STATUS_TEXT[room.status]}</span>
+            {live ? (
+              <span aria-hidden="true" className="sm:hidden">
+                Live
+              </span>
+            ) : null}
+          </span>
+          {demo ? (
+            <span className="shrink-0 rounded-md max-[380px]:hidden border border-line px-1.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-muted sm:text-sm">
+              demo
+            </span>
+          ) : null}
+
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="lg:hidden">
+              <ParticipantList participants={room.participants} selfId={selfId} variant="stack" />
+            </div>
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line sm:block lg:hidden" />
             {tts ? (
               <button
                 type="button"
@@ -199,59 +219,129 @@ export function RoomScreen({
                 aria-pressed={readAloud.muted}
                 className={quietButton}
               >
-                {readAloud.muted ? "Unmute read-aloud" : "Mute read-aloud"}
+                <SpeakerIcon muted={readAloud.muted} />
+                <span className="max-md:sr-only">
+                  {readAloud.muted ? "Unmute read-aloud" : "Mute read-aloud"}
+                </span>
               </button>
             ) : null}
-            <a
-              href={buildTranscriptUrl(BACKEND_HTTP_URL, roomId, language)}
-              download
-              className={quietButton}
-            >
-              Download transcript
+            <a href={transcriptUrl} download className={quietButton}>
+              <DownloadIcon />
+              <span className="max-md:sr-only">Download transcript</span>
             </a>
           </div>
         </div>
       </header>
 
-      <SubtitleList lines={room.lines} />
-
-      <footer className="border-t border-line bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-          <ErrorBanner
-            error={room.error}
-            status={room.status}
-            onDismiss={room.clearError}
-            onReconnect={room.reconnect}
-          />
-          {readAloud.unavailable ? (
-            <p
-              role="status"
-              className="rounded-lg border border-line border-l-4 border-l-amber bg-raised px-4 py-2 text-base text-fg"
-            >
-              Read aloud unavailable
-            </p>
-          ) : null}
-          {/* Talk button in the centre (thumb reach on phones), End meeting out of the way. */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <span aria-hidden="true" />
-            <PushToTalkButton onRecorded={onRecorded} disabled={room.status !== "open"} />
-            <button
-              type="button"
-              onClick={onEndClick}
-              disabled={room.status !== "open"}
-              className={
-                "min-h-11 justify-self-end rounded-lg border px-3 text-base font-bold transition-colors " +
-                "disabled:cursor-not-allowed disabled:opacity-50 " +
-                (confirmEnd
-                  ? "border-danger bg-danger/10 text-danger"
-                  : "border-line text-soft hover:border-muted hover:text-fg")
-              }
-            >
-              {confirmEnd ? "Tap again to end for everyone" : "End meeting"}
-            </button>
-          </div>
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <SubtitleList lines={room.lines} />
+          <footer className="border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
+              <ErrorBanner
+                error={room.error}
+                status={room.status}
+                onDismiss={room.clearError}
+                onReconnect={room.reconnect}
+              />
+              {readAloud.unavailable ? (
+                <p
+                  role="status"
+                  className="rounded-lg border border-line border-l-4 border-l-amber bg-raised px-4 py-2 text-base text-fg"
+                >
+                  Read aloud unavailable
+                </p>
+              ) : null}
+              {/* Talk button in the centre (thumb reach on phones), End meeting out of the way. */}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <p className="hidden text-base text-muted md:block">
+                  You speak <span className="font-bold text-soft">{languageLabel(language)}</span>.
+                  <br />
+                  Everyone reads you in theirs.
+                </p>
+                <span aria-hidden="true" className="md:hidden" />
+                <PushToTalkButton onRecorded={onRecorded} disabled={room.status !== "open"} />
+                <button
+                  type="button"
+                  onClick={onEndClick}
+                  disabled={room.status !== "open"}
+                  className={
+                    "flex min-h-11 max-w-[8.5rem] items-center gap-2 justify-self-end rounded-lg border px-3 text-left text-base font-bold leading-tight transition-colors sm:max-w-none sm:px-4 " +
+                    "disabled:cursor-not-allowed disabled:opacity-50 " +
+                    (confirmEnd
+                      ? "border-danger bg-danger/10 py-2 text-danger"
+                      : "border-line text-soft hover:border-danger/60 hover:text-danger")
+                  }
+                >
+                  <EndIcon />
+                  {confirmEnd ? "Tap again to end for everyone" : "End meeting"}
+                </button>
+              </div>
+            </div>
+          </footer>
         </div>
-      </footer>
+
+        {/* Wide screens: who is here and what you read, in a slim rail beside the captions. */}
+        <aside
+          aria-label="Room details"
+          className="hidden w-80 shrink-0 flex-col gap-8 overflow-y-auto border-l border-line bg-surface/40 px-6 py-6 lg:flex"
+        >
+          <section className="flex flex-col gap-1">
+            <h2 className="flex items-baseline justify-between font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted">
+              In the room
+              <span className="tabular-nums">{room.participants.length}</span>
+            </h2>
+            {room.participants.length > 0 ? (
+              <ParticipantList participants={room.participants} selfId={selfId} variant="rail" />
+            ) : (
+              <p className="py-3 text-base text-muted">Waiting for people to join&hellip;</p>
+            )}
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted">
+              Your captions
+            </h2>
+            <dl className="flex flex-col divide-y divide-line/70 rounded-xl border border-line bg-page/60">
+              <div className="flex items-center justify-between px-4 py-3">
+                <dt className="text-base text-muted">Shown in</dt>
+                <dd className="text-base font-bold text-fg">{languageLabel(language)}</dd>
+              </div>
+              <div className="flex items-center justify-between px-4 py-3">
+                <dt className="text-base text-muted">Lines so far</dt>
+                <dd className="font-display text-xl font-semibold tabular-nums text-fg">
+                  {room.lines.length}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+
     </div>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />
+    </svg>
+  );
+}
+
+function EndIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="currentColor">
+      <rect x="4" y="4" width="12" height="12" rx="2.5" />
+    </svg>
+  );
+}
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8v4h3l4 3V5L6 8H3z" />
+      {muted ? <path d="M13.5 8l4 4M17.5 8l-4 4" /> : <path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" />}
+    </svg>
   );
 }
