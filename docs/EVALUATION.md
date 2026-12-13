@@ -32,16 +32,16 @@ DESIGN.md section 9 sets one target: p50 total latency of about 3000 ms at most,
 
 | Metric | Configuration | Result | Test set | Target (DESIGN.md section 9) |
 | --- | --- | --- | --- | --- |
-| WER | Whisper base, Turkish | 23.3% | 10 clips | none set |
-| WER | Whisper base, English | 10.5% | 10 clips | none set |
-| WER | Whisper small, Turkish | 15.6% | 10 clips | none set |
-| WER | Whisper small, English | 11.4% | 10 clips | none set |
+| WER | Whisper base, Turkish | 23.3% | 10 synthetic clips | none set |
+| WER | Whisper base, English | 10.5% | 10 synthetic clips | none set |
+| WER | Whisper small, Turkish | 15.6% | 10 synthetic clips | none set |
+| WER | Whisper small, English | 11.4% | 10 synthetic clips | none set |
 | BLEU | NLLB-600M, tr->en | 46.22 | 30 sentences | none set |
 | BLEU | NLLB-600M, en->tr | 32.0 | 30 sentences | none set |
-| Latency p50 (total) | Whisper base + NLLB | 732 ms | 60 utterances | not defined for base (3000 ms is the small target) |
-| Latency p90 (total) | Whisper base + NLLB | 812 ms | 60 utterances | none set |
-| Latency p50 (total) | Whisper small + NLLB | 1449 ms | 60 utterances | at most about 3000 ms: met |
-| Latency p90 (total) | Whisper small + NLLB | 1648 ms | 60 utterances | none set |
+| Latency p50 (total) | Whisper base + NLLB | 732 ms | 60 utterances (synthetic clips) | not defined for base (3000 ms is the small target) |
+| Latency p90 (total) | Whisper base + NLLB | 812 ms | 60 utterances (synthetic clips) | none set |
+| Latency p50 (total) | Whisper small + NLLB | 1449 ms | 60 utterances (synthetic clips) | at most about 3000 ms: met |
+| Latency p90 (total) | Whisper small + NLLB | 1648 ms | 60 utterances (synthetic clips) | none set |
 
 Latency breakdown (mean): base 429 ms speech to text + 308 ms translation; small 1157 ms speech to text + 383 ms translation. The slowest `small` utterance took 4265 ms (one outlier, probably CPU contention from other processes; not verified), above the 3000 ms line; `base` had a maximum of 1055 ms.
 
@@ -49,7 +49,7 @@ Latency breakdown (mean): base 429 ms speech to text + 308 ms translation; small
 
 ## Discussion
 
-What worked: both Whisper sizes and NLLB-600M ran fully on a laptop CPU, and the whole pipeline answers in about 1.4 s (p50) with `small` on a busy machine, well inside the 3 s target. What failed or is weak: Turkish speech recognition is clearly worse than English (23.3% against 10.5% for `base`, 15.6% against 11.4% for `small`), English-to-Turkish translation scores lower than Turkish-to-English (32.0 against 46.22 BLEU), and many WER errors are digit-versus-word differences, names ("Serenay", "Doruk") and word splits rather than real misrecognitions. Limits: 10 clips per language and 30 sentences are tiny, so one sentence moves a WER by several points, the WER clips are clean machine voices (optimistic, and the 11.4% vs 10.5% English gap between `small` and `base` is within noise), and BLEU on 30 sentences with one reference is not precise.
+What worked: both Whisper sizes and NLLB-600M ran fully on a laptop CPU, and the whole pipeline answers in about 1.4 s (p50) with `small` on a busy machine, well inside the 3 s target. What failed or is weak: Turkish speech recognition is clearly worse than English (23.3% against 10.5% for `base`, 15.6% against 11.4% for `small`), English-to-Turkish translation scores lower than Turkish-to-English (32.0 against 46.22 BLEU), and many WER errors are digit-versus-word differences, names ("Serenay", "Doruk") and word splits rather than real misrecognitions. Limits: 10 clips per language and 30 sentences are tiny, so one sentence moves a WER by several points, the WER clips are clean machine voices (optimistic, and the 11.4% vs 10.5% English gap between `small` and `base` is within noise), all 10 Turkish clips use the single Turkish macOS voice (Yelda) while the English clips rotate through four voices, so part of the Turkish-English gap may come from that one voice rather than the language, and BLEU on 30 sentences with one reference is not precise.
 
 Open items:
 
@@ -72,6 +72,6 @@ Open items:
 
 - Whisper `small` is the better choice for Turkish (15.6% against 23.3% WER) and still answers in 1449 ms at p50, under the 3000 ms target.
 - Translation quality is good for tr->en (BLEU 46.22) and weaker for en->tr (32.0).
-- Small test: 20 synthetic clips and 30 sentences, M4 Pro on a busy CPU, no browser, network or text-to-speech; human recordings are still to come.
+- Small test: 20 synthetic clips (one Turkish voice) and 30 sentences, M4 Pro on a busy CPU, no browser, network or text-to-speech; human recordings are still to come.
 
 **Takeaway:** On a laptop CPU the pipeline is fast enough for live subtitles with Whisper `small`, and Turkish speech recognition is the weakest part.
