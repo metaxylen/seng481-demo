@@ -147,6 +147,7 @@ export function RoomScreen({
     () => collectHighlights(room.lines, room.participants.map((p) => p.name)),
     [room.lines, room.participants],
   );
+  const marks = useMemo(() => new Map(highlights.map((h) => [h.lineId, h.kind])), [highlights]);
   const selfName =
     room.participants.find((p) => p.participant_id === selfId)?.name ??
     room.lines.find((l) => l.own)?.speakerName;
@@ -260,7 +261,7 @@ export function RoomScreen({
 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <SubtitleList lines={room.lines} />
+          <SubtitleList lines={room.lines} marks={marks} />
           <footer className="border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
               <ErrorBanner

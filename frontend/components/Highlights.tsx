@@ -194,6 +194,7 @@ export function HighlightsRail({
         </span>
         <span className="tabular-nums">{highlights.length}</span>
       </h2>
+      <KindTally highlights={highlights} />
       {highlights.length > 0 ? (
         <HighlightList highlights={highlights} onSelect={onSelect} selfName={selfName} newestId={newest} />
       ) : (
@@ -273,5 +274,101 @@ export function HighlightsStrip({
         </div>
       ) : null}
     </div>
+  );
+}
+
+const KIND_ORDER: HighlightKind[] = ["decision", "action", "question", "date"];
+
+const KIND_PLURAL: Record<HighlightKind, string> = {
+  decision: "Decisions",
+  action: "Actions",
+  question: "Questions",
+  date: "Dates",
+};
+
+/** "2 actions, 1 decision" at a glance: one icon and a count per kind that occurs. */
+export function KindTally({ highlights }: { highlights: Highlight[] }) {
+  const counts = KIND_ORDER.map((kind) => ({
+    kind,
+    n: highlights.filter((h) => h.kind === kind).length,
+  })).filter((c) => c.n > 0);
+  if (counts.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {counts.map(({ kind, n }) => (
+        <li key={kind} className="flex items-center gap-1.5 text-sm text-soft">
+          <KindIcon kind={kind} className="size-3.5 text-muted" />
+          <span className="font-bold tabular-nums text-fg">{n}</span>
+          <span className="text-muted">{(n === 1 ? KIND_LABEL[kind] : KIND_PLURAL[kind]).toLowerCase()}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The recap: every highlight of the meeting grouped by kind, in the order they were said.
+ * Shown apart from the backend summary, because it comes from these rules, not from the backend.
+ */
+export function HighlightGroups({
+  highlights,
+  selfName,
+  style,
+}: {
+  highlights: Highlight[];
+  selfName?: string;
+  style?: React.CSSProperties;
+}) {
+  if (highlights.length === 0) return null;
+  return (
+    <section
+      aria-labelledby="recap-highlights-title"
+      className="recap-in flex flex-col gap-6 rounded-2xl border border-dashed border-line px-5 py-5 sm:px-7 sm:py-6"
+      style={style}
+    >
+      <div className="flex flex-col gap-3 border-b border-line pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <h2
+            id="recap-highlights-title"
+            className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted"
+          >
+            Highlights{" "}
+            <span className="font-sans text-xs font-normal normal-case tracking-normal">(auto-detected)</span>
+          </h2>
+          <KindTally highlights={highlights} />
+        </div>
+        <p className="max-w-[62ch] text-base leading-relaxed text-muted">
+          Picked out of the live captions by simple word rules in this browser, as people spoke. Not
+          part of the summary above: they can miss a point or catch the wrong one.
+        </p>
+      </div>
+      {KIND_ORDER.map((kind) => {
+        const items = highlights.filter((h) => h.kind === kind);
+        if (items.length === 0) return null;
+        return (
+          <div key={kind} className="flex flex-col gap-3">
+            <h3 className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-soft">
+              <span className="flex size-6 items-center justify-center rounded-md border border-line bg-raised">
+                <KindIcon kind={kind} className="size-3.5" />
+              </span>
+              {KIND_PLURAL[kind]}
+              <span className="tabular-nums text-muted">{items.length}</span>
+            </h3>
+            <ul className="flex flex-col gap-4">
+              {items.map((h) => (
+                <li key={h.id} className="flex flex-col gap-2 border-l-2 border-line pl-4 sm:ml-3">
+                  <p className="text-lg leading-snug text-fg [overflow-wrap:anywhere] sm:text-xl">{h.quote}</p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    <Byline h={h} selfName={selfName} />
+                    <time className="tabular-nums text-muted">{formatTime(h.ts)}</time>
+                    {h.when ? <WhenChip when={h.when} /> : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </section>
   );
 }
