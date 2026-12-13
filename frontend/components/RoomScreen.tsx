@@ -266,15 +266,27 @@ export function RoomScreen({
                   onClick={onEndClick}
                   disabled={room.status !== "open"}
                   className={
-                    "flex min-h-11 max-w-[8.5rem] items-center gap-2 justify-self-end rounded-lg border px-3 text-left text-base font-bold leading-tight transition-colors sm:max-w-none sm:px-4 " +
+                    // Phones: a round icon with its words underneath. Wider screens: a quiet button.
+                    "flex min-h-11 flex-col items-center gap-1 justify-self-end text-center text-sm font-bold leading-tight transition-colors " +
+                    "sm:flex-row sm:gap-2 sm:rounded-lg sm:border sm:px-4 sm:text-left sm:text-base " +
                     "disabled:cursor-not-allowed disabled:opacity-50 " +
                     (confirmEnd
-                      ? "border-danger bg-danger/10 py-2 text-danger"
-                      : "border-line text-soft hover:border-danger/60 hover:text-danger")
+                      ? "text-danger sm:border-danger sm:bg-danger/10 sm:py-2"
+                      : "text-soft hover:text-danger sm:border-line sm:hover:border-danger/60")
                   }
                 >
-                  <EndIcon />
-                  {confirmEnd ? "Tap again to end for everyone" : "End meeting"}
+                  <span
+                    aria-hidden="true"
+                    className={
+                      "flex size-11 items-center justify-center rounded-full border sm:size-auto sm:border-0 sm:bg-transparent " +
+                      (confirmEnd ? "border-danger bg-danger/15" : "border-line bg-raised")
+                    }
+                  >
+                    <EndIcon />
+                  </span>
+                  <span className={confirmEnd ? "max-w-[6.5rem] sm:max-w-[11rem]" : "whitespace-nowrap"}>
+                    {confirmEnd ? "Tap again to end for everyone" : "End meeting"}
+                  </span>
                 </button>
               </div>
             </div>

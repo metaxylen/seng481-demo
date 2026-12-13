@@ -76,7 +76,18 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
                     {line.sourceLanguage.toUpperCase()} → {line.language.toUpperCase()}
                   </span>
                 ) : null}
-                <time className="ml-auto text-sm tabular-nums text-muted">{formatTime(line.ts)}</time>
+                <span className="ml-auto flex items-center gap-3">
+                  {newest ? (
+                    <span
+                      aria-hidden="true"
+                      className="flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-amber"
+                    >
+                      <span className="live-dot size-1.5 rounded-full bg-amber" />
+                      Now
+                    </span>
+                  ) : null}
+                  <time className="text-sm tabular-nums text-muted">{formatTime(line.ts)}</time>
+                </span>
               </header>
               <p
                 className={

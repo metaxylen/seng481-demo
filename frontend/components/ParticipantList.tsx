@@ -22,7 +22,7 @@ export function ParticipantList({
     const more = participants.length - shown.length;
     return (
       <div className="flex items-center gap-2">
-        <ul aria-label="Participants" className="flex items-center -space-x-2">
+        <ul aria-label="Participants" className="flex items-center -space-x-1">
           {shown.map((p) => {
             const self = p.participant_id === selfId;
             return (
