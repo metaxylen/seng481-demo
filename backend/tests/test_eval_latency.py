@@ -11,6 +11,7 @@ from eval.run_latency import (
     build_row,
     describe_machine,
     format_target_line,
+    load_average,
     measure_model,
     summarize,
     write_results,
@@ -113,3 +114,16 @@ def test_measure_model_counts_only_timed_utterances(tmp_path: Path, runs: int) -
     assert len(timings) == len(clips) * runs
     assert all({"stt", "translate", "total"} <= set(t) for t in timings)
     assert all(t["total"] >= t["stt"] for t in timings)
+
+
+def test_describe_machine_works_without_sysconf(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Windows has neither os.sysconf nor os.getloadavg.
+    monkeypatch.delattr("os.sysconf", raising=False)
+    text = describe_machine()
+    assert "CPU" in text
+    assert "RAM unknown" in text
+
+
+def test_load_average_is_none_without_getloadavg(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delattr("os.getloadavg", raising=False)
+    assert load_average() is None

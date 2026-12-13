@@ -3,7 +3,7 @@
 - Date: 2026-12-12
 - Machine: CPU Apple M4 Pro (12 logical cores), RAM 24 GB, Darwin 27.2.0, Python 3.11.17
 - Settings: Whisper base, small (cpu, int8), NLLB-200 600M (cpu), MODEL_CONCURRENCY=1, TTS off, real models (MOCK_MODELS off)
-- Clips: 20 from data/wer/ (4.3 s of audio per clip on average), 3 runs each, so n = 60 per model; one uncounted warm-up utterance per language direction
+- Clips: 20 synthetic clips (macOS text-to-speech, not human recordings) from data/wer/ (4.3 s of audio per clip on average), 3 runs each, so n = 60 per model; one uncounted warm-up utterance per language direction
 - CPU load average (1, 5, 15 min) before the run: 3.95, 4.18, 4.31; after: 7.61, 5.51, 4.82
 - Note: Other workers (sibling agent runs, Claude sessions) used the CPU during the run; numbers are a pessimistic, shared-machine measurement.
 - Measured: server-side timings_ms (stt, translate, total) of the translation message.

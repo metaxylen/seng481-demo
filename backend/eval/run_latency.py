@@ -187,24 +187,40 @@ def describe_machine() -> str:
             ).stdout.strip()
         except (OSError, subprocess.CalledProcessError):
             pass
-    ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3
+    if hasattr(os, "sysconf"):
+        ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3
+        ram = f"{ram_gb:.0f} GB"
+    else:  # Windows has no os.sysconf
+        ram = "unknown"
     return (
-        f"CPU {cpu} ({os.cpu_count()} logical cores), RAM {ram_gb:.0f} GB, "
+        f"CPU {cpu} ({os.cpu_count()} logical cores), RAM {ram}, "
         f"{platform.system()} {platform.release()}, Python {platform.python_version()}"
     )
+
+
+LoadAverage = tuple[float, float, float] | None
+
+
+def load_average() -> LoadAverage:
+    """1, 5 and 15 minute load average, or None where the OS has none (Windows)."""
+    if not hasattr(os, "getloadavg"):
+        return None
+    return os.getloadavg()
 
 
 def write_machine_notes(
     path: Path,
     rows: list[dict[str, object]],
     args: argparse.Namespace,
-    load_before: tuple[float, float, float],
-    load_after: tuple[float, float, float],
+    load_before: LoadAverage,
+    load_after: LoadAverage,
     audio_seconds: float,
     n_clips: int,
 ) -> None:
     """Sidecar file next to the CSV: the CSV stays plain for T-29, the context lives here."""
-    def fmt(values: tuple[float, float, float]) -> str:
+    def fmt(values: LoadAverage) -> str:
+        if values is None:
+            return "not available on this OS"
         return ", ".join(f"{v:.2f}" for v in values)
 
     settings_line = (
@@ -256,7 +272,7 @@ def main() -> None:
     args = parser.parse_args()
 
     clips = load_references(args.data)
-    load_before = os.getloadavg()
+    load_before = load_average()
     rows: list[dict[str, object]] = []
     for model in args.models:
         settings = Settings(
@@ -279,7 +295,7 @@ def main() -> None:
         rows,
         args,
         load_before,
-        os.getloadavg(),
+        load_average(),
         total_audio_seconds(clips),
         len(clips),
     )
