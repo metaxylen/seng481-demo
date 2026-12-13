@@ -31,10 +31,17 @@ function takeJoinError(): string | null {
   }
 }
 
-const fieldClass =
-  "h-12 w-full rounded-xl border border-line bg-ink-2 px-4 text-base text-fog " +
-  "placeholder:text-fog-dim/60 transition-colors hover:border-violet/60 " +
-  "aria-[invalid=true]:border-rose";
+const fieldBase =
+  "w-full rounded-lg border border-line bg-page px-4 text-fg " +
+  "focus-visible:border-amber focus-visible:outline-offset-1 " +
+  "placeholder:text-muted transition-colors hover:border-muted " +
+  "aria-[invalid=true]:border-danger";
+const fieldClass = fieldBase + " h-12 text-base";
+// The language is the one choice that changes what you see, so it gets the biggest control.
+const selectClass = fieldBase + " h-14 appearance-none bg-no-repeat pr-10 text-lg font-bold";
+
+const labelClass = "text-base font-bold text-fg";
+const errorClass = "text-base text-danger";
 
 export function JoinForm() {
   const router = useRouter();
@@ -86,19 +93,23 @@ export function JoinForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="flex w-full flex-col gap-5 rounded-3xl border border-line bg-ink-2/80 p-6 backdrop-blur sm:p-8"
+      className="flex w-full flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:p-8"
     >
+      <div className="-mx-6 -mt-6 flex items-center justify-between border-b border-line px-6 py-4 sm:-mx-8 sm:-mt-8 sm:px-8">
+        <h2 className="text-2xl font-semibold tracking-tight">Join a room</h2>
+        <span className="text-sm text-muted">No sign-up</span>
+      </div>
       {noRecorder ? (
         <p
           role="alert"
-          className="rounded-xl border border-rose/60 bg-rose/10 px-4 py-3 text-sm text-fog"
+          className="rounded-lg border border-danger/60 bg-danger/10 px-4 py-3 text-base text-fg"
         >
           This browser cannot record audio. Use Chrome, Edge, Firefox or Safari.
         </p>
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="room" className="text-sm font-medium text-fog-dim">
+        <label htmlFor="room" className={labelClass}>
           Room
         </label>
         <input
@@ -121,22 +132,22 @@ export function JoinForm() {
           className={fieldClass}
         />
         {errors.roomId ? (
-          <p id="room-error" role="alert" className="text-sm text-rose">
+          <p id="room-error" role="alert" className={errorClass}>
             {errors.roomId}
           </p>
         ) : serverError?.field === "room" ? (
-          <p id="room-server-error" role="alert" className="text-sm text-rose">
+          <p id="room-server-error" role="alert" className={errorClass}>
             {serverError.text}
           </p>
         ) : (
-          <p id="room-hint" className="text-sm text-fog-dim">
+          <p id="room-hint" className="text-base text-muted">
             Share this name with the others. A new room is created if it does not exist.
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="name" className="text-sm font-medium text-fog-dim">
+        <label htmlFor="name" className={labelClass}>
           Name
         </label>
         <input
@@ -157,18 +168,18 @@ export function JoinForm() {
           className={fieldClass}
         />
         {errors.name ? (
-          <p id="name-error" role="alert" className="text-sm text-rose">
+          <p id="name-error" role="alert" className={errorClass}>
             {errors.name}
           </p>
         ) : serverError?.field === "name" ? (
-          <p id="name-server-error" role="alert" className="text-sm text-rose">
+          <p id="name-server-error" role="alert" className={errorClass}>
             {serverError.text}
           </p>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="language" className="text-sm font-medium text-fog-dim">
+        <label htmlFor="language" className={labelClass}>
           Your language
         </label>
         <select
@@ -176,12 +187,14 @@ export function JoinForm() {
           id="language"
           name="language"
           aria-invalid={serverError?.field === "language" ? true : undefined}
-          aria-describedby={serverError?.field === "language" ? "language-server-error" : undefined}
+          aria-describedby={
+            serverError?.field === "language" ? "language-server-error" : "language-hint"
+          }
           defaultValue={LANGUAGES[0].code}
-          className={fieldClass + " appearance-none bg-no-repeat pr-10"}
+          className={selectClass}
           style={{
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a3a9c4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a6a29a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
             backgroundPosition: "right 1rem center",
           }}
         >
@@ -192,10 +205,14 @@ export function JoinForm() {
           ))}
         </select>
         {serverError?.field === "language" ? (
-          <p id="language-server-error" role="alert" className="text-sm text-rose">
+          <p id="language-server-error" role="alert" className={errorClass}>
             {serverError.text}
           </p>
-        ) : null}
+        ) : (
+          <p id="language-hint" className="text-base text-muted">
+            You speak this language and read every subtitle in it.
+          </p>
+        )}
       </div>
 
       {TTS_ENABLED ? (
@@ -203,7 +220,7 @@ export function JoinForm() {
           <input
             type="checkbox"
             name="tts"
-            className="size-5 accent-violet"
+            className="size-5 accent-amber"
           />
           Read translations aloud
         </label>
@@ -211,9 +228,12 @@ export function JoinForm() {
 
       <button
         type="submit"
-        className="mt-1 h-12 min-h-11 rounded-xl bg-violet-deep px-6 text-base font-bold text-white transition-[background-color,transform] hover:bg-violet active:scale-[0.98]"
+        className="group flex h-14 items-center justify-center gap-3 rounded-xl bg-amber px-6 text-lg font-bold text-page shadow-[inset_0_-3px_0_rgb(0_0_0/0.14)] transition-[background-color,transform] hover:bg-[#f5b752] active:scale-[0.98]"
       >
         Join room
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 10h12M11 5l5 5-5 5" />
+        </svg>
       </button>
     </form>
   );

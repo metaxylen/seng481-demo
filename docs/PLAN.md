@@ -52,7 +52,7 @@ Workstreams are a suggestion so each person has a home area. People still claim 
 | A | Speech-to-text and audio | T-05, T-13 |
 | B | Translation | T-06, T-22 |
 | C | Backend rooms and WebSocket | T-01, T-02, T-04, T-07, T-08, T-09, T-10, T-16, T-24 |
-| D | Frontend UI | T-03, T-11, T-12, T-14, T-17, T-19, T-20, T-21, T-25 |
+| D | Frontend UI | T-03, T-11, T-12, T-14, T-17, T-19, T-20, T-21, T-25, T-34 |
 | E | Summary and text-to-speech | T-18, T-23 |
 | F | Evaluation, report, demo | T-26, T-27, T-28, T-29, T-31 |
 | All | Integration | T-15, T-30, T-33 |
@@ -1130,6 +1130,45 @@ Expected: all pass (`4` new tests). Manual: English listener hears the Turkish s
 - [ ] After the PR is merged, the row is set to `DONE` by a direct one-row push to `main` (`AGENTS.md` section 3, step 11).
 
 **Common mistakes:** overlapping audio when two sentences arrive close together (that is what the queue is for); autoplay blocked because nothing was clicked; leaving `TTS_ENABLED = false`.
+
+### T-34: Live meeting highlights (auto-detected)
+
+**Goal:** while people talk, decisions, action items, questions and dates pop out of the live captions into a "Highlights (auto-detected)" rail; each one links back to its caption line, and the recap lists them apart from the backend summary.
+
+**Depends on:** T-14, T-21. **Workstream:** D.
+
+**Files:**
+- Create: `frontend/lib/highlights.ts`, `frontend/lib/highlights.test.ts`, `frontend/components/Highlights.tsx`
+- Modify: `frontend/components/RoomScreen.tsx`, `frontend/components/SubtitleList.tsx`, `frontend/components/MeetingEndedPanel.tsx`, `frontend/app/globals.css`, `frontend/lib/demo.ts` (one extra demo line, an open question)
+
+**Interfaces:**
+- Produces: `type HighlightKind = "action" | "decision" | "question" | "date"`; `type Highlight = {id, lineId, kind, quote, speakerName, own, ts, owner: string | null, when: string | null}`; `detectHighlight(line: SubtitleLine, names?: string[]): Highlight | null` (at most one per line; priority action > decision > question > date); `collectHighlights(lines: SubtitleLine[], names?: string[]): Highlight[]` (caption order; speakers count as names); `captionAnchorId(lineId: string): string` (DOM id of a caption line).
+- Rules run in the browser on the text the viewer reads and on the original when it is English or Turkish. English: "I'll / I'm going to" (action, owner = speaker), "can/could/would you ...", "please ..." (action, owner = a participant named in the line, else none), "let's / we should / we'll / decided / agreed" (decision; "let's start the meeting" and similar meeting chores do not count), a sentence ending in "?" (question), weekdays, "today/tomorrow/next week", "March 15" (date). Turkish: `-acağım/-eceğim` (action), `-ir misin` (action), `karar`, `anlaştık`, `-malıyız`, `-acağız`, `-alım/-elim` (decision), weekdays, `bugün/yarın`, "15 Mart" (date). Sentences under three words are ignored. No model, no network, no new dependency, no protocol change.
+- `SubtitleList` gains an optional prop `marks?: ReadonlyMap<string, HighlightKind>`; each caption `article` gets `id={captionAnchorId(line.id)}`. `HighlightsRail` (desktop right rail), `HighlightsStrip` (below `lg`: a collapsible "Highlights · N" row above the talk button), `HighlightGroups` (recap, grouped by kind) live in `components/Highlights.tsx`. Clicking a highlight scrolls its caption into view and washes it amber for 1.8 s.
+
+- [ ] **Step 1:** Write the failing tests (see Tests), then implement `lib/highlights.ts`.
+- [ ] **Step 2:** Add the rail, the phone strip and the caption tags to the room screen; keep every existing prop, label, role and test id.
+- [ ] **Step 3:** Add the grouped highlights to the recap, below the summary, clearly labelled as auto-detected and separate from it.
+- [ ] **Step 4:** Open `/room/demo?demo=1` at 390 px and 1440 px: 3 to 5 highlights appear while the demo plays; click one and the caption scrolls into view; end the meeting and check the recap. Check once with `prefers-reduced-motion: reduce` (no slide or fade).
+- [ ] **Step 5:** Run lint, tests, build.
+
+**Tests:** `lib/highlights.test.ts`:
+- English: a request becomes an action with its deadline ("before Friday"); a request goes to the person it names; "I'll ..." goes to the speaker; "let's", "we should" and "we decided" are decisions; an open question; a sentence with only a date.
+- English negatives: "let's start the meeting", "Can you hear me?", "Right?", a plain statement, "I'll be honest", "Let me know".
+- Turkish: `gönderir misin` with "Cuma'dan önce"; `göndereceğim` with "yarın"; `kararı aldık`, `ayırmalıyız`, `yayınlayalım`; negatives `başlatalım`, `Hazır mısın?`, a thank-you.
+- The English original under a Turkish translation is read, the Turkish original under an English one too; a German line gives nothing.
+- `collectHighlights` keeps caption order, one per line; the demo meeting yields 3 to 5 highlights of at least three kinds. `captionAnchorId` makes a safe DOM id.
+
+**Verify:** `cd frontend && npm run lint && npm test && npm run build`
+Expected: all pass (`17` new tests). Manual: the demo room shows 5 highlights (3 actions, 1 decision, 1 question) and a click scrolls to the caption.
+
+**Definition of done:**
+- [ ] Verify command passes; screenshots of the room and the recap at 390 px and 1440 px and a short GIF of highlights appearing in the PR.
+- [ ] The rail and the recap say "auto-detected"; the recap keeps highlights apart from the backend summary and action items.
+- [ ] `prefers-reduced-motion` respected; no green, no gradients or glow; captions on phones are not crowded (the strip is one row until opened).
+- [ ] After the PR is merged, the row is set to `DONE` by a direct one-row push to `main` (`AGENTS.md` section 3, step 11).
+
+**Common mistakes:** using `\b` in the patterns (JavaScript's `\b` is ASCII-only and fails next to `ç`, `ş`); calling every question mark a question ("Can you send ..." is an action); treating "let's start" as a decision; quoting the original when the viewer reads a translation; re-running the rules on every render without `useMemo`; claiming the rules understand meaning (they match words, the UI says so).
 
 ## Phase 4: Evaluation and report
 

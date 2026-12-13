@@ -17,7 +17,7 @@ const serverSnapshot = () => null;
 function Loading() {
   return (
     <main className="flex flex-1 items-center justify-center">
-      <p className="text-fog-dim">Joining room&hellip;</p>
+      <p className="text-muted">Joining room&hellip;</p>
     </main>
   );
 }

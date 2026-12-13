@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 
-// Two faces: Bricolage Grotesque for headings, Atkinson Hyperlegible for everything people
-// read, above all the subtitles (it was drawn for legibility at a distance and for low vision).
+// Two faces: Barlow Semi Condensed for headings and the room name (the narrow face of signs and
+// caption bars), Atkinson Hyperlegible for everything people read, above all the subtitles (it
+// was drawn for legibility at a distance and for low vision).
 // latin-ext is required for Turkish letters (ğ, ş, ı, İ).
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const barlow = Barlow_Semi_Condensed({
+  variable: "--font-barlow",
   subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
   display: "swap",
 });
 
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d14",
+  themeColor: "#161718",
   colorScheme: "dark",
 };
 
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${atkinson.variable} h-full antialiased`}
+      className={`${barlow.variable} ${atkinson.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

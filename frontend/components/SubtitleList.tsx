@@ -1,39 +1,32 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SpeakerChip, speakerTint, TINT_BG, TINT_TEXT } from "@/components/SpeakerChip";
+import { KIND_LABEL, KindIcon } from "@/components/Highlights";
+import { captionAnchorId, type HighlightKind } from "@/lib/highlights";
 import { formatTime } from "@/lib/subtitles";
 import type { SubtitleLine } from "@/lib/roomState";
 
-// Other speakers get a stable colour from their name. Yours is always amber.
-const SPEAKER_COLORS = [
-  { text: "text-violet-soft", bg: "bg-violet-soft" },
-  { text: "text-sky-300", bg: "bg-sky-300" },
-  { text: "text-rose", bg: "bg-rose" },
-  { text: "text-orange-300", bg: "bg-orange-300" },
-] as const;
-
-function colorFor(line: SubtitleLine) {
-  if (line.own) return { text: "text-amber", bg: "bg-amber" };
-  let hash = 0;
-  for (const ch of line.speakerName) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return SPEAKER_COLORS[hash % SPEAKER_COLORS.length];
-}
-
-/** The newest line is full strength; older lines recede so the eye stays at the bottom. */
-function emphasis(fromEnd: number): string {
-  if (fromEnd === 0) return "opacity-100";
-  if (fromEnd === 1) return "opacity-80";
-  return "opacity-55";
-}
-
-export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
+export function SubtitleList({
+  lines,
+  marks,
+}: {
+  lines: SubtitleLine[];
+  /** Lines the highlight rules picked out (T-34), by line id: they get a small kind tag. */
+  marks?: ReadonlyMap<string, HighlightKind>;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const lastTop = useRef(0);
 
   function onScroll() {
     const el = scroller.current;
     if (!el) return;
-    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+    // Stop following only when the reader scrolls up. A smooth scroll to a new line passes
+    // through "far from the bottom" too, and must not count as the reader leaving.
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 140) stickToBottom.current = true;
+    else if (el.scrollTop < lastTop.current) stickToBottom.current = false;
+    lastTop.current = el.scrollTop;
   }
 
   useEffect(() => {
@@ -49,49 +42,110 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
       role="log"
       aria-live="polite"
       aria-label="Live subtitles"
-      className="min-h-0 flex-1 scroll-smooth overflow-y-auto overscroll-contain"
+      // Older lines fade out under the top bar, like a caption roll.
+      className="caption-roll min-h-0 flex-1 scroll-smooth overflow-y-auto overscroll-contain"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-7 px-5 py-8 sm:px-8">
+      <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end gap-6 px-4 pb-6 pt-16 sm:gap-8 sm:px-10 sm:pb-10">
         {lines.length === 0 ? (
-          <p className="max-w-sm text-xl text-fog-dim">
-            Nobody has spoken yet. Hold the button below and say something.
-          </p>
+          <div className="my-auto flex flex-col items-start gap-6 py-10">
+            {/* Three empty caption bars: where the words will appear. */}
+            <div aria-hidden="true" className="flex w-full max-w-md flex-col gap-3">
+              <span className="h-2.5 w-2/3 rounded-full bg-raised" />
+              <span className="h-2.5 w-5/6 rounded-full bg-raised" />
+              <span className="live-dot h-3.5 w-1/2 rounded-full bg-amber/70" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <span className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.18em] text-amber">
+                <span aria-hidden="true" className="live-dot size-2 rounded-full bg-amber" />
+                Standing by
+              </span>
+              <p className="max-w-lg text-2xl font-bold leading-snug text-soft sm:text-[1.75rem]">
+                Nobody has spoken yet. Hold the button below and say something.
+              </p>
+            </div>
+          </div>
         ) : null}
         {lines.map((line, i) => {
-          const color = colorFor(line);
+          // The newest line is the live one: biggest, full-strength text, solid speaker rule.
+          // The two before it step down to the soft tier; anything older goes quiet.
+          const age = lines.length - 1 - i;
+          const newest = age === 0;
+          const tint = speakerTint(line.speakerName, line.own);
+          const tone = newest ? "text-fg" : age <= 2 ? "text-soft" : "text-muted";
           return (
             <article
               key={line.id}
+              id={captionAnchorId(line.id)}
+              // Focusable from script only: a highlight moves focus here after scrolling to it.
+              tabIndex={-1}
               className={
-                `line-in flex gap-4 transition-opacity duration-500 ${emphasis(lines.length - 1 - i)} ` +
-                // Your own lines sit on a faint amber surface, so they read as "mine" at a glance.
-                (line.own ? "-mx-3 rounded-2xl bg-amber/[0.07] px-3 py-3" : "")
+                "line-in relative grid grid-cols-[3px_1fr] gap-x-4 sm:gap-x-6 " +
+                (line.own ? "rounded-r-xl bg-surface/70 py-3 pr-4 sm:py-4 sm:pr-6" : "")
               }
             >
               <span
                 aria-hidden="true"
-                className={`mt-2 w-1 shrink-0 self-stretch rounded-full ${color.bg}`}
+                className={`row-span-3 rounded-full transition-opacity duration-500 ${TINT_BG[tint]} ${newest ? "opacity-100" : "opacity-35"}`}
               />
-              <div className="min-w-0">
-                <header className="flex flex-wrap items-baseline gap-x-3 text-base">
-                  <span className={`font-bold ${color.text}`}>
-                    {line.speakerName}
-                    {line.own ? " (you)" : ""}
+              <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-base">
+                <SpeakerChip name={line.speakerName} own={line.own} size="sm" />
+                <span className={`font-bold ${TINT_TEXT[tint]}`}>
+                  {line.speakerName}
+                  {line.own ? " (you)" : ""}
+                </span>
+                {line.sourceLanguage && line.language && line.sourceText ? (
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-sm font-semibold tracking-wide text-muted"
+                  >
+                    {line.sourceLanguage.toUpperCase()} → {line.language.toUpperCase()}
                   </span>
-                  <time className="tabular-nums text-fog-dim">{formatTime(line.ts)}</time>
-                </header>
-                <p className="mt-1 text-2xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-4xl sm:leading-tight">
-                  {line.text}
-                </p>
-                {line.sourceText ? (
-                  <p className="mt-2 text-base text-fog-dim [overflow-wrap:anywhere]">
-                    <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs font-medium">
-                      {(line.sourceLanguage ?? "").toUpperCase()}
-                    </span>
-                    {line.sourceText}
-                  </p>
                 ) : null}
-              </div>
+                {marks?.has(line.id) ? (
+                  <span
+                    className={
+                      "hl-in flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-500 " +
+                      (newest ? "border-amber/50 text-amber" : "border-line text-soft")
+                    }
+                  >
+                    <KindIcon kind={marks.get(line.id)!} className="size-3.5" />
+                    {/* Phones: the icon alone keeps the speaker row on one line. */}
+                    <span className="max-sm:sr-only">{KIND_LABEL[marks.get(line.id)!]}</span>
+                  </span>
+                ) : null}
+                <span className="ml-auto flex items-center gap-3">
+                  {newest ? (
+                    <span
+                      aria-hidden="true"
+                      className="flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-amber"
+                    >
+                      <span className="live-dot size-1.5 rounded-full bg-amber" />
+                      Now
+                    </span>
+                  ) : null}
+                  <time className="text-sm tabular-nums text-muted">{formatTime(line.ts)}</time>
+                </span>
+              </header>
+              <p
+                className={
+                  "col-start-2 mt-2 font-bold [overflow-wrap:anywhere] transition-[color,font-size] duration-500 " +
+                  tone +
+                  " " +
+                  (newest
+                    ? "text-[1.625rem] leading-[1.22] sm:text-[2.625rem] sm:leading-[1.12] sm:tracking-[-0.01em]"
+                    : "text-xl leading-snug sm:text-[1.75rem] sm:leading-[1.25]")
+                }
+              >
+                {line.text}
+              </p>
+              {line.sourceText ? (
+                <p className="col-start-2 mt-2 flex items-baseline gap-2 text-base text-muted [overflow-wrap:anywhere]">
+                  <span className="shrink-0 rounded border border-line px-1.5 font-display text-sm font-semibold tracking-wide">
+                    {(line.sourceLanguage ?? "").toUpperCase()}
+                  </span>
+                  <span>{line.sourceText}</span>
+                </p>
+              ) : null}
             </article>
           );
         })}

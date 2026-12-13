@@ -1,80 +1,81 @@
 @import "tailwindcss";
 
 /*
-  Design tokens (T-21). One accent family, no green anywhere, no white page.
+  Design tokens (T-21). A calm "live captions" room: graphite page, flat surfaces with hairline
+  borders, off-white text in three tiers, and one signal amber used only where something is live
+  or is the main action (recording, the newest caption, Join, Download). No gradients, no glow,
+  no blur, no green.
 
-  Role         Variable        Value     Use
-  background   --ink           #0b0d14   page background
-  surface      --ink-2         #121523   cards, inputs, header and footer bars
-  surface 2    --ink-3         #1a1e31   chips and badges on a surface
-  border       --line          #2a2f47   hairlines and outlines
-  text         --fog           #e8eaf2   body text and subtitles (16:1 on background)
-  muted text   --fog-dim       #a3a9c4   labels, timestamps, hints (8:1 on background)
-  accent       --violet        #8b5cf6   actions, other people's speech
-  accent text  --violet-soft   #b9a2fb   accent used as text (8:1 on background)
-  button fill  --violet-deep   #7c3aed   filled buttons; white text on it is 5.7:1
-  "you"        --amber         #f5b544   your own lines, the talk button while recording
-  danger       --rose          #fb7185   errors and ending the meeting
+  Role          Variable     Value     Contrast on --page
+  page          --page       #161718   (background)
+  surface       --surface    #1e1f21   cards, inputs, bars
+  raised        --raised     #27292c   chips, your own captions
+  border        --line       #36383c   hairlines
+  text          --fg         #f1eee7   15.5:1, the newest caption and body text
+  soft text     --soft       #cbc7be   10.6:1, earlier captions
+  muted text    --muted      #a6a29a    7.1:1 (5.7:1 on --raised), names, times, hints
+  accent        --amber      #f2aa3c    9.1:1; text on an amber fill uses --page (9.1:1)
+  danger        --danger     #f2796c    6.6:1, errors and ending the meeting
+  speaker tints --sky #88c4e6, --rose #efa3b7, --sand #d6c18e (all above 9:1): initials only
 
-  Type: --font-display (Bricolage Grotesque) for headings and the room name,
-        --font-sans (Atkinson Hyperlegible) for everything read, above all the subtitles.
+  Type: --font-display (Barlow Semi Condensed, the narrow face of signs and caption bars) for
+        headings and the room name; --font-sans (Atkinson Hyperlegible, drawn for low vision)
+        for everything people read, above all the captions.
 */
 :root {
-  --ink: #0b0d14;
-  --ink-2: #121523;
-  --ink-3: #1a1e31;
-  --line: #2a2f47;
-  --fog: #e8eaf2;
-  --fog-dim: #a3a9c4;
-  --violet: #8b5cf6;
-  --violet-soft: #b9a2fb;
-  --violet-deep: #7c3aed;
-  --amber: #f5b544;
-  --rose: #fb7185;
-  --sky: #5cc2f2;
-  --peach: #fb923c;
+  --page: #161718;
+  --surface: #1e1f21;
+  --raised: #27292c;
+  --line: #36383c;
+  --fg: #f1eee7;
+  --soft: #cbc7be;
+  --muted: #a6a29a;
+  --amber: #f2aa3c;
+  --danger: #f2796c;
+  --sky: #88c4e6;
+  --rose: #efa3b7;
+  --sand: #d6c18e;
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-line: var(--line);
-  --color-fog: var(--fog);
-  --color-fog-dim: var(--fog-dim);
-  --color-violet: var(--violet);
-  --color-violet-soft: var(--violet-soft);
-  --color-violet-deep: var(--violet-deep);
+  --color-fg: var(--fg);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
   --color-amber: var(--amber);
+  --color-danger: var(--danger);
+  --color-sky: var(--sky);
   --color-rose: var(--rose);
+  --color-sand: var(--sand);
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  background: var(--ink);
+  background: var(--page);
 }
 
 body {
-  background:
-    radial-gradient(60rem 36rem at 85% -10%, rgb(139 92 246 / 0.22), transparent 70%),
-    radial-gradient(44rem 30rem at -10% 110%, rgb(245 181 68 / 0.08), transparent 70%),
-    var(--ink);
-  background-attachment: fixed;
-  color: var(--fog);
+  background: var(--page);
+  color: var(--fg);
   font-family: var(--font-sans);
+  line-height: 1.5;
 }
 
 ::selection {
-  background: rgb(139 92 246 / 0.45);
+  background: rgb(242 170 60 / 0.35);
+  color: var(--fg);
 }
 
-/* Visible keyboard focus everywhere. */
+/* Visible keyboard focus everywhere. The ring follows each control's own corners, so the round
+   talk button keeps a round ring. */
 :focus-visible {
-  outline: 3px solid var(--violet-soft);
+  outline: 3px solid var(--amber);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 /* Native form controls stay dark (never white inputs on the dark page). */
@@ -84,40 +85,46 @@ textarea {
   color-scheme: dark;
 }
 
-/* The one orchestrated motion: a new subtitle line settles in. */
+/* Headings use the narrow display face. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* A new caption settles in: a short fade and lift, nothing else. */
 @keyframes line-in {
   from {
     opacity: 0;
-    transform: translateY(0.6rem);
-    filter: blur(3px);
+    transform: translateY(0.4rem);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(245 181 68 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 26px rgb(245 181 68 / 0);
   }
 }
 
 .line-in {
-  animation: line-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: line-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Recording: a crisp amber ring that widens and fades, like a tally light. */
+@keyframes talk-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(242 170 60 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(242 170 60 / 0);
+  }
 }
 
 .talk-live {
-  animation: pulse-ring 1.2s ease-out infinite;
+  animation: talk-ring 1.2s ease-out infinite;
 }
 
 /*
-  End-of-meeting recap (T-19). One orchestrated sequence, set by --i (the step number):
-  title, language bridge, counters, summary, action items, buttons. CSS only.
+  End-of-meeting recap (T-19). One quiet sequence, set by --i (the step number): title,
+  languages, numbers, summary, action items, buttons. CSS only.
 */
 @property --cnt {
   syntax: "<integer>";
@@ -128,13 +135,11 @@ textarea {
 @keyframes recap-in {
   from {
     opacity: 0;
-    transform: translateY(0.9rem);
-    filter: blur(4px);
+    transform: translateY(0.5rem);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -153,27 +158,13 @@ textarea {
   }
 }
 
-@keyframes bridge-pulse {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
+@keyframes placeholder-pulse {
+  0%,
+  100% {
     opacity: 1;
   }
-  100% {
-    left: calc(100% - 0.5rem);
-    opacity: 0;
-  }
-}
-
-@keyframes shimmer {
-  from {
-    background-position: 160% 0;
-  }
-  to {
-    background-position: -60% 0;
+  50% {
+    opacity: 0.45;
   }
 }
 
@@ -198,16 +189,16 @@ textarea {
 }
 
 .recap-in {
-  animation: recap-in 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 110ms);
+  animation: recap-in 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
 
 /* A number that counts up from 0; the real value is in a screen-reader-only twin. */
 .count {
   --cnt: var(--to, 0);
   counter-reset: c var(--cnt);
-  animation: count-up 1500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 300ms);
+  animation: count-up 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms);
 }
 
 .count::before {
@@ -220,30 +211,20 @@ textarea {
 
 .bridge-line {
   transform-origin: left;
-  animation: bridge-draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 200ms);
+  animation: bridge-draw 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
 }
 
-.bridge-spark {
-  animation: bridge-pulse 2600ms ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * 110ms + 1100ms);
-}
-
+/* Placeholder bars while the summary is written: flat, they only breathe. */
 .skeleton {
-  background: linear-gradient(
-    100deg,
-    var(--ink-3) 30%,
-    rgb(185 162 251 / 0.28) 50%,
-    var(--ink-3) 70%
-  );
-  background-size: 250% 100%;
-  animation: shimmer 1.6s linear infinite;
+  background: var(--raised);
+  animation: placeholder-pulse 1.6s ease-in-out infinite;
 }
 
 .tick {
   stroke-dasharray: 18;
-  animation: tick-draw 420ms ease-out both;
-  animation-delay: calc(var(--i, 0) * 110ms + 200ms);
+  animation: tick-draw 380ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
 }
 
 .dot-blink {
@@ -258,36 +239,175 @@ textarea {
   animation-delay: 0.4s;
 }
 
+
+/* The caption roll: older lines fade out under the top bar, like a caption crawl on air.
+   A mask on the scroller, not a coloured gradient: only the text fades. */
+.caption-roll {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 4.5rem);
+}
+
+/* The "on air" dot: a soft blink, like a tally light. */
+@keyframes live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: live-dot 1.6s ease-in-out infinite;
+}
+
+/* Join page preview: a little level meter beside the person speaking. */
+@keyframes level {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.level-bar {
+  transform-origin: bottom;
+  animation: level 900ms ease-in-out infinite;
+}
+
+.level-bar:nth-child(2) {
+  animation-delay: -300ms;
+}
+
+.level-bar:nth-child(3) {
+  animation-delay: -600ms;
+}
+
+.level-bar:nth-child(4) {
+  animation-delay: -150ms;
+}
+
+/* Join page preview: the translated line types itself out once, then a caret blinks. */
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.type-in {
+  animation: type-in 1400ms steps(32, end) both;
+}
+
+.caret {
+  animation: caret 1s step-end infinite;
+}
+
+/* A faint measuring grid behind the join page: hairlines only, like a studio monitor. */
+.studio-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
+}
+
+/* Live highlights (T-34): a card slides in from the rail edge; the newest one carries an amber
+   edge that fades out, the same "live" amber as the newest caption. */
+@keyframes hl-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hl-fresh {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hl-in {
+  animation: hl-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-fresh {
+  animation: hl-fresh 3.2s ease-out both;
+}
+
+/* The caption a highlight points to: a short amber wash, then back to normal. */
+@keyframes caption-flash {
+  0%,
+  30% {
+    background-color: rgb(242 170 60 / 0.16);
+  }
+  100% {
+    background-color: rgb(242 170 60 / 0);
+  }
+}
+
+.caption-flash {
+  animation: caption-flash 1.8s ease-out both;
+  border-radius: 0.75rem;
+}
+
+article[tabindex="-1"]:focus-visible {
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .line-in,
   .recap-in,
   .count,
   .bridge-line,
   .tick,
   .skeleton,
-  .dot-blink {
+  .dot-blink,
+  .live-dot,
+  .level-bar,
+  .type-in,
+  .caret,
+  .hl-in {
     animation: none;
   }
-  .bridge-spark {
-    display: none;
+
+  /* Without motion the new-card edge simply is not drawn, and the found caption gets a steady
+     wash for as long as the class stays on it. */
+  .hl-fresh {
+    animation: none;
+    opacity: 0;
   }
-}
 
-/* Headings use the display face. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-}
+  .caption-flash {
+    animation: none;
+    background-color: rgb(242 170 60 / 0.14);
+  }
 
-/* Reduced motion: no pulse; a steady ring still shows the recording state. */
-@media (prefers-reduced-motion: reduce) {
+  /* No pulse; a steady ring still shows the recording state (the "Recording" label too). */
   .talk-live {
     animation: none;
-    box-shadow: 0 0 0 6px rgb(245 181 68 / 0.35);
+    box-shadow: 0 0 0 6px rgb(242 170 60 / 0.4);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {

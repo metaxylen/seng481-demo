@@ -318,6 +318,8 @@ End-of-meeting screen (same route, shown after `meeting_ended`):
 +------------------------------------------+
 ```
 
+Live highlights (T-34): the room shows "Highlights (auto-detected)" (desktop: in the right rail; phones: a one-row "Highlights · N" strip above the talk button). Decisions, action items, questions and dates are picked out of the captions by plain English and Turkish word rules in the browser (`frontend/lib/highlights.ts`); a click scrolls to the caption. The recap lists them again, apart from the backend summary. No backend or protocol change.
+
 ## 13. Approaches considered
 
 | Decision | Chosen | Rejected | Why |

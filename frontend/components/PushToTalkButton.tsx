@@ -55,60 +55,73 @@ export function PushToTalkButton({ onRecorded, disabled }: Props) {
   const clock = "0:" + String(seconds).padStart(2, "0");
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <button
-        type="button"
-        // Not set while recording, so the release events still arrive.
-        disabled={off}
-        aria-pressed={recording}
-        aria-describedby="talk-status"
-        onPointerDown={press}
-        onPointerUp={release}
-        onPointerLeave={release}
-        onPointerCancel={release}
-        onKeyDown={(e) => {
-          if (e.code === "Space" && !e.repeat) {
-            e.preventDefault();
-            press();
-          }
-        }}
-        onKeyUp={(e) => {
-          if (e.code === "Space") {
-            e.preventDefault();
-            void release();
-          }
-        }}
-        onContextMenu={(e) => e.preventDefault()}
+    <div className="flex flex-col items-center gap-3">
+      {/* A hairline halo around the disc: it turns solid amber while you are on air. */}
+      <span
         className={
-          // A large round target (112 px, 128 px from sm up): easy to find and hold.
-          "flex size-28 touch-none select-none flex-col items-center justify-center gap-1 rounded-full " +
-          "text-base font-bold leading-tight sm:size-32 " +
-          "transition-[background-color,transform,box-shadow] active:scale-[0.96] " +
-          "disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-line " +
-          "disabled:bg-ink-3 disabled:text-fog-dim disabled:shadow-none " +
+          "relative flex items-center justify-center rounded-full p-2 transition-colors duration-300 " +
           (recording
-            ? "talk-live bg-amber text-ink"
-            : "bg-violet-deep text-white shadow-[0_10px_40px_-8px_rgb(124_58_237/0.7)] hover:bg-violet")
+            ? "bg-amber/15 ring-2 ring-amber"
+            : off
+              ? "ring-1 ring-line"
+              : "ring-1 ring-amber/35")
         }
       >
-        <MicIcon />
-        <span className="max-w-[5.5rem] text-center">{label}</span>
-      </button>
+        <button
+          type="button"
+          // Not set while recording, so the release events still arrive.
+          disabled={off}
+          aria-pressed={recording}
+          aria-describedby="talk-status"
+          onPointerDown={press}
+          onPointerUp={release}
+          onPointerLeave={release}
+          onPointerCancel={release}
+          onKeyDown={(e) => {
+            if (e.code === "Space" && !e.repeat) {
+              e.preventDefault();
+              press();
+            }
+          }}
+          onKeyUp={(e) => {
+            if (e.code === "Space") {
+              e.preventDefault();
+              void release();
+            }
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+          className={
+            // A large round target (104 px, 120 px from sm up): easy to find and hold.
+            // Ready: a solid amber disc. Recording: the disc stays lit and rings ripple out.
+            "flex size-26 touch-none select-none flex-col items-center justify-center gap-1 rounded-full " +
+            "bg-amber text-page text-base font-bold leading-tight sm:size-30 " +
+            "shadow-[inset_0_-6px_0_rgb(0_0_0/0.14),inset_0_2px_0_rgb(255_255_255/0.25)] " +
+            "transition-[background-color,color,transform,box-shadow] duration-200 " +
+            "hover:bg-[#f5b752] active:scale-[0.95] " +
+            "disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-line " +
+            "disabled:bg-surface disabled:text-muted disabled:shadow-none " +
+            (recording ? "talk-live scale-[1.04]" : "")
+          }
+        >
+          <MicIcon />
+          <span className="max-w-[5.5rem] text-center">{label}</span>
+        </button>
+      </span>
       {/* The state in words too, so it never depends on colour alone. */}
       <p id="talk-status" aria-live="polite" className="min-h-6 text-base">
         {recording ? (
           <span className="flex items-center gap-2 font-bold text-amber">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-amber" />
+            <span aria-hidden="true" className="live-dot size-2.5 rounded-full bg-amber" />
             Recording <span className="tabular-nums">{clock}</span>
           </span>
         ) : off ? (
-          <span className="text-fog-dim">Waiting for the connection</span>
+          <span className="text-muted">Waiting for the connection</span>
         ) : (
-          <span className="text-fog-dim">Speak, then let go</span>
+          <span className="text-muted">Speak, then let go</span>
         )}
       </p>
       {problem ? (
-        <p role="alert" className="max-w-xs text-center text-sm text-rose">
+        <p role="alert" className="max-w-xs text-center text-base text-danger">
           {problem}
         </p>
       ) : null}
