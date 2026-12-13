@@ -14,6 +14,10 @@ A browser meeting room where everyone speaks their own language and reads live s
 
 The app does not carry voice between people: participants sit in the same room or use Zoom/Discord, and this app is the translation screen next to it.
 
+![The meeting room: live captions with the speaker's name, the newest line large, and auto-detected highlights on the right](docs/screenshots/room-desktop.png)
+
+Highlights (decisions, actions, questions, dates) pop out of the captions as they are said; see [docs/screenshots/highlights-live.gif](docs/screenshots/highlights-live.gif). More: [join page](docs/screenshots/join-desktop.png), [phone](docs/screenshots/room-phone.png), [recap](docs/screenshots/recap-desktop.png).
+
 ## Team
 
 Semiha Çıtırkı, Serenay Kumandaveren, Zerda Güngör, Alparslan Kılınç, Doruk Bayram Kılıç, Yiğit Burak Çetin.
