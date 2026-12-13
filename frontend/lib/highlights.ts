@@ -242,6 +242,11 @@ export function detectHighlight(line: SubtitleLine, names: string[] = []): Highl
   };
 }
 
+/** The DOM id of a caption line, so a highlight can scroll to it. */
+export function captionAnchorId(lineId: string): string {
+  return `caption-${lineId.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+}
+
 /** Highlights of a whole meeting, in caption order. Speakers count as names too. */
 export function collectHighlights(lines: SubtitleLine[], names: string[] = []): Highlight[] {
   const everyone = [...new Set([...names, ...lines.map((l) => l.speakerName)])];

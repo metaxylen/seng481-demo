@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { HighlightsRail, HighlightsStrip } from "@/components/Highlights";
 import { MeetingEndedPanel } from "@/components/MeetingEndedPanel";
 import { ParticipantList } from "@/components/ParticipantList";
 import { PushToTalkButton } from "@/components/PushToTalkButton";
@@ -12,6 +13,7 @@ import { SubtitleList } from "@/components/SubtitleList";
 import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
 import { BACKEND_HTTP_URL } from "@/lib/config";
+import { captionAnchorId, collectHighlights } from "@/lib/highlights";
 import { languageLabel } from "@/lib/languages";
 import { buildTranscriptUrl } from "@/lib/transcriptUrl";
 import type { RecordedAudio } from "@/lib/useRecorder";
@@ -33,6 +35,21 @@ const STATUS_TEXT = {
 const quietButton =
   "flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-line px-3 text-base " +
   "font-bold text-soft transition-colors hover:border-muted hover:bg-raised hover:text-fg md:px-4";
+
+const FLASH_MS = 1800;
+
+/** Scrolls the captions to one line and washes it amber for a moment (a highlight was clicked). */
+function showCaption(lineId: string) {
+  const el = document.getElementById(captionAnchorId(lineId));
+  if (!el) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+  el.classList.remove("caption-flash");
+  void el.offsetWidth; // restart the animation when the same line is picked twice
+  el.classList.add("caption-flash");
+  window.setTimeout(() => el.classList.remove("caption-flash"), FLASH_MS);
+}
 
 /** No tts_audio this long after a translation means read-aloud is not working (T-25). */
 const TTS_WAIT_MS = 10_000;
@@ -125,6 +142,14 @@ export function RoomScreen({
   const router = useRouter();
   const [confirmEnd, setConfirmEnd] = useState(false);
   const readAloud = useReadAloud(room, tts);
+  // Decisions, actions, questions and dates picked out of the captions as they arrive (T-34).
+  const highlights = useMemo(
+    () => collectHighlights(room.lines, room.participants.map((p) => p.name)),
+    [room.lines, room.participants],
+  );
+  const selfName =
+    room.participants.find((p) => p.participant_id === selfId)?.name ??
+    room.lines.find((l) => l.own)?.speakerName;
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -252,6 +277,9 @@ export function RoomScreen({
                   Read aloud unavailable
                 </p>
               ) : null}
+              <div className="lg:hidden">
+                <HighlightsStrip highlights={highlights} onSelect={showCaption} selfName={selfName} />
+              </div>
               {/* Talk button in the centre (thumb reach on phones), End meeting out of the way. */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                 <p className="hidden text-base text-muted md:block">
@@ -309,6 +337,7 @@ export function RoomScreen({
               <p className="py-3 text-base text-muted">Waiting for people to join&hellip;</p>
             )}
           </section>
+          <HighlightsRail highlights={highlights} onSelect={showCaption} selfName={selfName} />
           <section className="flex flex-col gap-3">
             <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted">
               Your captions

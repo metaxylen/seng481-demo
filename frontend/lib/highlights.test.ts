@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_SCRIPT } from "@/lib/demo";
-import { collectHighlights, detectHighlight } from "@/lib/highlights";
+import { captionAnchorId, collectHighlights, detectHighlight } from "@/lib/highlights";
 import { initialRoomState, roomReducer, type SubtitleLine } from "@/lib/roomState";
 
 const NAMES = ["Serenay", "Doruk", "Elif"];
@@ -185,5 +185,12 @@ describe("collectHighlights", () => {
     expect(hs.length).toBeGreaterThanOrEqual(3);
     expect(hs.length).toBeLessThanOrEqual(5);
     expect(new Set(hs.map((h) => h.kind)).size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("captionAnchorId", () => {
+  it("makes a safe DOM id from a line id", () => {
+    expect(captionAnchorId("d7:own")).toBe("caption-d7_own");
+    expect(captionAnchorId("3f2a-9c")).toBe("caption-3f2a-9c");
   });
 });

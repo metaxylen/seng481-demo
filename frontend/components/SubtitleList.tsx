@@ -2,17 +2,23 @@
 
 import { useEffect, useRef } from "react";
 import { SpeakerChip, speakerTint, TINT_BG, TINT_TEXT } from "@/components/SpeakerChip";
+import { captionAnchorId } from "@/lib/highlights";
 import { formatTime } from "@/lib/subtitles";
 import type { SubtitleLine } from "@/lib/roomState";
 
 export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const lastTop = useRef(0);
 
   function onScroll() {
     const el = scroller.current;
     if (!el) return;
-    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+    // Stop following only when the reader scrolls up. A smooth scroll to a new line passes
+    // through "far from the bottom" too, and must not count as the reader leaving.
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 140) stickToBottom.current = true;
+    else if (el.scrollTop < lastTop.current) stickToBottom.current = false;
+    lastTop.current = el.scrollTop;
   }
 
   useEffect(() => {
@@ -61,6 +67,9 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
           return (
             <article
               key={line.id}
+              id={captionAnchorId(line.id)}
+              // Focusable from script only: a highlight moves focus here after scrolling to it.
+              tabIndex={-1}
               className={
                 "line-in relative grid grid-cols-[3px_1fr] gap-x-4 sm:gap-x-6 " +
                 (line.own ? "rounded-r-xl bg-surface/70 py-3 pr-4 sm:py-4 sm:pr-6" : "")
