@@ -91,11 +91,11 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-23 | Synthesizer interface, mock, ElevenLabs | 3 | Could | T-02 | DONE | Doruk Bayram Kılıç | task/T-23-tts-synthesizer | 2026-12-11 |
 | T-24 | TTS wiring: tts flag and tts_audio message | 3 | Could | T-10, T-23 | DONE | Doruk Bayram Kılıç | task/T-24-tts-wiring | 2026-12-11 |
 | T-25 | Frontend read-aloud toggle and audio playback | 3 | Could | T-14, T-24 | DONE | Doruk Bayram Kılıç | task/T-25-read-aloud | 2026-12-11 |
-| T-26 | Evaluation: WER script and recorded test set | 4 | Must | T-05 | TODO | - | - | - |
+| T-26 | Evaluation: WER script and recorded test set | 4 | Must | T-05 | IN PROGRESS | Alparslan | task/T-26-wer-eval | 2026-12-12 |
 | T-27 | Evaluation: BLEU script and sentence set | 4 | Must | T-06 | DONE | Serenay Kumandaveren | task/T-27-bleu-eval | 2026-12-11 |
 | T-28 | Evaluation: latency measurement | 4 | Must | T-10, T-26 | TODO | - | - | - |
 | T-29 | Evaluation report: table and slide | 4 | Must | T-26, T-27, T-28 | TODO | - | - | - |
-| T-30 | Final integration test with real models | 5 | Must | T-15, T-19 | TODO | - | - | - |
+| T-30 | Final integration test with real models | 5 | Must | T-15, T-19 | DONE | Alparslan | task/T-30-final-check | 2026-12-13 |
 | T-31 | Demo script, slides outline, demo-day checklist | 5 | Must | T-30, T-29 | TODO | - | - | - |
 
 ## Phases and parallel work
@@ -1341,5 +1341,5 @@ Fill these in; leave the list in place so everyone sees what is still open.
 | Third language for the bonus (T-22) | DECIDED | German `de` (enabled in T-22) |
 | Who presents, and who runs the demo laptop | OPEN | decide as a team |
 | Team drive folder for the evaluation voice clips (T-26) | OPEN | create a shared folder, put its link here |
-| Bugs found in T-15 and T-30 that are not fixed yet | none yet | list here |
+| Bugs found in T-15 and T-30 that are not fixed yet | OPEN | Whisper `small` hears "Bütçe" as "Büyükçe" (keep that sentence out of the demo, T-31); the summary label says "no AI key" also when a key exists but fails; the home page copy names only Turkish and English. Details in `docs/FINAL-CHECK.md` |
 
