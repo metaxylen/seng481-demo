@@ -42,11 +42,11 @@ What to click:
 
 ### 0:45-1:05 Line 1, Turkish (Speaker TR)
 
-| Says (Turkish) | Left window (her own line) | Right window (Doruk reads) |
+| Says (Turkish) | Left window (Serenay's own line) | Right window (Doruk reads) |
 | --- | --- | --- |
 | "Günaydın, toplantıyı başlatalım." | Günaydın, toplantıyı başlatalım. | Serenay: Good morning, let's get this meeting started. |
 
-Narrator, while the line appears: "Whisper turns her speech into text, NLLB translates it, and Doruk reads it in English, about a second and a half later."
+Narrator, while the line appears: "Whisper turns Serenay's speech into text, NLLB translates it, and Doruk reads it in English, about a second and a half later."
 
 What to click:
 - Left window: press and hold **Hold to talk** (it turns into "Release to send" and shows "Recording 0:0x"). Keep the pointer on the button.
@@ -55,7 +55,7 @@ What to click:
 
 ### 1:05-1:25 Line 2, English (Speaker EN)
 
-| Says (English) | Right window (his own line) | Left window (Serenay reads) |
+| Says (English) | Right window (Doruk's own line) | Left window (Serenay reads) |
 | --- | --- | --- |
 | "Sure, I can take the first topic." | Sure, I can take the first topic. | Doruk: Tabii ki, ilk konuyu ben alabilirim. |
 
