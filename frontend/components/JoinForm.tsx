@@ -205,7 +205,7 @@ export function JoinForm() {
           </p>
         ) : (
           <p id="language-hint" className="text-base text-muted">
-            You speak in it, and the subtitles you read arrive in it.
+            You speak this language and read every subtitle in it.
           </p>
         )}
       </div>
