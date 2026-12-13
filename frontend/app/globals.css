@@ -71,11 +71,11 @@ body {
   color: var(--fg);
 }
 
-/* Visible keyboard focus everywhere. */
+/* Visible keyboard focus everywhere. The ring follows each control's own corners, so the round
+   talk button keeps a round ring. */
 :focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 /* Native form controls stay dark (never white inputs on the dark page). */

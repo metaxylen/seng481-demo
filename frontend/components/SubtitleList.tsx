@@ -33,14 +33,22 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
     >
       <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end gap-6 px-4 pb-6 pt-16 sm:gap-8 sm:px-10 sm:pb-10">
         {lines.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 border-l-2 border-line py-2 pl-5">
-            <span className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.18em] text-muted">
-              <span aria-hidden="true" className="size-2 rounded-full bg-line" />
-              Standing by
-            </span>
-            <p className="max-w-md text-xl text-soft sm:text-2xl">
-              Nobody has spoken yet. Hold the button below and say something.
-            </p>
+          <div className="my-auto flex flex-col items-start gap-6 py-10">
+            {/* Three empty caption bars: where the words will appear. */}
+            <div aria-hidden="true" className="flex w-full max-w-md flex-col gap-3">
+              <span className="h-2.5 w-2/3 rounded-full bg-raised" />
+              <span className="h-2.5 w-5/6 rounded-full bg-raised" />
+              <span className="live-dot h-3.5 w-1/2 rounded-full bg-amber/70" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <span className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.18em] text-amber">
+                <span aria-hidden="true" className="live-dot size-2 rounded-full bg-amber" />
+                Standing by
+              </span>
+              <p className="max-w-lg text-2xl font-bold leading-snug text-soft sm:text-[1.75rem]">
+                Nobody has spoken yet. Hold the button below and say something.
+              </p>
+            </div>
           </div>
         ) : null}
         {lines.map((line, i) => {
