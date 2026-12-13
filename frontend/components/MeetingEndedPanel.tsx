@@ -55,8 +55,8 @@ function Stat({
 }) {
   return (
     <div className="recap-in flex flex-col gap-1 px-4 py-4 sm:px-6 sm:py-5" style={step(i)}>
-      <dt className="text-sm text-fog-dim">{label}</dt>
-      <dd className="font-display text-4xl font-semibold tabular-nums leading-none tracking-tight text-fog sm:text-5xl">
+      <dt className="text-base text-muted">{label}</dt>
+      <dd className="font-display text-4xl font-semibold tabular-nums leading-none tracking-tight text-fg sm:text-5xl">
         <span className="sr-only">{readable}</span>
         {children}
       </dd>
@@ -64,7 +64,7 @@ function Stat({
   );
 }
 
-/** The two (or three) languages as chips joined by a line with a spark travelling along it. */
+/** The two (or three) languages as codes joined by a hairline that draws itself once. */
 function Bridge({ codes }: { codes: string[] }) {
   return (
     <div
@@ -76,14 +76,7 @@ function Bridge({ codes }: { codes: string[] }) {
         <Fragment key={code}>
           {idx > 0 ? (
             <span className="relative mt-[1.1rem] h-px min-w-6 flex-1 sm:mt-[1.85rem] sm:min-w-16" aria-hidden="true">
-              <span
-                className="bridge-line absolute inset-0 block bg-gradient-to-r from-violet via-violet-soft to-amber"
-                style={step(2 + idx)}
-              />
-              <span
-                className="bridge-spark absolute -top-[3px] block size-2 rounded-full bg-fog shadow-[0_0_12px_3px_rgb(185_162_251/0.8)]"
-                style={step(2 + idx)}
-              />
+              <span className="bridge-line absolute inset-0 block bg-muted" style={step(2 + idx)} />
             </span>
           ) : null}
           <span
@@ -94,7 +87,7 @@ function Bridge({ codes }: { codes: string[] }) {
             <span className="font-display text-4xl font-semibold leading-none tracking-tight sm:text-6xl">
               {code.toUpperCase()}
             </span>
-            <span className="text-sm text-fog-dim">{languageLabel(code)}</span>
+            <span className="text-base text-muted">{languageLabel(code)}</span>
           </span>
         </Fragment>
       ))}
@@ -105,12 +98,12 @@ function Bridge({ codes }: { codes: string[] }) {
 function SummarySkeleton() {
   return (
     <div className="flex flex-col gap-4" role="status">
-      <p className="flex items-center gap-2 text-xl text-fog sm:text-2xl">
+      <p className="flex items-center gap-2 text-xl text-fg sm:text-2xl">
         Writing the summary...
         <span aria-hidden="true" className="flex gap-1">
-          <span className="dot-blink size-1.5 rounded-full bg-violet-soft" />
-          <span className="dot-blink size-1.5 rounded-full bg-violet-soft" />
-          <span className="dot-blink size-1.5 rounded-full bg-violet-soft" />
+          <span className="dot-blink size-1.5 rounded-full bg-amber" />
+          <span className="dot-blink size-1.5 rounded-full bg-amber" />
+          <span className="dot-blink size-1.5 rounded-full bg-amber" />
         </span>
       </p>
       <div aria-hidden="true" className="flex flex-col gap-3">
@@ -130,9 +123,9 @@ function Tick({ i }: { i: number }) {
   return (
     <span
       aria-hidden="true"
-      className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-violet/70 bg-violet/15"
+      className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-raised"
     >
-      <svg viewBox="0 0 16 16" className="size-4 text-violet-soft" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 16 16" className="size-4 text-amber" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path className="tick" style={step(i)} d="M3.5 8.5l3 3 6-7" />
       </svg>
     </span>
@@ -146,19 +139,20 @@ function SummaryBody({ summary }: { summary: SummaryMessage }) {
     <div className="flex flex-col gap-8">
       <section aria-labelledby="summary-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">
+          <h2 id="summary-title" className="text-3xl font-semibold tracking-tight">
             Summary
           </h2>
-          <span className="rounded-full bg-ink-3 px-2.5 py-0.5 text-sm text-fog-dim">
+          <span className="rounded-full bg-raised px-3 py-0.5 text-base text-muted">
             {languageLabel(summary.language)}
           </span>
           {label ? (
-            <span className="rounded-full border border-amber/60 px-2.5 py-0.5 text-sm text-amber">
+            <span className="rounded-full border border-amber/60 px-3 py-0.5 text-base text-amber">
               {label}
             </span>
           ) : null}
         </div>
-        <p className="border-l-2 border-violet pl-4 text-xl leading-relaxed text-fog [overflow-wrap:anywhere] sm:pl-5 sm:text-2xl sm:leading-relaxed">
+        {/* Read like a document: one column of about 65 characters, generous line height. */}
+        <p className="max-w-[65ch] text-xl leading-[1.65] text-fg [overflow-wrap:anywhere] sm:text-[1.375rem]">
           {sentences.map((sentence, idx) => (
             <span key={idx} className="recap-in" style={step(idx)}>
               {sentence}{" "}
@@ -168,7 +162,7 @@ function SummaryBody({ summary }: { summary: SummaryMessage }) {
       </section>
 
       <section aria-labelledby="actions-title" className="flex flex-col gap-3">
-        <h2 id="actions-title" className="text-2xl font-semibold tracking-tight">
+        <h2 id="actions-title" className="text-3xl font-semibold tracking-tight">
           Action items
         </h2>
         {summary.action_items.length > 0 ? (
@@ -178,13 +172,13 @@ function SummaryBody({ summary }: { summary: SummaryMessage }) {
               return (
                 <li key={idx} className="recap-in flex gap-3 py-3.5 first:pt-1" style={step(i)}>
                   <Tick i={i} />
-                  <span className="text-lg text-fog [overflow-wrap:anywhere] sm:text-xl">{item}</span>
+                  <span className="text-lg text-fg [overflow-wrap:anywhere] sm:text-xl">{item}</span>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="text-lg text-fog-dim">No action items.</p>
+          <p className="text-lg text-muted">No action items.</p>
         )}
       </section>
     </div>
@@ -220,15 +214,15 @@ export function MeetingEndedPanel({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-5xl font-semibold leading-[0.95] tracking-tight focus:outline-none sm:text-7xl"
+          className="text-[3.5rem] font-semibold leading-[0.9] tracking-tight focus:outline-none sm:text-[5.5rem]"
         >
           Meeting ended
         </h1>
-        {roomId ? <p className="text-lg text-fog-dim">Recap of room {roomId}</p> : null}
+        {roomId ? <p className="text-lg text-muted">Recap of room {roomId}</p> : null}
       </header>
 
       {stats && time ? (
-        <section aria-label="The meeting in numbers" className="overflow-hidden rounded-2xl border border-line bg-ink-2/80 backdrop-blur">
+        <section aria-label="The meeting in numbers" className="overflow-hidden rounded-2xl border border-line bg-surface">
           {stats.languages.length > 1 ? (
             <div className="border-b border-line">
               <Bridge codes={stats.languages} />
@@ -273,7 +267,7 @@ export function MeetingEndedPanel({
         <a
           href={transcriptUrl}
           download
-          className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-violet-deep px-8 text-lg font-semibold text-white shadow-[0_8px_32px_-8px_rgb(139_92_246/0.7)] transition-colors hover:bg-violet sm:flex-1"
+          className="flex min-h-14 items-center justify-center gap-3 rounded-xl bg-amber px-8 text-lg font-bold text-page transition-colors hover:bg-amber/90 sm:flex-1"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />
@@ -283,7 +277,7 @@ export function MeetingEndedPanel({
         <button
           type="button"
           onClick={onLeave}
-          className="min-h-14 rounded-2xl border border-line px-8 text-lg font-semibold text-fog transition-colors hover:border-fog/40 hover:bg-fog/5"
+          className="min-h-14 rounded-xl border border-line px-8 text-lg font-bold text-fg transition-colors hover:border-muted hover:bg-surface"
         >
           Leave
         </button>
