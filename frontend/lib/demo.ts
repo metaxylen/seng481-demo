@@ -77,6 +77,16 @@ export const DEMO_SCRIPT: Step[] = [
     build: said("d4", "Revenue is up twelve percent, mostly from the new Dutch customers."),
   },
   {
+    at: 2950,
+    build: heard(
+      "d4q",
+      "Serenay",
+      "tr",
+      "Hollandalı müşteriler yeni fiyatlar hakkında bir şey söyledi mi?",
+      "Did the Dutch customers say anything about the new prices?",
+    ),
+  },
+  {
     at: 3300,
     build: heard(
       "d5",

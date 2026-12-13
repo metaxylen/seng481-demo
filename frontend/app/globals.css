@@ -322,6 +322,58 @@ h3 {
   mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
 }
 
+/* Live highlights (T-34): a card slides in from the rail edge; the newest one carries an amber
+   edge that fades out, the same "live" amber as the newest caption. */
+@keyframes hl-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hl-fresh {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hl-in {
+  animation: hl-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-fresh {
+  animation: hl-fresh 3.2s ease-out both;
+}
+
+/* The caption a highlight points to: a short amber wash, then back to normal. */
+@keyframes caption-flash {
+  0%,
+  30% {
+    background-color: rgb(242 170 60 / 0.16);
+  }
+  100% {
+    background-color: rgb(242 170 60 / 0);
+  }
+}
+
+.caption-flash {
+  animation: caption-flash 1.8s ease-out both;
+  border-radius: 0.75rem;
+}
+
+article[tabindex="-1"]:focus-visible {
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .line-in,
   .recap-in,
@@ -333,8 +385,21 @@ h3 {
   .live-dot,
   .level-bar,
   .type-in,
-  .caret {
+  .caret,
+  .hl-in {
     animation: none;
+  }
+
+  /* Without motion the new-card edge simply is not drawn, and the found caption gets a steady
+     wash for as long as the class stays on it. */
+  .hl-fresh {
+    animation: none;
+    opacity: 0;
+  }
+
+  .caption-flash {
+    animation: none;
+    background-color: rgb(242 170 60 / 0.14);
   }
 
   /* No pulse; a steady ring still shows the recording state (the "Recording" label too). */

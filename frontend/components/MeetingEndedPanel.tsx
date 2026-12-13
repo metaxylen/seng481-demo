@@ -2,8 +2,10 @@
 
 import { Fragment, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { Wordmark } from "@/components/BrandMark";
+import { HighlightGroups } from "@/components/Highlights";
 import { SpeakerChip, speakerTint, TINT_BG, TINT_TEXT } from "@/components/SpeakerChip";
 import { languageLabel } from "@/lib/languages";
+import { collectHighlights } from "@/lib/highlights";
 import type { ParticipantInfo, SummaryMessage } from "@/lib/protocol";
 import {
   computeMeetingStats,
@@ -242,6 +244,12 @@ export function MeetingEndedPanel({
     headingRef.current?.focus();
   }, []);
 
+  // The live highlights again (T-34), from the same captions; apart from the backend summary.
+  const highlights = useMemo(
+    () => (lines ? collectHighlights(lines, participants.map((p) => p.name)) : []),
+    [lines, participants],
+  );
+
   const time = stats ? durationParts(stats.durationSec) : null;
   // Your own lines carry own: true; that name gets your amber chip in the action items.
   const selfName = lines?.find((l) => l.own)?.speakerName;
@@ -271,7 +279,7 @@ export function MeetingEndedPanel({
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-16 lg:gap-y-6 lg:pb-16">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-6 lg:pb-16">
         <div className="flex min-w-0 flex-col gap-10 max-lg:contents lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <header className="recap-in flex flex-col gap-4 max-lg:order-1" style={step(0)}>
             <p className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.18em] text-amber">
@@ -313,6 +321,12 @@ export function MeetingEndedPanel({
           <div aria-live="polite" aria-busy={summary === null} className="max-lg:order-3">
             {summary ? <SummaryBody summary={summary} selfName={selfName} /> : <SummarySkeleton />}
           </div>
+
+          {highlights.length > 0 ? (
+            <div className="max-lg:order-3">
+              <HighlightGroups highlights={highlights} selfName={selfName} style={step(8)} />
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-6 max-lg:order-4 lg:col-start-2 lg:row-start-2">

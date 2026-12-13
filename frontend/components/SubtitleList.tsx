@@ -2,17 +2,31 @@
 
 import { useEffect, useRef } from "react";
 import { SpeakerChip, speakerTint, TINT_BG, TINT_TEXT } from "@/components/SpeakerChip";
+import { KIND_LABEL, KindIcon } from "@/components/Highlights";
+import { captionAnchorId, type HighlightKind } from "@/lib/highlights";
 import { formatTime } from "@/lib/subtitles";
 import type { SubtitleLine } from "@/lib/roomState";
 
-export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
+export function SubtitleList({
+  lines,
+  marks,
+}: {
+  lines: SubtitleLine[];
+  /** Lines the highlight rules picked out (T-34), by line id: they get a small kind tag. */
+  marks?: ReadonlyMap<string, HighlightKind>;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const lastTop = useRef(0);
 
   function onScroll() {
     const el = scroller.current;
     if (!el) return;
-    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+    // Stop following only when the reader scrolls up. A smooth scroll to a new line passes
+    // through "far from the bottom" too, and must not count as the reader leaving.
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 140) stickToBottom.current = true;
+    else if (el.scrollTop < lastTop.current) stickToBottom.current = false;
+    lastTop.current = el.scrollTop;
   }
 
   useEffect(() => {
@@ -61,6 +75,9 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
           return (
             <article
               key={line.id}
+              id={captionAnchorId(line.id)}
+              // Focusable from script only: a highlight moves focus here after scrolling to it.
+              tabIndex={-1}
               className={
                 "line-in relative grid grid-cols-[3px_1fr] gap-x-4 sm:gap-x-6 " +
                 (line.own ? "rounded-r-xl bg-surface/70 py-3 pr-4 sm:py-4 sm:pr-6" : "")
@@ -82,6 +99,18 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
                     className="font-display text-sm font-semibold tracking-wide text-muted"
                   >
                     {line.sourceLanguage.toUpperCase()} → {line.language.toUpperCase()}
+                  </span>
+                ) : null}
+                {marks?.has(line.id) ? (
+                  <span
+                    className={
+                      "hl-in flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-500 " +
+                      (newest ? "border-amber/50 text-amber" : "border-line text-soft")
+                    }
+                  >
+                    <KindIcon kind={marks.get(line.id)!} className="size-3.5" />
+                    {/* Phones: the icon alone keeps the speaker row on one line. */}
+                    <span className="max-sm:sr-only">{KIND_LABEL[marks.get(line.id)!]}</span>
                   </span>
                 ) : null}
                 <span className="ml-auto flex items-center gap-3">
