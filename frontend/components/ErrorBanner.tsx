@@ -11,7 +11,11 @@ type Props = {
 };
 
 const btn =
-  "min-h-11 shrink-0 rounded-lg border border-fog/30 px-4 text-sm font-semibold transition-colors hover:bg-fog/10";
+  "min-h-11 shrink-0 rounded-lg border border-line bg-surface px-4 text-base font-bold text-fg " +
+  "transition-colors hover:border-muted";
+
+// Flat bar with a coloured edge: red for a problem that needs you, amber for one passing sentence.
+const bar = "flex items-center justify-between gap-3 rounded-lg border border-line border-l-4 bg-raised px-4 py-2 text-base text-fg";
 
 /** How long a toast about one sentence (no_speech, stt_failed, ...) stays on screen. */
 const PASSING_MS = 5000;
@@ -40,7 +44,7 @@ export function ErrorBanner({ error, status, onDismiss, onReconnect }: Props) {
     return (
       <div
         role="alert"
-        className="flex items-center justify-between gap-3 rounded-xl border border-rose/60 bg-rose/10 px-4 py-2 text-sm"
+        className={`${bar} border-l-danger`}
       >
         <p>Connection lost. Press Reconnect to join the room again.</p>
         <button type="button" onClick={onReconnect} className={btn}>
@@ -54,10 +58,7 @@ export function ErrorBanner({ error, status, onDismiss, onReconnect }: Props) {
     return (
       <div
         role={passing ? "status" : "alert"}
-        className={
-          "flex items-center justify-between gap-3 rounded-xl border px-4 py-2 text-sm " +
-          (passing ? "border-amber/60 bg-amber/10" : "border-rose/60 bg-rose/10")
-        }
+        className={`${bar} ${passing ? "border-l-amber" : "border-l-danger"}`}
       >
         <p>{bannerText(error)}</p>
         <button type="button" onClick={rejoin ? onReconnect : onDismiss} className={btn}>
@@ -68,7 +69,7 @@ export function ErrorBanner({ error, status, onDismiss, onReconnect }: Props) {
   }
   if (status === "connecting") {
     return (
-      <p role="status" className="rounded-xl border border-line px-4 py-2 text-sm text-fog-dim">
+      <p role="status" className="rounded-lg border border-line px-4 py-2 text-base text-muted">
         Connecting to the server&hellip;
       </p>
     );

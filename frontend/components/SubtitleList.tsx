@@ -1,30 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { SpeakerChip } from "@/components/SpeakerChip";
 import { formatTime } from "@/lib/subtitles";
 import type { SubtitleLine } from "@/lib/roomState";
-
-// Other speakers get a stable colour from their name. Yours is always amber.
-const SPEAKER_COLORS = [
-  { text: "text-violet-soft", bg: "bg-violet-soft" },
-  { text: "text-sky-300", bg: "bg-sky-300" },
-  { text: "text-rose", bg: "bg-rose" },
-  { text: "text-orange-300", bg: "bg-orange-300" },
-] as const;
-
-function colorFor(line: SubtitleLine) {
-  if (line.own) return { text: "text-amber", bg: "bg-amber" };
-  let hash = 0;
-  for (const ch of line.speakerName) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return SPEAKER_COLORS[hash % SPEAKER_COLORS.length];
-}
-
-/** The newest line is full strength; older lines recede so the eye stays at the bottom. */
-function emphasis(fromEnd: number): string {
-  if (fromEnd === 0) return "opacity-100";
-  if (fromEnd === 1) return "opacity-80";
-  return "opacity-55";
-}
 
 export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -51,41 +30,47 @@ export function SubtitleList({ lines }: { lines: SubtitleLine[] }) {
       aria-label="Live subtitles"
       className="min-h-0 flex-1 scroll-smooth overflow-y-auto overscroll-contain"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-7 px-5 py-8 sm:px-8">
+      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-8 px-5 py-8 sm:px-8 sm:py-10">
         {lines.length === 0 ? (
-          <p className="max-w-sm text-xl text-fog-dim">
+          <p className="max-w-md text-xl text-muted">
             Nobody has spoken yet. Hold the button below and say something.
           </p>
         ) : null}
         {lines.map((line, i) => {
-          const color = colorFor(line);
+          // The newest line is the live one: full-strength text and the amber marker.
+          // Earlier lines step down to the soft tier so the eye stays at the bottom.
+          const newest = i === lines.length - 1;
           return (
             <article
               key={line.id}
-              className={
-                `line-in flex gap-4 transition-opacity duration-500 ${emphasis(lines.length - 1 - i)} ` +
-                // Your own lines sit on a faint amber surface, so they read as "mine" at a glance.
-                (line.own ? "-mx-3 rounded-2xl bg-amber/[0.07] px-3 py-3" : "")
-              }
+              // Your own lines sit to the right on a raised surface, like your side of a chat.
+              className={`line-in flex gap-3 sm:gap-4 ${line.own ? "ml-8 sm:ml-24" : ""}`}
             >
               <span
                 aria-hidden="true"
-                className={`mt-2 w-1 shrink-0 self-stretch rounded-full ${color.bg}`}
+                className={`w-[3px] shrink-0 self-stretch rounded-full transition-colors duration-500 ${newest ? "bg-amber" : "bg-transparent"}`}
               />
-              <div className="min-w-0">
-                <header className="flex flex-wrap items-baseline gap-x-3 text-base">
-                  <span className={`font-bold ${color.text}`}>
+              <div className={`min-w-0 flex-1 ${line.own ? "rounded-xl bg-raised px-4 py-3" : ""}`}>
+                <header className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
+                  <SpeakerChip name={line.speakerName} own={line.own} />
+                  <span className="font-bold text-soft">
                     {line.speakerName}
                     {line.own ? " (you)" : ""}
                   </span>
-                  <time className="tabular-nums text-fog-dim">{formatTime(line.ts)}</time>
+                  <time className="tabular-nums text-muted">{formatTime(line.ts)}</time>
                 </header>
-                <p className="mt-1 text-2xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-4xl sm:leading-tight">
+                <p
+                  className={
+                    "mt-2 text-2xl font-bold leading-snug transition-colors duration-500 [overflow-wrap:anywhere] " +
+                    "sm:text-[2.125rem] sm:leading-tight " +
+                    (newest ? "text-fg" : "text-soft")
+                  }
+                >
                   {line.text}
                 </p>
                 {line.sourceText ? (
-                  <p className="mt-2 text-base text-fog-dim [overflow-wrap:anywhere]">
-                    <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-xs font-medium">
+                  <p className="mt-2 text-base text-muted [overflow-wrap:anywhere]">
+                    <span className="mr-2 rounded border border-line px-1.5 py-0.5 text-sm font-bold">
                       {(line.sourceLanguage ?? "").toUpperCase()}
                     </span>
                     {line.sourceText}

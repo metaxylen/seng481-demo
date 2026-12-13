@@ -1,3 +1,4 @@
+import { SpeakerChip } from "@/components/SpeakerChip";
 import type { ParticipantInfo } from "@/lib/protocol";
 
 export function ParticipantList({
@@ -13,15 +14,14 @@ export function ParticipantList({
       {participants.map((p) => (
         <li
           key={p.participant_id}
-          className="flex items-center gap-2 rounded-full border border-line bg-ink-2 py-1 pl-3 pr-2 text-sm"
+          className="flex items-center gap-2 rounded-full border border-line bg-page py-1 pl-1 pr-3 text-base"
         >
+          <SpeakerChip name={p.name} own={p.participant_id === selfId} />
           <span>
             {p.name}
             {p.participant_id === selfId ? " (you)" : ""}
           </span>
-          <span className="rounded-full bg-ink-3 px-2 py-0.5 text-xs font-medium text-fog-dim">
-            {p.language.toUpperCase()}
-          </span>
+          <span className="text-sm font-bold text-muted">{p.language.toUpperCase()}</span>
         </li>
       ))}
     </ul>

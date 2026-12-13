@@ -81,14 +81,13 @@ export function PushToTalkButton({ onRecorded, disabled }: Props) {
         onContextMenu={(e) => e.preventDefault()}
         className={
           // A large round target (112 px, 128 px from sm up): easy to find and hold.
+          // Ready: an amber ring on a dark disc. Recording: the disc fills with amber.
           "flex size-28 touch-none select-none flex-col items-center justify-center gap-1 rounded-full " +
-          "text-base font-bold leading-tight sm:size-32 " +
-          "transition-[background-color,transform,box-shadow] active:scale-[0.96] " +
+          "border-[3px] border-amber text-base font-bold leading-tight sm:size-32 " +
+          "transition-[background-color,color,transform] active:scale-[0.96] " +
           "disabled:cursor-not-allowed disabled:border-2 disabled:border-dashed disabled:border-line " +
-          "disabled:bg-ink-3 disabled:text-fog-dim disabled:shadow-none " +
-          (recording
-            ? "talk-live bg-amber text-ink"
-            : "bg-violet-deep text-white shadow-[0_10px_40px_-8px_rgb(124_58_237/0.7)] hover:bg-violet")
+          "disabled:bg-surface disabled:text-muted " +
+          (recording ? "talk-live bg-amber text-page" : "bg-raised text-fg hover:bg-amber/15")
         }
       >
         <MicIcon />
@@ -102,13 +101,13 @@ export function PushToTalkButton({ onRecorded, disabled }: Props) {
             Recording <span className="tabular-nums">{clock}</span>
           </span>
         ) : off ? (
-          <span className="text-fog-dim">Waiting for the connection</span>
+          <span className="text-muted">Waiting for the connection</span>
         ) : (
-          <span className="text-fog-dim">Speak, then let go</span>
+          <span className="text-muted">Speak, then let go</span>
         )}
       </p>
       {problem ? (
-        <p role="alert" className="max-w-xs text-center text-sm text-rose">
+        <p role="alert" className="max-w-xs text-center text-base text-danger">
           {problem}
         </p>
       ) : null}

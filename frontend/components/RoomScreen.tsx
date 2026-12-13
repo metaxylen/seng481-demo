@@ -16,9 +16,9 @@ import type { RecordedAudio } from "@/lib/useRecorder";
 import type { RoomApi } from "@/lib/useRoomSocket";
 
 const STATUS_DOT = {
-  open: "bg-sky-300",
+  open: "bg-sky",
   connecting: "bg-amber",
-  closed: "bg-rose",
+  closed: "bg-danger",
 } as const;
 
 const STATUS_TEXT = {
@@ -26,6 +26,11 @@ const STATUS_TEXT = {
   connecting: "Connecting",
   closed: "Offline",
 } as const;
+
+// Quiet secondary actions in the top bar; the talk button is the only loud control.
+const quietButton =
+  "flex min-h-11 items-center rounded-lg border border-line px-4 text-base font-bold text-soft " +
+  "transition-colors hover:border-muted hover:text-fg";
 
 /** No tts_audio this long after a translation means read-aloud is not working (T-25). */
 const TTS_WAIT_MS = 10_000;
@@ -162,20 +167,24 @@ export function RoomScreen({
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-b border-line bg-ink/70 px-5 py-3 backdrop-blur sm:px-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" onClick={room.leave} className="font-display text-xl font-semibold tracking-tight">
+      <header className="border-b border-line bg-surface px-5 py-3 sm:px-8">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              onClick={room.leave}
+              className="font-display text-2xl font-semibold leading-none tracking-tight [overflow-wrap:anywhere]"
+            >
               {roomId}
             </Link>
-            <span className="flex items-center gap-2 text-sm text-fog-dim">
+            <span className="flex items-center gap-2 text-base text-muted">
               <span
                 aria-hidden="true"
                 className={`size-2 rounded-full ${STATUS_DOT[room.status]}`}
               />
               {STATUS_TEXT[room.status]}
               {demo ? (
-                <span className="rounded border border-amber/60 px-1.5 text-xs text-amber">
+                <span className="rounded border border-amber/60 px-1.5 text-sm text-amber">
                   demo
                 </span>
               ) : null}
@@ -188,7 +197,7 @@ export function RoomScreen({
                 type="button"
                 onClick={readAloud.toggleMute}
                 aria-pressed={readAloud.muted}
-                className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-fog-dim transition-colors hover:border-fog/40 hover:text-fog"
+                className={quietButton}
               >
                 {readAloud.muted ? "Unmute read-aloud" : "Mute read-aloud"}
               </button>
@@ -196,7 +205,7 @@ export function RoomScreen({
             <a
               href={buildTranscriptUrl(BACKEND_HTTP_URL, roomId, language)}
               download
-              className="flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-fog-dim transition-colors hover:border-fog/40 hover:text-fog"
+              className={quietButton}
             >
               Download transcript
             </a>
@@ -206,7 +215,7 @@ export function RoomScreen({
 
       <SubtitleList lines={room.lines} />
 
-      <footer className="border-t border-line bg-ink/80 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-8">
+      <footer className="border-t border-line bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
           <ErrorBanner
             error={room.error}
@@ -217,7 +226,7 @@ export function RoomScreen({
           {readAloud.unavailable ? (
             <p
               role="status"
-              className="rounded-lg border border-amber/60 bg-amber/10 px-4 py-2 text-sm text-amber"
+              className="rounded-lg border border-line border-l-4 border-l-amber bg-raised px-4 py-2 text-base text-fg"
             >
               Read aloud unavailable
             </p>
@@ -231,10 +240,11 @@ export function RoomScreen({
               onClick={onEndClick}
               disabled={room.status !== "open"}
               className={
-                "min-h-11 justify-self-end rounded-xl border px-3 text-sm font-semibold transition-colors disabled:opacity-40 " +
+                "min-h-11 justify-self-end rounded-lg border px-3 text-base font-bold transition-colors " +
+                "disabled:cursor-not-allowed disabled:opacity-50 " +
                 (confirmEnd
-                  ? "border-rose bg-rose/15 text-rose"
-                  : "border-line text-fog-dim hover:border-fog/40 hover:text-fog")
+                  ? "border-danger bg-danger/10 text-danger"
+                  : "border-line text-soft hover:border-muted hover:text-fg")
               }
             >
               {confirmEnd ? "Tap again to end for everyone" : "End meeting"}
