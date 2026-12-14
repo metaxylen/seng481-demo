@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
 import { BACKEND_HTTP_URL } from "@/lib/config";
 import { captionAnchorId, collectHighlights } from "@/lib/highlights";
+import { buildInviteUrl } from "@/lib/invite";
 import { languageLabel } from "@/lib/languages";
 import { buildTranscriptUrl } from "@/lib/transcriptUrl";
 import type { RecordedAudio } from "@/lib/useRecorder";
@@ -141,6 +142,7 @@ export function RoomScreen({
 }) {
   const router = useRouter();
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
   const readAloud = useReadAloud(room, tts);
   // Decisions, actions, questions and dates picked out of the captions as they arrive (T-34).
   const highlights = useMemo(
@@ -152,13 +154,28 @@ export function RoomScreen({
     room.participants.find((p) => p.participant_id === selfId)?.name ??
     room.lines.find((l) => l.own)?.speakerName;
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
     () => () => {
       if (confirmTimer.current) clearTimeout(confirmTimer.current);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
     },
     [],
   );
+
+  async function onCopyInvite() {
+    if (typeof window === "undefined") return;
+    const url = buildInviteUrl(window.location.origin, roomId, Boolean(demo));
+    try {
+      await navigator.clipboard.writeText(url);
+      setInviteCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      // Clipboard blocked in restricted contexts: fail quietly without disrupting the room.
+    }
+  }
 
   async function onRecorded(audio: RecordedAudio) {
     const b64 = await blobToBase64(audio.blob);
@@ -238,6 +255,18 @@ export function RoomScreen({
               <ParticipantList participants={room.participants} selfId={selfId} variant="stack" />
             </div>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line sm:block lg:hidden" />
+            <button
+              type="button"
+              onClick={onCopyInvite}
+              aria-label={inviteCopied ? "Invite link copied" : "Copy invite link"}
+              className={
+                quietButton +
+                (inviteCopied ? " border-amber/60 text-amber hover:border-amber hover:text-amber" : "")
+              }
+            >
+              {inviteCopied ? <CheckIcon /> : <LinkIcon />}
+              <span className="max-md:sr-only">{inviteCopied ? "Copied" : "Copy invite"}</span>
+            </button>
             {tts ? (
               <button
                 type="button"
@@ -360,6 +389,23 @@ export function RoomScreen({
       </div>
 
     </div>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2-2a3.5 3.5 0 0 0-5-5l-1 1" />
+      <path d="M11.5 8.5a3.5 3.5 0 0 0-5 0l-2 2a3.5 3.5 0 0 0 5 5l1-1" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 10.5 8 14l7.5-8" />
+    </svg>
   );
 }
 
