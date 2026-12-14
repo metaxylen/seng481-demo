@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TTS_ENABLED } from "@/lib/config";
 import { friendlyError, JOIN_ERROR_KEY } from "@/lib/errorMessages";
+import { parseInviteRoom } from "@/lib/invite";
 import { validateJoinInput, type JoinErrors } from "@/lib/joinValidation";
 import { LANGUAGES } from "@/lib/languages";
 import { loadJoinInfo, saveJoinInfo } from "@/lib/session";
@@ -56,7 +57,14 @@ export function JoinForm() {
 
   useEffect(() => {
     const code = takeJoinError();
-    if (!code) return;
+    if (!code) {
+      const invitedRoom = parseInviteRoom(window.location.search);
+      if (invitedRoom && roomRef.current && !roomRef.current.value) {
+        roomRef.current.value = invitedRoom;
+        nameRef.current?.focus();
+      }
+      return;
+    }
     // Put back what the user typed, so only the refused field needs a change.
     const last = loadJoinInfo();
     if (last) {
