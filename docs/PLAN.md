@@ -107,7 +107,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-42 | "Who is talking" live indicators | 6 | Should | T-35 | DONE | Zerda Güngör | task/T-42-speaking-indicator | 2026-12-15 |
 | T-43 | Meeting analytics on the recap (talk time, languages, pace) | 6 | Should | T-19 | DONE | Alparslan | fix/recap-analytics | 2026-12-15 |
 | T-44 | Live emoji reactions from phones on the stage | 6 | Should | T-39, T-40 | IN PROGRESS | Alparslan | fix/audience-stage | 2026-12-15 |
-| T-45 | Dubbing mode: each speaker heard in a distinct translated voice | 6 | Could | T-25 | IN PROGRESS | Zerda Güngör | task/T-45-dubbing | 2026-12-15 |
+| T-45 | Dubbing mode: each speaker heard in a distinct translated voice | 6 | Could | T-25 | DONE | Zerda Güngör | task/T-45-dubbing | 2026-12-15 |
 | T-46 | Launch trailer video for the demo opening | 6 | Should | T-36, T-37 | IN PROGRESS | Alparslan | - | 2026-12-15 |
 
 ## Phases and parallel work
