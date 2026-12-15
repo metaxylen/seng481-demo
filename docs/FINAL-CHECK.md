@@ -101,7 +101,7 @@ Found but **not fixed** (none breaks the scenario; also listed in `docs/PLAN.md`
 - Whisper `small` hears "Bütçe" as "Büyükçe" in every run (model quality; T-26 measures it). Avoid that sentence in the demo.
 - The summary label "Basic summary (no AI key)" also appears when a key exists but the call failed (run 4), which is misleading; the message has no field to tell the two cases apart.
 - Home page copy mentions only Turkish and English.
-- On a 1280 px screen the recap card wraps "1m 01s" onto two lines (390 px is fine). Cosmetic.
+- On a 1280 px screen the recap card wraps "1m 01s" onto two lines (390 px is fine). Cosmetic. No longer reproduces after the T-21 redesign: rechecked on 2026-12-15 at 1280 px with a 61-second meeting, "1m 01s" stays on one line.
 
 ## Not tested, and why
 
@@ -111,7 +111,7 @@ Found but **not fixed** (none breaks the scenario; also listed in `docs/PLAN.md`
 | ElevenLabs read-aloud with real audio | No ElevenLabs key. Only the `mock` backend and the message flow were tested; nobody listened to a spoken translation. |
 | A real microphone, Chrome's real permission prompt, real room noise, headphones and echo | The microphone was replaced as described above. |
 | Safari itself, Firefox | WebKit (Playwright build) stood in for Safari; Firefox was not run. |
-| Several physical devices (T-33) | One laptop only. |
+| Several physical devices (T-33) | One laptop only in this run. Tested afterwards in T-33 (Windows laptop + iPhone through Cloudflare quick tunnels, mock models): joining and subtitles in both directions work. See `docs/MULTI-DEVICE.md`. |
 | The demo laptop of the team (Windows, i7, 16 GB per `docs/MVP-CHECK.md`) | This run was on a Mac. Timings there will be slower; T-22 measured 4.3 s median on that laptop. |
 
 ## Automated checks (step 6)
