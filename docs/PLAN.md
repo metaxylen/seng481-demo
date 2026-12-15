@@ -93,7 +93,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-25 | Frontend read-aloud toggle and audio playback | 3 | Could | T-14, T-24 | DONE | Doruk Bayram Kılıç | task/T-25-read-aloud | 2026-12-11 |
 | T-26 | Evaluation: WER script and recorded test set | 4 | Must | T-05 | DONE | Alparslan | task/T-26-wer-eval | 2026-12-13 |
 | T-27 | Evaluation: BLEU script and sentence set | 4 | Must | T-06 | DONE | Serenay Kumandaveren | task/T-27-bleu-eval | 2026-12-11 |
-| T-28 | Evaluation: latency measurement | 4 | Must | T-10, T-26 | TODO | - | - | - |
+| T-28 | Evaluation: latency measurement | 4 | Must | T-10, T-26 | DONE | Alparslan | task/T-28-latency-eval | 2026-12-13 |
 | T-29 | Evaluation report: table and slide | 4 | Must | T-26, T-27, T-28 | TODO | - | - | - |
 | T-30 | Final integration test with real models | 5 | Must | T-15, T-19 | DONE | Alparslan | task/T-30-final-check | 2026-12-13 |
 | T-31 | Demo script, slides outline, demo-day checklist | 5 | Must | T-30, T-29 | TODO | - | - | - |
