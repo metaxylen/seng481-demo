@@ -58,6 +58,8 @@ export type SummaryMessage = {
   text: string;
   action_items: string[];
   backend: "gemini" | "extractive";
+  /** Why the summary is extractive; missing from older backends. */
+  fallback_reason?: "ai_off" | "ai_failed" | null;
 };
 
 export type MeetingEndedMessage = { type: "meeting_ended" };

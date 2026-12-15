@@ -144,7 +144,7 @@ Language codes are lower-case two-letter codes from `languages.py`: `tr`, `en`, 
 | `transcript` | `utterance_id`, `speaker_id`, `speaker_name`, `language`, `text`, `ts` | the speaker only |
 | `translation` | `utterance_id`, `speaker_id`, `speaker_name`, `source_language`, `target_language`, `source_text`, `text`, `translated: bool`, `ts`, `timings_ms: {stt: int, translate: int, total: int}` | every participant except the speaker |
 | `tts_audio` | `utterance_id`, `mime_type` (`audio/mpeg`), `audio_b64` | participants who joined with `tts: true` (Phase 3) |
-| `summary` | `language`, `text`, `action_items: str[]`, `backend` (`gemini` or `extractive`) | each participant, in their own language, after `end_meeting` |
+| `summary` | `language`, `text`, `action_items: str[]`, `backend` (`gemini` or `extractive`), `fallback_reason` (`ai_off`, `ai_failed` or null: why the summary is extractive) | each participant, in their own language, after `end_meeting` |
 | `meeting_ended` | none | everyone, right after `end_meeting` is accepted and before `summary` |
 | `error` | `code: str`, `message: str`, `utterance_id: str or null` | the client that caused it |
 

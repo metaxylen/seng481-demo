@@ -130,6 +130,7 @@ class SummaryMessage(BaseModel):
     text: str
     action_items: list[str]
     backend: Literal["gemini", "extractive"]
+    fallback_reason: Literal["ai_off", "ai_failed"] | None = None
 
 
 class MeetingEndedMessage(BaseModel):

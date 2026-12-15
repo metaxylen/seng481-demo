@@ -146,7 +146,7 @@ function splitOwner(item: string): { owner: string | null; task: string } {
 const sectionTitle = "font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted";
 
 function SummaryBody({ summary, selfName }: { summary: SummaryMessage; selfName?: string }) {
-  const label = summaryLabel(summary.backend);
+  const label = summaryLabel(summary.backend, summary.fallback_reason);
   const sentences = splitSentences(summary.text);
   return (
     <div className="flex flex-col gap-12">
