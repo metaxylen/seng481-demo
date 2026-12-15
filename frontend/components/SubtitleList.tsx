@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SpeakerChip, speakerTint, TINT_TEXT } from "@/components/SpeakerChip";
+import { DubbedBadge } from "@/components/DubbedBadge";
 import { KIND_LABEL, KindIcon } from "@/components/Highlights";
 import { captionAnchorId, type HighlightKind } from "@/lib/highlights";
 import {
@@ -23,10 +24,13 @@ const VIEW_MODES: ReadonlyArray<{ id: SubtitleViewMode; label: string }> = [
 export function SubtitleList({
   lines,
   marks,
+  dubbing,
 }: {
   lines: SubtitleLine[];
   /** Lines the highlight rules picked out (T-34), by line id: they get a small kind tag. */
   marks?: ReadonlyMap<string, HighlightKind>;
+  /** The caption being read aloud now (T-45): its line id and the voice label for the badge. */
+  dubbing?: { lineId: string; label: string | null } | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -276,6 +280,7 @@ export function SubtitleList({
                       <span className="max-sm:sr-only">{KIND_LABEL[mark]}</span>
                     </span>
                   ) : null}
+                  {dubbing && dubbing.lineId === line.id ? <DubbedBadge label={dubbing.label} /> : null}
                   <span className="ml-auto flex items-center gap-1">
                     {newest ? (
                       <span
