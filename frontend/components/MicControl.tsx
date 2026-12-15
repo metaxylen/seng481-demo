@@ -9,6 +9,8 @@ type Props = {
   /** Called once per finished segment; the returned promise keeps "Sending" on screen. */
   onRecorded: (audio: RecordedAudio) => Promise<void> | void;
   disabled?: boolean;
+  /** Told when your speech starts and stops, so others can see you talking (T-42). */
+  onSpeakingChange?: (active: boolean) => void;
 };
 
 /** Typing in a field or pressing a real button must keep their own Space. */
@@ -22,9 +24,21 @@ function spaceIsFree(target: EventTarget | null): boolean {
  * markup only, so it can be restyled freely. Keep: a real button with `aria-pressed`, the
  * live status text (`aria-live`), and the level meter reading from `subscribeLevel`.
  */
-export function MicControl({ onRecorded, disabled = false }: Props) {
+export function MicControl({ onRecorded, disabled = false, onSpeakingChange }: Props) {
   const mic = useHandsFreeMic(onRecorded, disabled);
   const { phase, speaking, sending, manual, toggle, subscribeLevel } = mic;
+
+  // Only real changes are reported; a new callback identity must not resend the same state.
+  const speakingChangeRef = useRef(onSpeakingChange);
+  useEffect(() => {
+    speakingChangeRef.current = onSpeakingChange;
+  });
+  const reportedRef = useRef(false);
+  useEffect(() => {
+    if (speaking === reportedRef.current) return;
+    reportedRef.current = speaking;
+    speakingChangeRef.current?.(speaking);
+  }, [speaking]);
   const on = phase === "listening";
   const unavailable = phase === "unsupported";
   const off = (disabled && !on) || unavailable;
