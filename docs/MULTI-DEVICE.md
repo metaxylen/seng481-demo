@@ -37,7 +37,8 @@ The page loaded on the phone, but pressing Join room only reloaded the join page
 
 - The join page loads on the phone through the tunnel: works.
 - Joining room `demo-1` from the phone: works, the room screen shows "Connected". So the WebSocket passes through the quick tunnel (the open question in PLAN.md step 3).
-- Recording on the phone and seeing the subtitle in another window: not tested. Someone should try it once before the demo.
+- Subtitles across devices (2026-12-15, room `demo-2`, new tunnels, phone on Wi-Fi): works both ways. The phone (English) held the button and the laptop (Türkçe) showed "Telefon, EN → TR, [tr] mock transcript"; the laptop spoke and the phone showed "Laptop, TR → EN, [en] mock transcript". Mock models only, so the real transcription and translation were not part of this check.
+- If a window shows "Connection lost" right after the servers are restarted, press Reconnect once the backend is up again (`/health` on the backend tunnel returns `{"status":"ok"}`); a "Bad Gateway" on that address means the backend is not running yet.
 
 ## Afterwards
 
