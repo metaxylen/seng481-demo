@@ -97,7 +97,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-29 | Evaluation report: table and slide | 4 | Must | T-26, T-27, T-28 | DONE | Alparslan | task/T-29-evaluation-report | 2026-12-13 |
 | T-30 | Final integration test with real models | 5 | Must | T-15, T-19 | DONE | Alparslan | task/T-30-final-check | 2026-12-13 |
 | T-31 | Demo script, slides outline, demo-day checklist | 5 | Must | T-30, T-29 | DONE | Alparslan | task/T-31-demo | 2026-12-13 |
-| T-35 | Hands-free microphone (tap to listen, auto sentence cut) | 6 | Must | T-14 | IN PROGRESS | Alparslan | fix/hands-free-room | 2026-12-15 |
+| T-35 | Hands-free microphone (tap to listen, auto sentence cut) | 6 | Must | T-14 | DONE | Alparslan | fix/hands-free-room | 2026-12-15 |
 | T-36 | Home and join screen redesign | 6 | Must | T-21 | IN PROGRESS | Alparslan | fix/join-redesign | 2026-12-15 |
 | T-37 | Room screen redesign from real products | 6 | Must | T-21 | IN PROGRESS | Alparslan | fix/room-design | 2026-12-15 |
 | T-38 | Faster translation (target under 2 s per sentence) | 6 | Must | T-10 | IN PROGRESS | Alparslan | fix/faster-translation | 2026-12-15 |
