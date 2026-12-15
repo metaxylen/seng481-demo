@@ -14,6 +14,7 @@ import { SubtitleList } from "@/components/SubtitleList";
 import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
 import { BACKEND_HTTP_URL } from "@/lib/config";
+import { dubbingVolume, voiceLabel } from "@/lib/dubbing";
 import { captionAnchorId, collectHighlights } from "@/lib/highlights";
 import { buildInviteUrl } from "@/lib/invite";
 import { languageLabel } from "@/lib/languages";
@@ -64,6 +65,8 @@ const TOAST_MS = 5000;
 function useReadAloud(room: RoomApi, enabled: boolean) {
   const [muted, setMuted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  // Dubbing (T-45): the utterance being read aloud now, for the badge on its caption.
+  const [nowPlaying, setNowPlaying] = useState<string | null>(null);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
   const queueRef = useRef<AudioQueue | null>(null);
   // ttsQueue only grows, so remember how many clips were already handed to the AudioQueue.
@@ -80,9 +83,11 @@ function useReadAloud(room: RoomApi, enabled: boolean) {
     if (!enabled) return;
     const player = createAudioPlayer();
     playerRef.current = player;
-    queueRef.current = new AudioQueue((src) =>
-      // a clip the browser cannot play (the mock backend sends fake bytes) shows the toast
-      player.play(src).catch(() => setUnavailable(true)),
+    queueRef.current = new AudioQueue(
+      (src) =>
+        // a clip the browser cannot play (the mock backend sends fake bytes) shows the toast
+        player.play(src).catch(() => setUnavailable(true)),
+      setNowPlaying,
     );
     return () => {
       queueRef.current?.clear();
@@ -95,8 +100,14 @@ function useReadAloud(room: RoomApi, enabled: boolean) {
     const fresh = room.ttsQueue.slice(handedOver.current);
     handedOver.current = room.ttsQueue.length;
     if (!enabled || muted || !queue) return;
-    fresh.forEach((msg) => queue.enqueue(toDataUrl(msg)));
+    fresh.forEach((msg) => queue.enqueue(toDataUrl(msg), msg.utterance_id));
   }, [room.ttsQueue, enabled, muted]);
+
+  // Ducking (T-45): while someone else is talking live, the dubbed voice steps back.
+  const othersSpeaking = room.speakers.length > 0;
+  useEffect(() => {
+    playerRef.current?.duck(dubbingVolume(othersSpeaking));
+  }, [othersSpeaking, enabled]);
 
   // Only translated lines get audio (the server skips untranslated same-language text).
   useEffect(() => {
@@ -122,7 +133,13 @@ function useReadAloud(room: RoomApi, enabled: boolean) {
     setMuted(!muted);
   }
 
-  return { muted, toggleMute, unavailable: enabled && !muted && unavailable };
+  const nowPlayingVoice = nowPlaying
+    ? room.ttsQueue.find((m) => m.utterance_id === nowPlaying)?.voice
+    : undefined;
+  const dubbing =
+    enabled && !muted && nowPlaying ? { lineId: nowPlaying, label: voiceLabel(nowPlayingVoice) } : null;
+
+  return { muted, toggleMute, unavailable: enabled && !muted && unavailable, dubbing };
 }
 
 export function RoomScreen({
@@ -301,7 +318,7 @@ export function RoomScreen({
 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <SubtitleList lines={room.lines} marks={marks} />
+          <SubtitleList lines={room.lines} marks={marks} dubbing={readAloud.dubbing} />
           <SpeakingIndicator speakers={room.speakers} selfId={selfId ?? null} />
           <footer className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5">
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">

@@ -166,6 +166,9 @@ class TtsAudioMessage(BaseModel):
     utterance_id: str
     mime_type: str = "audio/mpeg"
     audio_b64: str
+    # Dubbing (T-45): whose words these are and which of the dubbing voices reads them.
+    speaker_id: str | None = None
+    voice: int | None = None
 
 
 class SummaryMessage(BaseModel):

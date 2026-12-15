@@ -50,6 +50,9 @@ export type TtsAudioMessage = {
   utterance_id: string;
   mime_type: string;
   audio_b64: string;
+  /** Dubbing (T-45): whose words these are, and which dubbing voice reads them. */
+  speaker_id?: string | null;
+  voice?: number | null;
 };
 
 export type SummaryMessage = {
