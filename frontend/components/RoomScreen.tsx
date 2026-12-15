@@ -9,6 +9,7 @@ import { HighlightsRail, HighlightsStrip } from "@/components/Highlights";
 import { MeetingEndedPanel } from "@/components/MeetingEndedPanel";
 import { ParticipantList } from "@/components/ParticipantList";
 import { MicControl } from "@/components/MicControl";
+import { SpeakingIndicator } from "@/components/SpeakingIndicator";
 import { SubtitleList } from "@/components/SubtitleList";
 import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
@@ -150,6 +151,11 @@ export function RoomScreen({
     [room.lines, room.participants],
   );
   const marks = useMemo(() => new Map(highlights.map((h) => [h.lineId, h.kind])), [highlights]);
+  // Who is talking (T-42): a live ring on their chip in the participant list.
+  const speakingIds = useMemo(
+    () => new Set(room.speakers.map((s) => s.participantId)),
+    [room.speakers],
+  );
   const selfName =
     room.participants.find((p) => p.participant_id === selfId)?.name ??
     room.lines.find((l) => l.own)?.speakerName;
@@ -252,7 +258,12 @@ export function RoomScreen({
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="lg:hidden">
-              <ParticipantList participants={room.participants} selfId={selfId} variant="stack" />
+              <ParticipantList
+                participants={room.participants}
+                selfId={selfId}
+                variant="stack"
+                speakingIds={speakingIds}
+              />
             </div>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line sm:block lg:hidden" />
             <button
@@ -291,6 +302,7 @@ export function RoomScreen({
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <SubtitleList lines={room.lines} marks={marks} />
+          <SpeakingIndicator speakers={room.speakers} selfId={selfId ?? null} />
           <footer className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5">
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
               <ErrorBanner
@@ -330,7 +342,11 @@ export function RoomScreen({
                 {/* MIC SLOT: the hands-free mic toggle renders here (see the contract in the
                     W3 report). It is centred, 96 px or more, and owns its own status text. */}
                 <div data-slot="mic-control" className="flex justify-center">
-                  <MicControl onRecorded={onRecorded} disabled={room.status !== "open"} />
+                  <MicControl
+                    onRecorded={onRecorded}
+                    disabled={room.status !== "open"}
+                    onSpeakingChange={room.setSpeaking}
+                  />
                 </div>
                 <button
                   type="button"
@@ -375,7 +391,12 @@ export function RoomScreen({
               <span className="tabular-nums">{room.participants.length}</span>
             </h2>
             {room.participants.length > 0 ? (
-              <ParticipantList participants={room.participants} selfId={selfId} variant="rail" />
+              <ParticipantList
+                participants={room.participants}
+                selfId={selfId}
+                variant="rail"
+                speakingIds={speakingIds}
+              />
             ) : (
               <p className="py-3 text-base text-muted">Waiting for people to join&hellip;</p>
             )}
