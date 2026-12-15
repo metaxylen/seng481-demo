@@ -96,7 +96,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-28 | Evaluation: latency measurement | 4 | Must | T-10, T-26 | DONE | Alparslan | task/T-28-latency-eval | 2026-12-13 |
 | T-29 | Evaluation report: table and slide | 4 | Must | T-26, T-27, T-28 | DONE | Alparslan | task/T-29-evaluation-report | 2026-12-13 |
 | T-30 | Final integration test with real models | 5 | Must | T-15, T-19 | DONE | Alparslan | task/T-30-final-check | 2026-12-13 |
-| T-31 | Demo script, slides outline, demo-day checklist | 5 | Must | T-30, T-29 | TODO | - | - | - |
+| T-31 | Demo script, slides outline, demo-day checklist | 5 | Must | T-30, T-29 | DONE | Alparslan | task/T-31-demo | 2026-12-13 |
 
 ## Phases and parallel work
 
