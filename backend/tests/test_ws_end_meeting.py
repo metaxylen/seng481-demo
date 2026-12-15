@@ -42,6 +42,7 @@ def test_end_meeting_sends_meeting_ended_then_summary_to_everyone():
             assert summary["type"] == "summary"
             assert summary["language"] == language
             assert summary["backend"] == "extractive"
+            assert summary["fallback_reason"] == "ai_off"
             assert isinstance(summary["text"], str) and summary["text"]
             assert isinstance(summary["action_items"], list)
 

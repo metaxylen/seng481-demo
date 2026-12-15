@@ -99,6 +99,7 @@ def test_summarize_meeting_falls_back_when_gemini_raises(monkeypatch):
     monkeypatch.setattr(summary, "_call_gemini", boom)
     result = summarize_meeting(_entries(), "en", _settings(GEMINI_API_KEY="k", MOCK_MODELS="0"))
     assert result.backend == "extractive"
+    assert result.fallback_reason == "ai_failed"
     assert result.text
 
 
@@ -109,11 +110,13 @@ def test_summarize_meeting_without_key_is_extractive(monkeypatch):
     monkeypatch.setattr(summary, "_call_gemini", forbidden)
     result = summarize_meeting(_entries(), "en", _settings(MOCK_MODELS="0"))
     assert result.backend == "extractive"
+    assert result.fallback_reason == "ai_off"
     # An explicit extractive backend never calls Gemini, even with a key.
     result = summarize_meeting(
         _entries(), "en", _settings(GEMINI_API_KEY="k", SUMMARY_BACKEND="extractive")
     )
     assert result.backend == "extractive"
+    assert result.fallback_reason == "ai_off"
 
 
 def test_summarize_meeting_no_entries():

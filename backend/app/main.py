@@ -93,6 +93,7 @@ async def _end_meeting(room: Room, requester: Participant, services: Services) -
                         text=result.text,
                         action_items=result.action_items,
                         backend=result.backend,
+                        fallback_reason=result.fallback_reason,
                     )
                 )
             )

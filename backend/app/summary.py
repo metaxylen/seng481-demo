@@ -38,6 +38,9 @@ class SummaryResult:
     text: str
     action_items: list[str]
     backend: str  # "gemini" or "extractive"
+    # Why an extractive summary was used: "ai_off" (Gemini not configured or switched off) or
+    # "ai_failed" (Gemini was tried and failed). None for Gemini summaries and empty meetings.
+    fallback_reason: str | None = None
 
 
 def _sentences(lines: list[str]) -> list[str]:
@@ -129,6 +132,7 @@ def summarize_meeting(
     lines = [
         f"{e.speaker_name}: {e.translations.get(language, e.source_text)}" for e in entries
     ]
+    reason = "ai_off"
     if _use_gemini(settings):
         try:
             language_name = LANGUAGES[language].name if language in LANGUAGES else language
@@ -140,6 +144,7 @@ def summarize_meeting(
             return SummaryResult(text, items, "gemini")
         except Exception:
             logger.warning("Gemini summary failed, using the extractive summary", exc_info=True)
+            reason = "ai_failed"
     return SummaryResult(
-        extractive_summary(lines), extract_action_items(lines, language), "extractive"
+        extractive_summary(lines), extract_action_items(lines, language), "extractive", reason
     )
