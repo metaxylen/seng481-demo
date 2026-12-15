@@ -130,11 +130,12 @@ Language codes are lower-case two-letter codes from `languages.py`: `tr`, `en`, 
 
 | `type` | Fields | Notes |
 | --- | --- | --- |
-| `join` | `room_id: str`, `name: str`, `language: str`, `tts: bool` (default `false`) | `room_id` 1-40 chars of `[a-zA-Z0-9_-]`; `name` 1-30 chars; the room is created if absent. Joining a room whose meeting already ended gives `meeting_ended`: use a new room name for a new meeting. |
+| `join` | `room_id: str`, `name: str`, `language: str`, `tts: bool` (default `false`), `viewer: bool` (default `false`), `stage: bool` (default `false`) | `room_id` 1-40 chars of `[a-zA-Z0-9_-]`; `name` 1-30 chars; the room is created if absent. Joining a room whose meeting already ended gives `meeting_ended`: use a new room name for a new meeting. `viewer` and `stage` are described under "Viewers" below. |
 | `utterance` | `utterance_id: str`, `mime_type: str`, `audio_b64: str`, `duration_ms: int` | `utterance_id` is a client-generated UUID. `audio_b64` is one complete recording of one spoken sentence. |
 | `test_utterance` | `utterance_id: str`, `mime_type: str`, `audio_b64: str`, `duration_ms: int`, `language: str`, `target_languages: str[]` (default `[]`, at most 4) | The pre-join check (section 12, "Ready screen"). Allowed before `join` only, never counts as a bad attempt. Limited per socket so one person cannot fill the shared model queue for a whole room: one test at a time (`test_busy`), five tests in total (`test_limit`, failed tests count, refusals do not), none once the socket has joined (`test_after_join`). Runs the same limits, Whisper and NLLB as `utterance`, but `language` says what the person speaks and `target_languages` what to translate into (the speaker's own language is skipped). Answered only to the sender with `test_result`; no room is created or touched and nothing is stored, so a test never reaches a transcript, a highlight or a summary. Errors are the `utterance` ones (`audio_empty`, `audio_too_large`, `no_speech`, `stt_failed`, `translation_failed`) plus `unsupported_language`, `test_busy`, `test_limit` and `test_after_join`, each with the `utterance_id`. |
 | `end_meeting` | none | Any participant can end the meeting; the server replies with `summary` to everyone. |
 | `leave` | none | Clean exit; the server also treats a socket close as `leave`. |
+| `react` | `emoji: str` | One of `👏 😂 😮 ❤️ 🔥` (anything else is `bad_message`). Any joined client may send it; the server drops more than 5 per second per sender without an error. Batched to the stage, see `reaction`. |
 | `speaking` | `active: bool` | Your microphone heard speech start (`true`) or stop (`false`). Only changes are relayed; a new `true` within 0.3 s of the last one is dropped (T-42). |
 
 ### Server to client
@@ -146,13 +147,23 @@ Language codes are lower-case two-letter codes from `languages.py`: `tr`, `en`, 
 | `transcript` | `utterance_id`, `speaker_id`, `speaker_name`, `language`, `text`, `ts` | the speaker only |
 | `translation` | `utterance_id`, `speaker_id`, `speaker_name`, `source_language`, `target_language`, `source_text`, `text`, `translated: bool`, `ts`, `timings_ms: {stt: int, translate: int, total: int}` | every participant except the speaker |
 | `test_result` | `utterance_id`, `language` (spoken), `text` (what Whisper heard), `translations: {lang: text}` (one entry per requested target), `timings_ms: {stt, translate, total}` | the sender of the `test_utterance` only |
-| `tts_audio` | `utterance_id`, `mime_type` (`audio/mpeg`), `audio_b64`, `speaker_id`, `voice` (index of the dubbing voice, T-45) | participants who joined with `tts: true` (Phase 3) |
+| `tts_audio` | `utterance_id`, `mime_type` (`audio/mpeg`), `audio_b64`, `speaker_id`, `voice` (index of the dubbing voice, T-45) | speakers who joined with `tts: true` (Phase 3); never viewers, even if their `join` says `tts: true` |
 | `summary` | `language`, `text`, `action_items: str[]`, `backend` (`gemini` or `extractive`), `fallback_reason` (`ai_off`, `ai_failed` or null: why the summary is extractive) | each participant, in their own language, after `end_meeting` |
-| `speaking` | `participant_id`, `name`, `active` | everyone except the speaker, when someone's speech starts or stops, and `active: false` when a speaker leaves mid-sentence (T-42). The UI shows "Name is speaking" until that person's next `translation` arrives. |
+| `speaking` | `participant_id`, `name`, `active` | the other speakers and the stage, but not audience phones, when someone's speech starts or stops, and `active: false` when a speaker leaves mid-sentence (T-42). The UI shows "Name is speaking" until that person's next `translation` arrives. |
 | `meeting_ended` | none | everyone, right after `end_meeting` is accepted and before `summary` |
+| `audience` | `total: int`, `by_language: {code: int}` | everyone in the room, when viewers join or leave (at most every 500 ms); a new viewer also gets it right after `joined` |
+| `reaction` | `counts: {emoji: int}` | stage viewers only: every reaction received in the last 250 ms, per emoji (one message per room per 250 ms, none when nobody reacted) |
 | `error` | `code: str`, `message: str`, `utterance_id: str or null` | the client that caused it |
 
 `Participant` = `{participant_id: str, name: str, language: str}`. `ts` is a Unix timestamp in seconds (float).
+
+### Viewers (T-39, T-40, T-44)
+
+A **viewer** reads captions and nothing else: `join` with `viewer: true`. It has no microphone (`utterance` and `end_meeting` from a viewer are `bad_message`, and so is `speaking`), is not a speaker, and is not listed in `participants` (so the speakers' screens do not change when 80 phones come and go). It is not limited by `MAX_PARTICIPANTS` but by `MAX_VIEWERS` (the stage is exempt), and viewer names may repeat (`Guest`). It receives a `translation` for every utterance in its own `language`, like a participant; when the speaker uses the same language the message has `translated: false` and the original text. It also gets `summary` in its language after `end_meeting`. Viewers are counted per language in `audience`.
+
+The **stage** (the projector page) is a viewer with `stage: true`. It is not counted in `audience`, and it gets one `translation` per language the people in the room use (speakers and viewers), all with the same `utterance_id`, so it can show two languages side by side and switch the pair. With only one language in the room it gets one `translation` with `translated: false`. Every `translation` carries `source_text`, so the stage always has the original.
+
+Translation still runs once per language, however many viewers read it: the pipeline makes one translation per distinct target language and sends the same text to every viewer of that language, concurrently (`backend/app/pipeline.py`). The `audience` message is throttled per room (`backend/app/audience.py`): the first change goes out at once, further changes inside 500 ms collapse into one trailing message that carries the final numbers. `reaction` batches work the same way every 250 ms.
 
 Example `translation` message:
 
@@ -183,6 +194,7 @@ Example `translation` message:
 | `name_taken` | Another participant in the room already uses that name |
 | `unsupported_language` | Language not in `SUPPORTED_LANGUAGES` |
 | `room_full` | `MAX_PARTICIPANTS` reached |
+| `room_full_viewers` | `MAX_VIEWERS` audience viewers are already in the room (the stage and speakers are not affected) |
 | `audio_too_large` | Decoded audio larger than `MAX_AUDIO_BYTES` |
 | `audio_empty` | Empty or undecodable audio |
 | `no_speech` | Whisper returned no text |
@@ -235,6 +247,7 @@ Backend variables are read in `backend/app/config.py` (`Settings`) from the proc
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | CORS origins, comma separated |
 | `SUPPORTED_LANGUAGES` | `tr,en` | Enabled language codes; add `de` etc. for the bonus language |
 | `MAX_PARTICIPANTS` | `6` | Per room |
+| `MAX_VIEWERS` | `300` | Audience viewers per room (the stage is not counted); the next phone gets `room_full_viewers` |
 | `MAX_AUDIO_BYTES` | `2000000` | Largest accepted decoded audio |
 | `MAX_UTTERANCE_SECONDS` | `30` | Longest accepted `duration_ms` |
 | `ROOM_TTL_MINUTES` | `120` | Idle rooms are dropped after this |
@@ -330,6 +343,12 @@ Room screen (`/room/[roomId]`):
 ```
 
 The subtitle list auto-scrolls to the newest line. The user's own lines come from `transcript`, other people's lines from `translation`.
+
+Stage (`/room/<id>/stage`, T-39): the projector page. Joins as `stage`. The live caption is at least 56 px at 1920x1080 (68 px, stepping down to 60 and 56 for long sentences) and everything scales with the screen. The speaker's name and colour, the spoken language and its translation side by side (the pair comes from the room's languages and can be switched with the `TR ⇄ EN` button when there are more than two), the two lines before it fading above, new lines sliding in (reduced motion: in place), a "Listening" pulse after 7 s of silence, the live audience counter ("52 reading in Türkçe · 23 in English · 5 in Deutsch"), the QR code in the bottom-left corner and the reaction lane on the right edge.
+
+Audience page (`/listen/<id>`, T-40): what the QR code opens, a light phone page. Pick a language (three large buttons), optional name, then live captions full screen in that language, an "Original" toggle, the summary when the meeting ends, and the five reaction buttons in a dock at the bottom. It joins as `viewer`, reconnects by itself after a lost connection and remembers the language for the tab. The QR code encodes `<page origin>/listen/<room>`, so behind the T-33 tunnel it is the public https address.
+
+Reactions (T-44): the five buttons send `react`; the stage floats every `reaction` batch up the right edge (at most 10 emojis per batch, the rest are counted, and a big "×N" burst when 14 or more arrive in one batch). With `prefers-reduced-motion` the stage shows running counters instead.
 
 End-of-meeting screen (same route, shown after `meeting_ended`):
 

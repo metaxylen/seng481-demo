@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.audience import audience_message, queue_reaction, schedule_audience
 from app.config import Settings, get_settings
 from app.pipeline import process_utterance
 from app.precheck import process_test_utterance
@@ -20,6 +21,7 @@ from app.protocol import (
     MeetingEndedMessage,
     ParticipantsMessage,
     ProtocolError,
+    ReactMessage,
     SpeakingMessage,
     SpeakingStatusMessage,
     SummaryMessage,
@@ -107,7 +109,8 @@ async def _end_meeting(room: Room, requester: Participant, services: Services) -
     await room.broadcast(to_json(MeetingEndedMessage()))
 
     entries = list(room.entries)
-    participants = list(room.participants.values())
+    # The stage shows captions only; it has no summary screen.
+    participants = [p for p in room.participants.values() if not p.stage]
     summaries = {}
     for language in sorted({p.language for p in participants}):
         try:
@@ -143,6 +146,24 @@ async def _end_meeting(room: Room, requester: Participant, services: Services) -
             logger.debug("summary send to %s failed", participant.participant_id)
 
 
+async def _announce_after_join(room: Room, participant: Participant) -> None:
+    """Tell the room about a new arrival: the people list, or for a viewer the audience count."""
+    if not participant.viewer:
+        await _announce_participants(room)
+        return
+    # The newcomer sees the current count at once; everyone else gets the throttled update.
+    await participant.send(audience_message(room))
+    if not participant.stage:
+        schedule_audience(room)
+
+
+async def _announce_after_leave(room: Room, participant: Participant) -> None:
+    if not participant.viewer:
+        await _announce_participants(room)
+    elif not participant.stage and room.participants:
+        schedule_audience(room)
+
+
 class _SpeakingRelay:
     """Per-connection state for T-42: relay only real changes, and throttle repeated starts."""
 
@@ -165,7 +186,12 @@ async def _relay_speaking(room: Room, speaker: Participant, active: bool) -> Non
     message = SpeakingStatusMessage(
         participant_id=speaker.participant_id, name=speaker.name, active=active
     )
-    await room.broadcast(to_json(message), exclude={speaker.participant_id})
+    # Speakers and the stage see who is talking. The 80 audience phones do not need it: it
+    # would be one extra message per start and stop for every phone for nothing.
+    skip = {speaker.participant_id} | {
+        p.participant_id for p in room.participants.values() if p.viewer and not p.stage
+    }
+    await room.broadcast(to_json(message), exclude=skip)
 
 
 async def _handle_join(websocket: WebSocket, services: Services, msg: JoinMessage):
@@ -199,7 +225,14 @@ async def _handle_join(websocket: WebSocket, services: Services, msg: JoinMessag
 
         try:
             participant = room.add_participant(
-                msg.name, msg.language, msg.tts, send, settings.max_participants
+                msg.name,
+                msg.language,
+                msg.tts,
+                send,
+                settings.max_participants,
+                viewer=msg.viewer,
+                stage=msg.stage,
+                max_viewers=settings.max_viewers,
             )
         except RoomError as exc:
             await send_json(websocket, _error(exc.code, exc.message))
@@ -222,7 +255,7 @@ async def _handle_join(websocket: WebSocket, services: Services, msg: JoinMessag
                 )
             ),
         )
-        await _announce_participants(room)
+        await _announce_after_join(room, participant)
     except BaseException:
         room.remove_participant(participant.participant_id)
         rooms.delete_if_empty(room.room_id)
@@ -234,6 +267,7 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
     await websocket.accept()
     room: Room | None = None
     participant_id: str | None = None
+    me: Participant | None = None
     bad_attempts = 0
     speaking = _SpeakingRelay()
     tasks: set[asyncio.Task] = set()  # keeps utterance tasks referenced until they finish
@@ -278,8 +312,8 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
                 if error is None and isinstance(msg, JoinMessage):
                     result = await _handle_join(websocket, services, msg)
                     if result is not None:
-                        room, participant = result
-                        participant_id = participant.participant_id
+                        room, me = result
+                        participant_id = me.participant_id
                     continue
                 if error is None:
                     error = _error(ErrorCode.NOT_JOINED, "Send a join message first.")
@@ -298,6 +332,17 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
                 )
             elif isinstance(msg, LeaveMessage):
                 return
+            elif isinstance(msg, ReactMessage):
+                if me is not None and not room.ended:
+                    queue_reaction(room, me, msg.emoji)  # over the rate limit: dropped quietly
+            elif (
+                me is not None
+                and me.viewer
+                and isinstance(msg, UtteranceMessage | EndMeetingMessage | SpeakingMessage)
+            ):
+                await send_json(
+                    websocket, _error(ErrorCode.BAD_MESSAGE, "Viewers cannot speak or end meetings.")
+                )
             elif isinstance(msg, UtteranceMessage):
                 speaker = room.participants.get(participant_id)
                 if speaker is None:  # removed after a failed send to this socket
@@ -323,15 +368,28 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
         pass
     finally:
         if room is not None and participant_id is not None:
-            speaker = room.participants.get(participant_id)
-            if speaking.active and speaker is not None and not room.ended:
-                # Someone who leaves mid-sentence must not stay "speaking" on other screens.
-                speaking.active = False
-                await _relay_speaking(room, speaker, False)
-            room.remove_participant(participant_id)
-            room.touch()
-            await _announce_participants(room)
-            services.rooms.delete_if_empty(room.room_id)
+            # Shielded: if the server cancels this task on disconnect, the room must still
+            # hear that this person left (and a speaking indicator must still clear).
+            await asyncio.shield(_leave_room(room, participant_id, me, speaking, services))
+
+
+async def _leave_room(
+    room: Room,
+    participant_id: str,
+    me: Participant | None,
+    speaking: _SpeakingRelay,
+    services: Services,
+) -> None:
+    speaker = room.participants.get(participant_id)
+    if speaking.active and speaker is not None and not room.ended:
+        # Someone who leaves mid-sentence must not stay "speaking" on other screens.
+        speaking.active = False
+        await _relay_speaking(room, speaker, False)
+    room.remove_participant(participant_id)
+    room.touch()
+    if me is not None:
+        await _announce_after_leave(room, me)
+    services.rooms.delete_if_empty(room.room_id)
 
 
 async def _warm_up_models(services: Services) -> None:
@@ -404,6 +462,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             "participants": [
                 {"name": p.name, "language": p.language}
                 for p in (room.participants.values() if room is not None else [])
+                if not p.viewer  # audience phones and the stage are not people in the meeting
             ],
         }
 

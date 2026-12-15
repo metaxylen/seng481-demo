@@ -176,6 +176,9 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       return { ...state, summary: msg };
     case "meeting_ended":
       return { ...state, ended: true, speakers: [] };
+    case "audience":
+    case "reaction":
+      return state; // audience counts and reactions are for the stage and phone pages (viewerState.ts)
     case "error":
       return { ...state, error: msg };
   }
