@@ -12,6 +12,8 @@ export type JoinedMessage = {
   participant_id: string;
   room_id: string;
   participants: ParticipantInfo[];
+  /** The live AI assistant runs in this room (T-41). Missing from older backends. */
+  assistant?: boolean;
 };
 
 export type ParticipantsMessage = {
@@ -83,6 +85,26 @@ export type SpeakingMessage = {
   active: boolean;
 };
 
+export type ActionItem = { owner: string | null; task: string; due: string | null };
+
+/** The live assistant's notes so far, in your language (T-41). */
+export type LiveSummaryMessage = {
+  type: "live_summary";
+  language: string;
+  text: string;
+  decisions: string[];
+  action_items: ActionItem[];
+  ts: number;
+};
+
+/** The answer to your own `ask` (T-41). */
+export type AnswerMessage = {
+  type: "answer";
+  question_id: string;
+  language: string;
+  text: string;
+};
+
 export type MeetingEndedMessage = { type: "meeting_ended" };
 
 /** Viewers in the room, in total and per language code. Sent when viewers come and go. */
@@ -114,6 +136,8 @@ export type ServerMessage =
   | TtsAudioMessage
   | SummaryMessage
   | SpeakingMessage
+  | LiveSummaryMessage
+  | AnswerMessage
   | MeetingEndedMessage
   | AudienceMessage
   | ReactionMessage
@@ -131,6 +155,12 @@ const isCountMap = (v: unknown) =>
 const isStrArray = (v: unknown) => isArr(v) && (v as unknown[]).every(isStr);
 const isStrMap = (v: unknown) =>
   isObj(v) && !isArr(v) && Object.values(v as Rec).every(isStr);
+const isStrOrNullish = (v: unknown) => v === null || v === undefined || isStr(v);
+const isActionItems = (v: unknown) =>
+  isArr(v) &&
+  (v as unknown[]).every(
+    (i) => isObj(i) && isStr((i as Rec).task) && isStrOrNullish((i as Rec).owner) && isStrOrNullish((i as Rec).due),
+  );
 const isTimings = (v: unknown) =>
   isObj(v) && isNum((v as Rec).stt) && isNum((v as Rec).translate) && isNum((v as Rec).total);
 const isParticipants = (v: unknown) =>
@@ -164,6 +194,8 @@ const FIELD_CHECKS: Record<string, Record<string, (v: unknown) => boolean>> = {
   tts_audio: { utterance_id: isStr, mime_type: isStr, audio_b64: isStr },
   summary: { language: isStr, text: isStr, action_items: isStrArray },
   speaking: { participant_id: isStr, name: isStr, active: isBool },
+  live_summary: { language: isStr, text: isStr, decisions: isStrArray, action_items: isActionItems, ts: isNum },
+  answer: { question_id: isStr, language: isStr, text: isStr },
   meeting_ended: {},
   audience: { total: isNum, by_language: isCountMap },
   reaction: { counts: isCountMap },
@@ -255,6 +287,10 @@ export function buildEndMeetingMessage(): string {
 
 export function buildSpeakingMessage(active: boolean): string {
   return JSON.stringify({ type: "speaking", active });
+}
+
+export function buildAskMessage(questionId: string, question: string): string {
+  return JSON.stringify({ type: "ask", question_id: questionId, question });
 }
 
 export function buildLeaveMessage(): string {

@@ -88,3 +88,17 @@ export const OriginalIcon = ({ className = "size-6" }: P) => (
     <path d="M10.5 16.5 13.5 9l3 7.5M11.6 14h3.8" />
   </svg>
 );
+
+/** The live AI assistant (T-41): a spark, the common sign for AI help in meeting apps. */
+export const AssistantIcon = ({ className = "size-6" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M9 3.5c.5 3.2 2.3 5 5.5 5.5-3.2.5-5 2.3-5.5 5.5-.5-3.2-2.3-5-5.5-5.5 3.2-.5 5-2.3 5.5-5.5z" />
+    <path d="M15.5 12.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z" />
+  </svg>
+);
+
+export const SendIcon = ({ className = "size-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M10 16V4M5 9l5-5 5 5" />
+  </svg>
+);

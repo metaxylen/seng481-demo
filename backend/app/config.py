@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     summary_backend: str = "auto"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-4-hydrogen"
+    # Live assistant panel (T-41): "auto" uses Gemini when a key is set (and models are not
+    # mocked), "gemini" forces it, "mock" runs simple local rules (demos, tests), "off" disables.
+    assistant_backend: str = "auto"
     tts_backend: str = "off"
     elevenlabs_api_key: str = ""
     elevenlabs_voice_id: str = "JBFqnCBsd6RMkjVDRZzb"

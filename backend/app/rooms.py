@@ -54,6 +54,11 @@ class Room:
     audience_task: asyncio.Task | None = None
     reaction_counts: dict[str, int] = field(default_factory=dict)
     reaction_task: asyncio.Task | None = None
+    # Live assistant (T-41, see app/assistant.py): rate limit, pending refresh, latest notes.
+    live_summary_last: float = float("-inf")
+    live_summary_task: asyncio.Task | None = None
+    live_summary_entries: int = 0  # transcript length the latest notes were made from
+    live_summaries: dict[str, dict] = field(default_factory=dict)  # language -> message
 
     def add_participant(
         self,

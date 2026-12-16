@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BACKEND_WS_URL } from "@/lib/config";
+import type { AssistantState } from "@/lib/assistant";
 import {
+  buildAskMessage,
   buildEndMeetingMessage,
   buildJoinMessage,
   buildLeaveMessage,
@@ -39,6 +41,10 @@ export type RoomApi = {
   speakers: SpeakerActivity[];
   /** Tell the room that your microphone hears speech (true) or stopped hearing it (false). */
   setSpeaking(active: boolean): void;
+  /** The live AI assistant panel (T-41). */
+  assistant: AssistantState;
+  /** Ask the meeting; false when the socket is not open. The answer lands in `assistant`. */
+  ask(question: string): boolean;
   /** Returns the utterance id, or null when the socket is not open (a local error is shown). */
   sendUtterance(audioB64: string, mimeType: string, durationMs: number): string | null;
   endMeeting(): void;
@@ -121,6 +127,16 @@ export function useRoomSocket(info: JoinInfo | null): RoomApi {
     [send],
   );
 
+  const ask = useCallback(
+    (question: string): boolean => {
+      const id = crypto.randomUUID();
+      if (!send(buildAskMessage(id, question))) return false;
+      dispatch({ type: "ask", questionId: id, question });
+      return true;
+    },
+    [send],
+  );
+
   const endMeeting = useCallback(() => {
     send(buildEndMeetingMessage());
   }, [send]);
@@ -152,6 +168,8 @@ export function useRoomSocket(info: JoinInfo | null): RoomApi {
     ttsQueue: state.ttsQueue,
     speakers: state.speakers,
     setSpeaking,
+    assistant: state.assistant,
+    ask,
     sendUtterance,
     endMeeting,
     leave,

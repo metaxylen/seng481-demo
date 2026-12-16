@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AssistantPanel } from "@/components/AssistantPanel";
 import { BrandMark } from "@/components/BrandMark";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MeetingEndedPanel } from "@/components/MeetingEndedPanel";
@@ -18,6 +19,7 @@ import { TINT_VAR } from "@/components/cinema/tint";
 import "@/app/cinema.css";
 import { blobToBase64 } from "@/lib/audio";
 import { AudioQueue, createAudioPlayer, toDataUrl } from "@/lib/audioQueue";
+import { hasFreshNotes } from "@/lib/assistant";
 import { BACKEND_HTTP_URL } from "@/lib/config";
 import { dubbingVolume, voiceLabel } from "@/lib/dubbing";
 import { collectHighlights } from "@/lib/highlights";
@@ -317,6 +319,9 @@ function CinemaRoom({
 }) {
   const router = useRouter();
   const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  // Timestamp of the notes the reader last saw, for the "new notes" dot (T-41).
+  const [notesSeenTs, setNotesSeenTs] = useState(0);
   const [endOpen, setEndOpen] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
   const [showOriginal, setShowOriginal] = useState(true);
@@ -381,6 +386,13 @@ function CinemaRoom({
     router.push("/");
   }
 
+  const notesTs = room.assistant.notes?.ts ?? 0;
+  function toggleAssistant() {
+    // Opening or closing counts as having seen the notes that are there now.
+    setNotesSeenTs(notesTs);
+    setAssistantOpen((o) => !o);
+  }
+
   const lastLine = room.lines.at(-1);
   const glowTint = lastLine ? speakerTint(lastLine.speakerName, lastLine.own) : "amber";
   const transcriptUrl = buildTranscriptUrl(BACKEND_HTTP_URL, roomId, language);
@@ -443,6 +455,9 @@ function CinemaRoom({
           transcriptOpen={transcriptOpen}
           onTranscript={() => setTranscriptOpen((o) => !o)}
           linesCount={room.lines.length}
+          assistantOpen={assistantOpen}
+          onAssistant={toggleAssistant}
+          assistantFresh={hasFreshNotes(room.assistant.notes, notesSeenTs)}
           showOriginal={showOriginal}
           onShowOriginal={() => setShowOriginal((v) => !v)}
           onEnd={() => setEndOpen(true)}
@@ -460,6 +475,15 @@ function CinemaRoom({
           selfName={selfName}
           transcriptUrl={transcriptUrl}
           onClose={() => setTranscriptOpen(false)}
+        />
+      ) : null}
+      {assistantOpen ? (
+        <AssistantPanel
+          assistant={room.assistant}
+          selfName={selfName}
+          canAsk={open && room.assistant.available === true}
+          onAsk={room.ask}
+          onClose={toggleAssistant}
         />
       ) : null}
       {endOpen ? (

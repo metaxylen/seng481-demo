@@ -137,12 +137,13 @@ Language codes are lower-case two-letter codes from `languages.py`: `tr`, `en`, 
 | `leave` | none | Clean exit; the server also treats a socket close as `leave`. |
 | `react` | `emoji: str` | One of `👏 😂 😮 ❤️ 🔥` (anything else is `bad_message`). Any joined client may send it; the server drops more than 5 per second per sender without an error. Batched to the stage, see `reaction`. |
 | `speaking` | `active: bool` | Your microphone heard speech start (`true`) or stop (`false`). Only changes are relayed; a new `true` within 0.3 s of the last one is dropped (T-42). |
+| `ask` | `question_id: str` (1-64 chars), `question: str` (1-300 chars, not blank) | Ask the meeting (T-41): answered with `answer` from what was said so far. One question at a time and at most 6 a minute per connection; a refused question still gets an `answer` that says to wait. Viewers cannot ask (`bad_message`). |
 
 ### Server to client
 
 | `type` | Fields | Sent to |
 | --- | --- | --- |
-| `joined` | `participant_id: str`, `room_id: str`, `participants: Participant[]` | the joining client |
+| `joined` | `participant_id: str`, `room_id: str`, `participants: Participant[]`, `assistant: bool` (the live AI assistant runs in this room, T-41; always `false` for viewers) | the joining client |
 | `participants` | `participants: Participant[]` | everyone in the room, after each join or leave |
 | `transcript` | `utterance_id`, `speaker_id`, `speaker_name`, `language`, `text`, `ts` | the speaker only |
 | `translation` | `utterance_id`, `speaker_id`, `speaker_name`, `source_language`, `target_language`, `source_text`, `text`, `translated: bool`, `ts`, `timings_ms: {stt: int, translate: int, total: int}` | every participant except the speaker |
@@ -150,6 +151,8 @@ Language codes are lower-case two-letter codes from `languages.py`: `tr`, `en`, 
 | `tts_audio` | `utterance_id`, `mime_type` (`audio/mpeg`), `audio_b64`, `speaker_id`, `voice` (index of the dubbing voice, T-45) | speakers who joined with `tts: true` (Phase 3); never viewers, even if their `join` says `tts: true` |
 | `summary` | `language`, `text`, `action_items: str[]`, `backend` (`gemini` or `extractive`), `fallback_reason` (`ai_off`, `ai_failed` or null: why the summary is extractive) | each participant, in their own language, after `end_meeting` |
 | `speaking` | `participant_id`, `name`, `active` | the other speakers and the stage, but not audience phones, when someone's speech starts or stops, and `active: false` when a speaker leaves mid-sentence (T-42). The UI shows "Name is speaking" until that person's next `translation` arrives. |
+| `live_summary` | `language`, `text`, `decisions: str[]`, `action_items: {owner: str or null, task: str, due: str or null}[]`, `ts` | each speaker in their own language, when new speech arrived, at most once per room every 30 s (one Gemini call makes every language). A late joiner gets the latest notes right after `joined`. Not sent to viewers or the stage (T-41) |
+| `answer` | `question_id`, `language`, `text` | the client that sent the `ask` only, in its language (T-41) |
 | `meeting_ended` | none | everyone, right after `end_meeting` is accepted and before `summary` |
 | `audience` | `total: int`, `by_language: {code: int}` | everyone in the room, when viewers join or leave (at most every 500 ms); a new viewer also gets it right after `joined` |
 | `reaction` | `counts: {emoji: int}` | stage viewers only: every reaction received in the last 250 ms, per emoji (one message per room per 250 ms, none when nobody reacted) |
@@ -269,6 +272,7 @@ Backend variables are read in `backend/app/config.py` (`Settings`) from the proc
 | `NLLB_THREADS` | `4` | CPU threads for one translation (CTranslate2 engine); 0 = CTranslate2 default |
 | `WARM_UP_MODELS` | `1` | `1` loads both models and runs one tiny call at startup (ignored when `MOCK_MODELS=1`) |
 | `SUMMARY_BACKEND` | `auto` | `auto` (Gemini if `GEMINI_API_KEY` set, else extractive), `gemini`, `extractive` |
+| `ASSISTANT_BACKEND` | `auto` | Live assistant panel (T-41): `auto` (Gemini if `GEMINI_API_KEY` is set and `MOCK_MODELS=0`, else off: the panel says it needs a key), `gemini`, `mock` (simple local rules, for demos and tests), `off` |
 | `GEMINI_API_KEY` | empty | Google AI Studio key, optional |
 | `GEMINI_MODEL` | `gemini-4-hydrogen` | Model with a free tier (listed on the Gemini models and pricing pages, checked 2026-12-05) |
 | `TTS_BACKEND` | `off` | `off`, `elevenlabs`, `mock` |

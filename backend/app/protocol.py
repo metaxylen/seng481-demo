@@ -104,6 +104,22 @@ class SpeakingMessage(BaseModel):
     active: StrictBool
 
 
+class AskMessage(BaseModel):
+    """Ask the meeting (T-41): a question answered from what was said so far."""
+
+    type: Literal["ask"]
+    question_id: str = Field(min_length=1, max_length=64)
+    question: str = Field(min_length=1, max_length=300)
+
+    @field_validator("question")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("question is empty")
+        return value
+
+
 ClientMessage = (
     JoinMessage
     | UtteranceMessage
@@ -112,6 +128,7 @@ ClientMessage = (
     | LeaveMessage
     | SpeakingMessage
     | ReactMessage
+    | AskMessage
 )
 
 _client_adapter: TypeAdapter[ClientMessage] = TypeAdapter(
@@ -133,6 +150,8 @@ class JoinedMessage(BaseModel):
     participant_id: str
     room_id: str
     participants: list[ParticipantInfo]
+    # Whether the live AI assistant (T-41) runs in this room. False: the panel explains why.
+    assistant: bool = False
 
 
 class ParticipantsMessage(BaseModel):
@@ -200,6 +219,32 @@ class SummaryMessage(BaseModel):
     action_items: list[str]
     backend: Literal["gemini", "extractive"]
     fallback_reason: Literal["ai_off", "ai_failed"] | None = None
+
+
+class ActionItem(BaseModel):
+    owner: str | None = None
+    task: str
+    due: str | None = None
+
+
+class LiveSummaryMessage(BaseModel):
+    """The live assistant's notes so far (T-41), in one participant's language."""
+
+    type: Literal["live_summary"] = "live_summary"
+    language: str
+    text: str
+    decisions: list[str]
+    action_items: list[ActionItem]
+    ts: float
+
+
+class AnswerMessage(BaseModel):
+    """Answer to `ask`, in the asker's language, sent to the asker only (T-41)."""
+
+    type: Literal["answer"] = "answer"
+    question_id: str
+    language: str
+    text: str
 
 
 class AudienceMessage(BaseModel):

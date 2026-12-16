@@ -6,12 +6,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.assistant import (
+    AskLimiter,
+    assistant_mode,
+    handle_ask,
+    schedule_live_summary,
+    send_latest_live_summary,
+)
 from app.audience import audience_message, queue_reaction, schedule_audience
 from app.config import Settings, get_settings
 from app.pipeline import process_utterance
 from app.precheck import process_test_utterance
 from app.protocol import (
     _ROOM_ID_RE,
+    AskMessage,
     EndMeetingMessage,
     ErrorCode,
     ErrorMessage,
@@ -252,10 +260,12 @@ async def _handle_join(websocket: WebSocket, services: Services, msg: JoinMessag
                     participant_id=participant.participant_id,
                     room_id=room.room_id,
                     participants=room.participant_infos(),
+                    assistant=assistant_mode(settings) != "off" and not participant.viewer,
                 )
             ),
         )
         await _announce_after_join(room, participant)
+        await send_latest_live_summary(room, participant)
     except BaseException:
         room.remove_participant(participant.participant_id)
         rooms.delete_if_empty(room.room_id)
@@ -270,6 +280,7 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
     me: Participant | None = None
     bad_attempts = 0
     speaking = _SpeakingRelay()
+    asks = AskLimiter()
     tasks: set[asyncio.Task] = set()  # keeps utterance tasks referenced until they finish
     test_task: asyncio.Task | None = None  # the pre-join check in flight on this socket
     tests_started = 0
@@ -338,19 +349,25 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
             elif (
                 me is not None
                 and me.viewer
-                and isinstance(msg, UtteranceMessage | EndMeetingMessage | SpeakingMessage)
+                and isinstance(
+                    msg, UtteranceMessage | EndMeetingMessage | SpeakingMessage | AskMessage
+                )
             ):
                 await send_json(
-                    websocket, _error(ErrorCode.BAD_MESSAGE, "Viewers cannot speak or end meetings.")
+                    websocket,
+                    _error(ErrorCode.BAD_MESSAGE, "Viewers cannot speak, ask or end meetings."),
                 )
             elif isinstance(msg, UtteranceMessage):
                 speaker = room.participants.get(participant_id)
                 if speaker is None:  # removed after a failed send to this socket
                     return
                 # Run in the background so this loop keeps reading frames while models work.
-                task = asyncio.create_task(process_utterance(room, speaker, msg, services))
-                tasks.add(task)
-                task.add_done_callback(_task_done(tasks))
+                _spawn(tasks, _utterance_then_notes(room, speaker, msg, services))
+            elif isinstance(msg, AskMessage):
+                asker = room.participants.get(participant_id)
+                if asker is None:
+                    return
+                _spawn(tasks, handle_ask(room, asker, msg, services.settings, asks))
             elif isinstance(msg, SpeakingMessage):
                 speaker = room.participants.get(participant_id)
                 if speaker is None:
@@ -371,6 +388,14 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
             # Shielded: if the server cancels this task on disconnect, the room must still
             # hear that this person left (and a speaking indicator must still clear).
             await asyncio.shield(_leave_room(room, participant_id, me, speaking, services))
+
+
+async def _utterance_then_notes(
+    room: Room, speaker: Participant, msg: UtteranceMessage, services: Services
+) -> None:
+    await process_utterance(room, speaker, msg, services)
+    # New words in the transcript: the live assistant (T-41) may refresh its notes.
+    schedule_live_summary(room, services.settings)
 
 
 async def _leave_room(
