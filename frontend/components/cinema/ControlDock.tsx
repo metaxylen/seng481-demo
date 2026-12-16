@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CloseIcon, EndIcon, OriginalIcon, TextSizeIcon, TranscriptIcon } from "@/components/cinema/icons";
+import { AssistantIcon, CloseIcon, EndIcon, OriginalIcon, TextSizeIcon, TranscriptIcon } from "@/components/cinema/icons";
 import { CAPTION_SIZES, type CaptionSize } from "@/lib/captionSize";
 
-/** The small floating cluster at the bottom: caption size, transcript, mic, original words, end. */
+/** The small floating cluster at the bottom: caption size, transcript, mic, AI notes, original words, end. */
 export function ControlDock({
   mic,
   captionSize,
@@ -12,6 +12,9 @@ export function ControlDock({
   transcriptOpen,
   onTranscript,
   linesCount,
+  assistantOpen,
+  onAssistant,
+  assistantFresh,
   showOriginal,
   onShowOriginal,
   onEnd,
@@ -23,6 +26,11 @@ export function ControlDock({
   transcriptOpen: boolean;
   onTranscript: () => void;
   linesCount: number;
+  /** The live AI assistant panel (T-41). */
+  assistantOpen: boolean;
+  onAssistant: () => void;
+  /** New notes since the panel was last open: a small amber dot. */
+  assistantFresh: boolean;
   showOriginal: boolean;
   onShowOriginal: () => void;
   onEnd: () => void;
@@ -57,6 +65,19 @@ export function ControlDock({
       </div>
       <div className="px-1">{mic}</div>
       <div className="flex items-center justify-start gap-1.5 sm:gap-2.5">
+        <button
+          type="button"
+          onClick={onAssistant}
+          aria-pressed={assistantOpen}
+          aria-label={assistantFresh ? "AI assistant (new notes)" : "AI assistant"}
+          title="AI assistant"
+          className="dock-btn relative"
+        >
+          <AssistantIcon />
+          {assistantFresh && !assistantOpen ? (
+            <span aria-hidden="true" className="live-dot absolute right-1 top-1 size-2.5 rounded-full bg-amber" />
+          ) : null}
+        </button>
         <button
           type="button"
           onClick={onShowOriginal}

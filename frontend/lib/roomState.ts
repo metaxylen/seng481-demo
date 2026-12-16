@@ -1,3 +1,4 @@
+import { addAnswer, addQuestion, initialAssistantState, type AssistantState } from "@/lib/assistant";
 import type {
   ErrorMessage,
   ParticipantInfo,
@@ -46,12 +47,15 @@ export type RoomState = {
   error: ErrorMessage | null;
   ttsQueue: TtsAudioMessage[];
   speakers: SpeakerActivity[];
+  /** The live AI assistant panel: notes, and your questions with their answers (T-41). */
+  assistant: AssistantState;
 };
 
 export type RoomAction =
   | { type: "server"; msg: ServerMessage }
   | { type: "status"; status: SocketStatus }
   | { type: "clearError" }
+  | { type: "ask"; questionId: string; question: string }
   | { type: "localError"; code: string; message: string };
 
 export const initialRoomState: RoomState = {
@@ -64,6 +68,7 @@ export const initialRoomState: RoomState = {
   error: null,
   ttsQueue: [],
   speakers: [],
+  assistant: initialAssistantState,
 };
 
 const keepPresent = (speakers: SpeakerActivity[], participants: ParticipantInfo[]) =>
@@ -83,6 +88,9 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
     };
   }
   if (action.type === "clearError") return { ...state, error: null };
+  if (action.type === "ask") {
+    return { ...state, assistant: addQuestion(state.assistant, action.questionId, action.question) };
+  }
   if (action.type === "localError") {
     return {
       ...state,
@@ -103,6 +111,7 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         selfId: msg.participant_id,
         participants: msg.participants,
         speakers: keepPresent(state.speakers, msg.participants),
+        assistant: { ...state.assistant, available: msg.assistant ?? false },
         error: null,
       };
     case "participants":
@@ -174,6 +183,10 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       return { ...state, ttsQueue: [...state.ttsQueue, msg] };
     case "summary":
       return { ...state, summary: msg };
+    case "live_summary":
+      return { ...state, assistant: { ...state.assistant, notes: msg } };
+    case "answer":
+      return { ...state, assistant: addAnswer(state.assistant, msg) };
     case "meeting_ended":
       return { ...state, ended: true, speakers: [] };
     case "audience":
