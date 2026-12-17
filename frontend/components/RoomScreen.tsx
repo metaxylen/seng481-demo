@@ -242,7 +242,7 @@ function TopLine({
         </span>
       ) : null}
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <div className="max-sm:hidden">
+        <div>
           <LiveStatusPill
             participantCount={people}
             isSpeaking={Boolean(isSpeaking)}
@@ -566,6 +566,8 @@ function CinemaRoom({
     </div>
   );
 }
+
+
 
 
 
