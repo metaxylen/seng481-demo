@@ -113,7 +113,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-48 | Live meeting clock in the room header | 6 | Could | T-37 | DONE | Semiha Çıtırkı | task/T-48-meeting-clock | 2026-12-18 |
 | T-49 | Camera signaling and WebRTC mesh engine | 6 | Must | T-37, T-42 | DONE | Yiğit Burak Çetin | task/T-49-camera-video | 2026-12-18 |
 | T-50 | Meeting room camera UI | 6 | Must | T-37, T-42 | DONE | Yiğit Burak Çetin | task/T-50-camera-ui | 2026-12-18 |
-| T-51 | Stage video, end-to-end multi-device test and demo readiness | 6 | Must | T-49, T-50 | TODO | - | - | 2026-12-18 |
+| T-51 | Stage video, end-to-end multi-device test and demo readiness | 6 | Must | T-49, T-50 | IN PROGRESS | Alparslan | task/T-51-stage-video | 2026-12-18 |
 
 ## Phases and parallel work
 
