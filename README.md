@@ -8,6 +8,8 @@ A browser meeting room where everyone speaks their own language and reads live s
 
 ## For graders: where to look
 
+**Try it without a team:** open the home page and click "Watch a live demo" (room `canli-demo`). Five virtual speakers (Mark in English, Serenay in Turkish, Lena in German, Lucía in Spanish, Camille in French) hold a short launch meeting from a saved recording that loops while someone is in the room: captions in your language, speaking indicators, read-aloud audio, the stage page (`/room/canli-demo/stage`) and the phone page (`/listen/canli-demo`) all work. Nothing is generated at replay time (no Whisper, NLLB or ElevenLabs call). The recording lives in `backend/app/demo/` and is rebuilt by hand with `python scripts/build_demo_recording.py`; `DEMO_ROOM_ENABLED=0` switches it off and `DEMO_ROOM_ID` renames the room.
+
 | What | Where |
 | --- | --- |
 | Written report (PDF, 10 pages) | [docs/report/report.pdf](docs/report/report.pdf) (source: [REPORT.md](docs/report/REPORT.md)) |
@@ -18,6 +20,8 @@ A browser meeting room where everyone speaks their own language and reads live s
 | Real-model integration check (3 languages, 4 runs) | [docs/FINAL-CHECK.md](docs/FINAL-CHECK.md) |
 | Demo script and checklist | [docs/DEMO.md](docs/DEMO.md) |
 | Submission checklist: requirements against what is delivered, known gaps | [docs/submission-checklist.md](docs/submission-checklist.md) |
+
+The app does not carry voice between people: participants sit in the same room or use Zoom/Discord, and this app is the translation screen next to it.
 
 ## Features
 
