@@ -19,7 +19,7 @@
   .cinema[data-card="open"] {
     padding-right: var(--card-col);
   }
-  .cinema[data-card="open"] .dock-zone {
+  .cinema[data-card="open"] .dock-zone[data-transcript="closed"] {
     right: var(--card-col);
   }
 }
