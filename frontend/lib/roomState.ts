@@ -81,6 +81,8 @@ export type RoomState = {
   startedAt: number | null;
   /** Participant ids whose camera is on (yourself included), oldest first (T-49). */
   cameras: string[];
+  /** Who has their microphone on, as each person reported it; a missing id means unknown. */
+  mics: Record<string, boolean>;
 };
 
 export type RoomAction =
@@ -108,6 +110,7 @@ export const initialRoomState: RoomState = {
   assistant: initialAssistantState,
   startedAt: null,
   cameras: [],
+  mics: {},
 };
 
 const keepPresent = (speakers: SpeakerActivity[], participants: ParticipantInfo[]) =>
@@ -132,6 +135,13 @@ export function keepPresentCameras(
   return kept.length === cameras.length ? cameras : kept;
 }
 
+/** Keep only mic states of people still in the list. */
+export function keepPresentMics(mics: Record<string, boolean>, participants: ParticipantInfo[]) {
+  const ids = Object.keys(mics);
+  const kept = ids.filter((id) => participants.some((p) => p.participant_id === id));
+  return kept.length === ids.length ? mics : Object.fromEntries(kept.map((id) => [id, mics[id]]));
+}
+
 /** The final caption of an utterance arrived: its partial makes way, and a late one is ignored. */
 function finishUtterance(state: RoomState, utteranceId: string): Pick<RoomState, "partials" | "doneIds"> {
   return {
@@ -154,6 +164,7 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       speakers: open ? state.speakers : [],
       partials: open ? state.partials : [],
       cameras: open ? state.cameras : [],
+      mics: open ? state.mics : {},
     };
   }
   if (action.type === "expirePartials") {
@@ -194,6 +205,7 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         error: null,
         // A new join: the server sends the cameras already on right after `participants`.
         cameras: [],
+        mics: {},
       };
     case "participants":
       return {
@@ -201,7 +213,11 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         participants: msg.participants,
         speakers: keepPresent(state.speakers, msg.participants),
         cameras: keepPresentCameras(state.cameras, msg.participants, state.selfId),
+        mics: keepPresentMics(state.mics, msg.participants),
       };
+    case "mic":
+      if (state.ended || state.mics[msg.participant_id] === msg.on) return state;
+      return { ...state, mics: { ...state.mics, [msg.participant_id]: msg.on } };
     case "camera": {
       if (state.ended) return state;
       const cameras = setCamera(state.cameras, msg.participant_id, msg.on);

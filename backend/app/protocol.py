@@ -142,6 +142,13 @@ class CameraMessage(BaseModel):
     on: StrictBool
 
 
+class MicMessage(BaseModel):
+    """My microphone is on (hands-free listening) or off. Only the state, never audio."""
+
+    type: Literal["mic"]
+    on: StrictBool
+
+
 _PeerId = Annotated[str, Field(min_length=1, max_length=40)]
 _Sdp = Annotated[str, Field(min_length=1, max_length=MAX_SDP_CHARS)]
 
@@ -185,6 +192,7 @@ ClientMessage = (
     | ReactMessage
     | AskMessage
     | CameraMessage
+    | MicMessage
     | RtcOfferMessage
     | RtcAnswerMessage
     | RtcIceMessage
@@ -343,6 +351,14 @@ class CameraStatusMessage(BaseModel):
     """Someone's camera went on or off (T-49). Never sent to audience phones."""
 
     type: Literal["camera"] = "camera"
+    participant_id: str
+    on: bool
+
+
+class MicStatusMessage(BaseModel):
+    """Someone's microphone went on or off. Never sent to audience phones or back to the sender."""
+
+    type: Literal["mic"] = "mic"
     participant_id: str
     on: bool
 

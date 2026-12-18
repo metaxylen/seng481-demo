@@ -5,6 +5,7 @@ The server never touches media. It stores who has a camera on, tells the others,
 that are not the stage) take no part in any of it.
 """
 
+import asyncio
 import logging
 import time
 from collections import deque
@@ -14,6 +15,7 @@ from app.protocol import (
     CameraStatusMessage,
     ErrorCode,
     ErrorMessage,
+    MicStatusMessage,
     RtcAnswerMessage,
     RtcAnswerRelay,
     RtcCloseMessage,
@@ -148,3 +150,67 @@ async def announce_departure(room: Room, participant: Participant) -> None:
     if was_on:
         await _send_to_others(room, pid, to_json(CameraStatusMessage(participant_id=pid, on=False)))
     await _send_to_others(room, pid, to_json(RtcCloseMessage(participant_id=pid)))
+
+
+# A person flipping the mic button is a few changes a minute; more than this per window is a
+# misbehaving client, so the extra changes are stored (the snapshot stays right) but not relayed.
+MIC_MAX_CHANGES = 8
+MIC_WINDOW_S = 5.0
+
+
+class MicLimiter:
+    """Per-connection limit on relayed `mic` changes."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._times: deque[float] = deque()
+
+    def allow(self) -> bool:
+        now = self._clock()
+        while self._times and now - self._times[0] > MIC_WINDOW_S:
+            self._times.popleft()
+        if len(self._times) >= MIC_MAX_CHANGES:
+            return False
+        self._times.append(now)
+        return True
+
+
+async def _relay_mic(room: Room, me: Participant) -> None:
+    if me.mic_on is None or me.mic_on == me.mic_sent or room.ended:
+        return
+    me.mic_sent = me.mic_on
+    message = MicStatusMessage(participant_id=me.participant_id, on=me.mic_on)
+    await _send_to_others(room, me.participant_id, to_json(message))
+
+
+async def _flush_mic_later(room: Room, me: Participant) -> None:
+    """After the window: relay the latest state so a rate-limited change never stays stale."""
+    await asyncio.sleep(MIC_WINDOW_S)
+    me.mic_flush = None
+    if room.participants.get(me.participant_id) is me:
+        await _relay_mic(room, me)
+
+
+async def handle_mic(room: Room, me: Participant, on: bool, limiter: MicLimiter) -> None:
+    """Store a microphone change and tell the other speakers and the stage (never the sender).
+
+    Over the rate limit the state is still stored and one trailing relay sends the latest
+    state once the window has passed.
+    """
+    if on == me.mic_on:
+        return
+    me.mic_on = on
+    if limiter.allow():
+        await _relay_mic(room, me)
+    elif me.mic_flush is None:
+        me.mic_flush = asyncio.create_task(_flush_mic_later(room, me))
+
+
+async def send_mic_snapshot(room: Room, newcomer: Participant) -> None:
+    """A speaker or the stage that just joined hears every microphone state already known."""
+    if not rtc_capable(newcomer):
+        return
+    for p in list(room.participants.values()):
+        if p.mic_on is None or p.participant_id == newcomer.participant_id:
+            continue
+        await newcomer.send(to_json(MicStatusMessage(participant_id=p.participant_id, on=p.mic_on)))
