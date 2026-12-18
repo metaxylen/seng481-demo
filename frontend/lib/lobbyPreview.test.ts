@@ -141,7 +141,7 @@ describe("createLobbyPreview", () => {
     expect(state.camera).toBe("none");
     expect(state.mic).toBe("none");
     expect(state.cameraLocked && state.micLocked).toBe(true);
-    expect(state.note).not.toBeNull();
+    expect(state.note).toMatch(/camera or microphone/i); // one line that names both
     await lobby.toggleMic();
     expect(dev.micCalls()).toBe(1);
     expect(lobby.choice()).toEqual({ camera: false, mic: false });

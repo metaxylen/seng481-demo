@@ -76,6 +76,13 @@ function phaseFor(error: CameraError): LobbyPhase {
 }
 
 function noteFor(state: Pick<LobbyState, "camera" | "mic">): string | null {
+  const cameraGone = LOCKED.includes(state.camera);
+  const micGone = LOCKED.includes(state.mic);
+  if (cameraGone && micGone) {
+    return state.camera === "denied" || state.mic === "denied"
+      ? "Camera and microphone are blocked. Allow them in the address bar; you can still join and read along."
+      : "No camera or microphone found. You can still join and read along.";
+  }
   if (state.camera === "denied") return "Camera blocked. Allow it in the address bar to see yourself; you can still join.";
   if (state.camera === "none") return "No camera found. You can still join and talk.";
   if (state.mic === "denied") return "Microphone blocked. Allow it in the address bar so the room can hear you.";
