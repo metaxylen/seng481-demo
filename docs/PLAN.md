@@ -117,7 +117,7 @@ Priority: **Must** = core pipeline, rooms, subtitles, transcript, CI, evaluation
 | T-52 | Live streaming captions while you speak | 6 | Must | T-35, T-38, T-42 | IN PROGRESS | Alparslan | task/T-52-live-partials | 2026-12-18 |
 | T-53 | Faster sentence end (adaptive end-of-speech) | 6 | Must | T-35 | IN PROGRESS | Alparslan | task/T-53-faster-end | 2026-12-18 |
 | T-54 | Record our own voices for the demo meeting | 6 | Must | - | TODO | - | - | 2026-12-18 |
-| T-55 | Live demo rehearsal and backup video | 6 | Must | T-49, T-50 | TODO | - | - | 2026-12-18 |
+| T-55 | Live demo rehearsal and backup video | 6 | Must | T-49, T-50 | IN PROGRESS | Alparslan | task/T-55-rehearsal | 2026-12-18 |
 | T-56 | Phone audience test with real devices | 6 | Must | T-40, T-49, T-50 | TODO | - | - | 2026-12-18 |
 | T-57 | Camera and mic preview on the ready page | 6 | Must | T-50 | TODO | - | - | 2026-12-18 |
 | T-58 | Raise hand and emoji reactions inside the room | 6 | Must | T-44, T-50 | TODO | - | - | 2026-12-18 |
