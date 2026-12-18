@@ -50,6 +50,7 @@ from app.protocol import (
     SpeakingStatusMessage,
     SummaryMessage,
     TestUtteranceMessage,
+    TtsPreferenceMessage,
     UtteranceMessage,
     parse_client_message,
     to_json,
@@ -446,6 +447,10 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
                     return
                 if not room.ended and speaking.accept(msg.active, time.monotonic()):
                     await _relay_speaking(room, speaker, msg.active)
+            elif isinstance(msg, TtsPreferenceMessage):
+                # Read-aloud can be switched on or off after joining (the room header button).
+                if me is not None and not me.viewer:
+                    me.tts = msg.on
             elif isinstance(msg, MicMessage):
                 speaker = room.participants.get(participant_id)
                 if speaker is None:
