@@ -16,6 +16,8 @@ import { EndDialog } from "@/components/cinema/EndDialog";
 import { LiveStatusPill } from "@/components/cinema/LiveStatusPill";
 import { ShortcutsModal } from "@/components/cinema/ShortcutsModal";
 import { CheckIcon, LinkIcon, PeopleIcon, SpeakerIcon, VoicesIcon } from "@/components/cinema/icons";
+import { ChatPanel } from "@/components/cinema/ChatPanel";
+import { PEOPLE_OPENER, PeoplePanel } from "@/components/cinema/PeoplePanel";
 import { VoiceAudio } from "@/components/VoiceAudio";
 import { PeopleRow } from "@/components/cinema/PeopleRow";
 import { TranscriptDrawer } from "@/components/cinema/TranscriptDrawer";
@@ -29,6 +31,8 @@ import { AudioQueue, createAudioPlayer, pendingClips, toDataUrl, unlockAudio } f
 import { hasFreshNotes } from "@/lib/assistant";
 import { useAssistantMinimised, useCardLayout } from "@/lib/useAssistantCard";
 import "@/app/assistant.css";
+import "@/app/people-panel.css";
+import "@/app/chat.css";
 import { cameraButtonModel } from "@/lib/cameraButton";
 import { buildTiles } from "@/lib/cameraTiles";
 import { BACKEND_HTTP_URL } from "@/lib/config";
@@ -37,6 +41,7 @@ import { collectHighlights } from "@/lib/highlights";
 import { buildInviteUrl } from "@/lib/invite";
 import { diffParticipants, type PresenceToast } from "@/lib/participantToasts";
 import { buildTranscriptUrl } from "@/lib/transcriptUrl";
+import { nextJoinTimes, peopleRows } from "@/lib/peoplePanel";
 import { isInteractiveTarget, resolveShortcut, topmostLayer } from "@/lib/roomShortcuts";
 import type { CameraStatus } from "@/lib/rtc/contract";
 import { useRoomCamera, useRoomCameraPeople } from "@/lib/rtc/cameraProvider";
@@ -296,6 +301,8 @@ function TopLine({
   readAloud,
   voices,
   isSpeaking,
+  peopleOpen,
+  onPeople,
   startedAt,
 }: {
   roomId: string;
@@ -313,6 +320,9 @@ function TopLine({
   /** The "Hear voices" switch: the other speakers' live voices (off for in-person demos). */
   voices?: { hear: boolean; toggle: () => void };
   isSpeaking?: boolean;
+  /** The people panel (T-59): the head count opens it. */
+  peopleOpen?: boolean;
+  onPeople?: () => void;
 }) {
   const live = status === "open";
   return (
@@ -358,13 +368,28 @@ function TopLine({
             startedAt={startedAt}
           />
         </div>
-        <span
-          aria-label={`${people} ${people === 1 ? "person" : "people"} in the room`}
-          className={`${live ? "" : "max-sm:hidden "}flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-base font-bold tabular-nums text-soft`}
-        >
-          <PeopleIcon />
-          {people}
-        </span>
+        {onPeople ? (
+          <button
+            type="button"
+            onClick={onPeople}
+            aria-expanded={Boolean(peopleOpen)}
+            aria-label={`${people} ${people === 1 ? "person" : "people"} in the room. Show people`}
+            title="People (P)"
+            {...{ [PEOPLE_OPENER]: "" }}
+            className={`${live ? "" : "max-sm:hidden "}flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-base font-bold tabular-nums text-soft transition-colors hover:bg-white/10 hover:text-fg aria-expanded:bg-white/12 aria-expanded:text-fg`}
+          >
+            <PeopleIcon />
+            {people}
+          </button>
+        ) : (
+          <span
+            aria-label={`${people} ${people === 1 ? "person" : "people"} in the room`}
+            className={`${live ? "" : "max-sm:hidden "}flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-base font-bold tabular-nums text-soft`}
+          >
+            <PeopleIcon />
+            {people}
+          </span>
+        )}
         {voices ? (
           <button
             type="button"
@@ -508,6 +533,11 @@ function CinemaRoom({
   const [captionSize, chooseCaptionSize] = useCaptionSize();
   const [zenMode, setZenMode] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [peopleOpen, setPeopleOpenState] = useState(false);
+  // Text chat (T-60). It shares the right-hand place with the people panel: one at a time.
+  const [chatOpen, setChatOpenState] = useState(false);
+  // Newest chat message the reader has seen (its ts); later ones from others count as unread.
+  const [chatSeenTs, setChatSeenTs] = useState(0);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   async function onRecorded(audio: RecordedAudio): Promise<void> {
@@ -557,6 +587,45 @@ function CinemaRoom({
     enabled: !demo,
   });
   const tilePeople = useRoomCameraPeople(room.participants, selfId ?? null);
+  // The people panel (T-59): join times are what this browser saw, the server sends none.
+  const [joinTimes, setJoinTimes] = useState<ReadonlyMap<string, number | null>>(() => new Map());
+  const participantIds = room.participants.map((p) => p.participant_id).join(" ");
+  useEffect(() => {
+    if (!selfId || participantIds === "") return;
+    const ids = participantIds.split(" ");
+    const timer = window.setTimeout(() => setJoinTimes((prev) => nextJoinTimes(prev, ids, selfId, Date.now())), 0);
+    return () => window.clearTimeout(timer);
+  }, [participantIds, selfId]);
+  const people = useMemo(
+    () =>
+      peopleRows({
+        participants: room.participants,
+        selfId,
+        speakingIds: speaking,
+        camerasOn: camera.camerasOn,
+        mics,
+        joinTimes,
+      }),
+    [room.participants, selfId, speaking, camera.camerasOn, mics, joinTimes],
+  );
+  const newestChatTs = room.chat.at(-1)?.ts ?? 0;
+  const setChatOpen = useCallback(
+    (open: boolean) => {
+      setChatOpenState(open);
+      if (open) setPeopleOpenState(false);
+      setChatSeenTs(newestChatTs); // opening or closing: everything so far is read
+    },
+    [newestChatTs],
+  );
+  const setPeopleOpen = useCallback((open: boolean) => {
+    setPeopleOpenState(open);
+    if (open) setChatOpenState(false);
+  }, []);
+  const chatUnread = chatOpen
+    ? 0
+    : room.chat.filter((m) => m.ts > chatSeenTs && m.participant_id !== selfId).length;
+  const closePeople = useCallback(() => setPeopleOpen(false), [setPeopleOpen]);
+  const closeChat = useCallback(() => setChatOpen(false), [setChatOpen]);
   const tiles = useMemo(
     () => buildTiles({ participants: tilePeople, selfId, camera, speakingIds: speaking, mics }),
     [tilePeople, selfId, camera, speaking, mics],
@@ -663,6 +732,8 @@ function CinemaRoom({
         const layer = topmostLayer({
           end: endOpen,
           shortcuts: shortcutsOpen,
+          people: peopleOpen,
+          chat: chatOpen,
           assistant: assistantOpen,
           transcript: transcriptOpen,
           cameraNote: cameraNoteShown,
@@ -672,6 +743,8 @@ function CinemaRoom({
         e.stopPropagation();
         if (layer === "end") setEndOpen(false);
         else if (layer === "shortcuts") setShortcutsOpen(false);
+        else if (layer === "people") setPeopleOpen(false);
+        else if (layer === "chat") setChatOpen(false);
         else if (layer === "assistant") toggleAssistant();
         else if (layer === "transcript") setTranscriptOpen(false);
         else setCameraNoteOpen(false);
@@ -683,7 +756,8 @@ function CinemaRoom({
         ctrlKey: e.ctrlKey,
         altKey: e.altKey,
         interactive: isInteractiveTarget(e.target),
-        modalOpen: endOpen || shortcutsOpen,
+        // The phone sheet is modal; the desktop drawer leaves the other shortcuts working.
+        modalOpen: endOpen || shortcutsOpen || ((peopleOpen || chatOpen) && !cardLayout),
       });
       if (!action) return;
       e.preventDefault();
@@ -692,11 +766,26 @@ function CinemaRoom({
       else if (action === "transcript") setTranscriptOpen((v) => !v);
       else if (action === "assistant") toggleAssistant();
       else if (action === "camera") pressCamera();
+      else if (action === "people") setPeopleOpen(!peopleOpen);
+      else if (action === "chat") setChatOpen(!chatOpen);
       else setShowOriginal((v) => !v);
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [endOpen, shortcutsOpen, assistantOpen, transcriptOpen, toggleAssistant, cameraNoteShown, pressCamera]);
+  }, [
+    endOpen,
+    shortcutsOpen,
+    peopleOpen,
+    setPeopleOpen,
+    chatOpen,
+    setChatOpen,
+    cardLayout,
+    assistantOpen,
+    transcriptOpen,
+    toggleAssistant,
+    cameraNoteShown,
+    pressCamera,
+  ]);
 
   const presenceToasts = usePresenceToasts(room, selfId);
   const lastLine = room.lines.at(-1);
@@ -708,6 +797,8 @@ function CinemaRoom({
       className="cinema"
       data-hero={!zenMode && showTiles ? "true" : undefined}
       data-card={assistantMode === "card" ? "open" : "closed"}
+      data-people={peopleOpen && cardLayout ? "open" : undefined}
+      data-chat={chatOpen && cardLayout ? "open" : undefined}
       style={{ "--glow": TINT_VAR[glowTint] } as CSSProperties}
     >
       {!zenMode ? (
@@ -724,6 +815,8 @@ function CinemaRoom({
           voices={demo ? undefined : { hear: hearVoices, toggle: () => setHearVoices((on) => !on) }}
           isSpeaking={speaking.size > 0}
           startedAt={room.startedAt}
+          peopleOpen={peopleOpen}
+          onPeople={() => setPeopleOpen(!peopleOpen)}
         />
       ) : (
         <button
@@ -835,6 +928,9 @@ function CinemaRoom({
           assistantOpen={assistantMode === "drawer" || assistantMode === "card"}
           onAssistant={toggleAssistant}
           assistantFresh={hasFreshNotes(room.assistant.notes, notesSeenTs)}
+          chatOpen={chatOpen}
+          onChat={() => setChatOpen(!chatOpen)}
+          chatUnread={chatUnread}
           showOriginal={showOriginal}
           onShowOriginal={() => setShowOriginal((v) => !v)}
           zenMode={zenMode}
@@ -867,6 +963,18 @@ function CinemaRoom({
         fresh={hasFreshNotes(room.assistant.notes, notesSeenTs)}
         onExpand={toggleAssistant}
       />
+      {peopleOpen ? <PeoplePanel rows={people} wide={cardLayout} onClose={closePeople} /> : null}
+      {chatOpen ? (
+        <ChatPanel
+          messages={room.chat}
+          selfId={selfId ?? null}
+          wide={cardLayout}
+          canSend={open && !room.ended}
+          limited={room.chatLimited}
+          onSend={room.sendChat}
+          onClose={closeChat}
+        />
+      ) : null}
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       {endOpen ? (
         <EndDialog
