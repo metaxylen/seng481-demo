@@ -2,9 +2,11 @@
 
 SENG 481 Introduction to Generative AI, Team 25. Assigned topic: "P01 | Voice translation assistant, this will be a meeting assistant".
 
-A browser meeting room where everyone speaks their own language and reads live subtitles in theirs (Turkish, English, German). The browser cuts speech into sentences, the server transcribes each one with Whisper (faster-whisper), translates it with Meta NLLB-200 once per target language, and every participant sees the caption in their own language with the speaker's name. It runs on a laptop CPU, with no GPU and no paid service required.
+A browser meeting room where everyone speaks their own language and reads live subtitles in theirs (Turkish, English, German, Spanish, French). The browser cuts speech into sentences, the server transcribes each one with Whisper (faster-whisper), translates it with Meta NLLB-200 once per target language, and every participant sees the caption in their own language with the speaker's name. It runs on a laptop CPU, with no GPU and no paid service required.
 
 ![The meeting room: newest caption large, speakers' camera tiles on top, dock with microphone, camera, assistant and end-meeting controls](docs/report/img/room.png)
+
+**Team setup (update a copy you already have, or install from scratch):** [docs/TEAM-SETUP.md](docs/TEAM-SETUP.md).
 
 ## For graders: where to look
 
@@ -27,7 +29,7 @@ The app does not carry voice between people: participants sit in the same room o
 
 ## Features
 
-- **Live translated captions** in Turkish, English and German, with the speaker's name. With a Gemini key, translation uses Gemini and falls back to NLLB-200 automatically (better wording; about 1.8 to 3.2 s caption latency measured); without a key, NLLB on the laptop CPU gives a 740 ms median in our evaluation.
+- **Live translated captions** in Turkish, English, German, Spanish and French, with the speaker's name. With a Gemini key, translation uses Gemini and falls back to NLLB-200 automatically (better wording; about 1.8 to 3.2 s caption latency measured); without a key, NLLB on the laptop CPU gives a 740 ms median in our evaluation.
 - **Hands-free microphone:** tap once, speak, and each sentence is cut at the pause and sent automatically.
 - **Stage mode:** a projector page with giant captions in two languages, a QR code and a live audience counter.
 - **Audience phones:** scan the QR code, pick a language, read along; tested with 80 simulated phones, limit 300 per room. Phones can send emoji reactions that show on the stage.
