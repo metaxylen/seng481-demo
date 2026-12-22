@@ -1,271 +1,319 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SpeakerChip, speakerTint, TINT_TEXT } from "@/components/SpeakerChip";
+import { assignTints, initials } from "@/components/SpeakerChip";
+import { TINT_VAR } from "@/components/cinema/tint";
 import { languageLabel } from "@/lib/languages";
-import { peaks, PIPELINE, stepStage, type PipelineStage } from "@/lib/pipeline";
-import { clipUrl, keepWhole, LANGUAGE_ORDER, type Sentence } from "@/lib/recording";
-import { keyStep } from "@/lib/keys";
-import { useClip } from "./useClip";
+import { peaks } from "@/lib/pipeline";
+import { clipUrl, keepWhole, type Sentence } from "@/lib/recording";
+import {
+  between,
+  curve,
+  LISTENER_X,
+  listenerY,
+  marks,
+  NODES,
+  onCurve,
+  progress,
+  SPEAKER_OUT,
+  wordsShown,
+} from "./scene";
 import "./how-it-works.css";
 
-const BARS = 72;
+/** The recorded meeting's people; the listeners keep this order. */
+const PEOPLE = [
+  { name: "Elif", language: "tr" },
+  { name: "Mark", language: "en" },
+  { name: "Lena", language: "de" },
+  { name: "Lucía", language: "es" },
+  { name: "Camille", language: "fr" },
+];
+const TINTS = assignTints(["Mark", "Elif", "Lena", "Lucía", "Camille"].map((name) => ({ name, own: false })));
+const tintOf = (name: string) => ({ "--tint": TINT_VAR[TINTS.get(name)!] }) as CSSProperties;
 
-/** The clip's own waveform; a flat line until it is decoded. */
-function Waveform({ url }: { url: string }) {
-  const [wave, setWave] = useState<{ url: string; bars: number[] } | null>(null);
+const LEVELS_PER_SECOND = 20;
+const BARS = 7;
+
+/** The clip's own loudness over time, so the speaker's bars move with the voice. */
+function useClipShape(url: string) {
+  const [shape, setShape] = useState<{ url: string; levels: number[]; ms: number } | null>(null);
   useEffect(() => {
     let gone = false;
     fetch(url)
       .then((r) => r.arrayBuffer())
       .then((data) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data))
       .then((audio) => {
-        if (!gone) setWave({ url, bars: peaks(audio.getChannelData(0), BARS) });
+        const levels = peaks(audio.getChannelData(0), Math.round(audio.duration * LEVELS_PER_SECOND));
+        if (!gone) setShape({ url, levels, ms: audio.duration * 1000 });
       })
       .catch(() => {});
     return () => {
       gone = true;
     };
   }, [url]);
-  const bars = wave?.url === url ? wave.bars : Array<number>(BARS).fill(0);
+  return shape?.url === url ? shape : { url, levels: [], ms: 4200 };
+}
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (notify) => {
+      const q = window.matchMedia(motionQuery);
+      q.addEventListener("change", notify);
+      return () => q.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(motionQuery).matches,
+    () => false,
+  );
+}
+
+/** Words light up one after another; the rest stay faint, so nothing ever jumps. */
+function Words({ text, shown, lang }: { text: string; shown: number; lang: string }) {
   return (
-    <div aria-hidden="true" className="hiw-wave">
-      {bars.map((v, i) => (
-        <i key={i} style={{ height: `${Math.max(4, v * 100)}%`, transitionDelay: `${i * 8}ms` }} />
-      ))}
+    <p lang={lang} className="hs-words">
+      {keepWhole(text)
+        .split(" ")
+        .map((word, i) => (
+          <span key={i} data-on={i < shown || undefined}>
+            {word}{" "}
+          </span>
+        ))}
+    </p>
+  );
+}
+
+function Node({ at, name, does, state }: { at: { x: number; y: number }; name: string; does: string; state: string }) {
+  return (
+    <div className="hs-node" data-state={state} style={{ left: `${at.x}%`, top: `${at.y}%` }}>
+      <strong>{name}</strong>
+      <span>{does}</span>
     </div>
   );
 }
 
-function Play({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={on} className="hiw-play">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-        {on ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M7 4.5v15l12-7.5z" />}
-      </svg>
-      {label}
-    </button>
-  );
-}
-
-function Content({
-  stage,
-  sentence,
-  playing,
-  toggle,
-}: {
-  stage: PipelineStage;
-  sentence: Sentence;
-  playing: string | null;
-  toggle: (url: string) => void;
-}) {
-  const original = clipUrl(sentence, sentence.language);
-  const targets = LANGUAGE_ORDER.filter((l) => l !== sentence.language);
-  const tint = speakerTint(sentence.speaker);
-  const who = (
-    <p className="hiw-who">
-      <SpeakerChip name={sentence.speaker} own={false} />
-      <span className={TINT_TEXT[tint]}>{sentence.speaker}</span>
-      <span className="hiw-code">{languageLabel(sentence.language)}</span>
-    </p>
-  );
-  switch (stage.key) {
-    case "voice":
-      return (
-        <>
-          {who}
-          <Waveform url={original} />
-          <Play on={playing === original} label="Play the original" onClick={() => toggle(original)} />
-        </>
-      );
-    case "text":
-      return (
-        <>
-          {who}
-          <p lang={sentence.language} className="hiw-sentence">
-            {keepWhole(sentence.texts[sentence.language])
-              .split(" ")
-              .map((word, i) => (
-                <span key={i} style={{ animationDelay: `${120 + i * 90}ms` }}>
-                  {word}{" "}
-                </span>
-              ))}
-          </p>
-        </>
-      );
-    case "translation":
-      return (
-        <ul className="hiw-rows">
-          {LANGUAGE_ORDER.map((l, i) => (
-            <li key={l} style={{ animationDelay: `${i * 110}ms` }} data-original={l === sentence.language || undefined}>
-              <span className="hiw-lang">{languageLabel(l)}</span>
-              <p lang={l}>{keepWhole(sentence.texts[l])}</p>
-            </li>
-          ))}
-        </ul>
-      );
-    case "captions": {
-      const [first, second] = targets;
-      return (
-        <div className="hiw-screens">
-          {[
-            { name: "Meeting room", langs: [first] },
-            { name: "Projector", langs: [first, second] },
-            { name: "Phone", langs: [second] },
-          ].map((s) => (
-            <figure key={s.name} data-kind={s.name}>
-              <div>
-                {s.langs.map((l) => (
-                  <p key={l} lang={l}>
-                    {keepWhole(sentence.texts[l])}
-                  </p>
-                ))}
-              </div>
-              <figcaption>{s.name}</figcaption>
-            </figure>
-          ))}
-        </div>
-      );
-    }
-    case "dubbing":
-      return (
-        <ul className="hiw-rows">
-          {targets.map((l, i) => {
-            const url = clipUrl(sentence, l);
-            return (
-              <li key={l} style={{ animationDelay: `${i * 110}ms` }}>
-                <Play on={playing === url} label={languageLabel(l)} onClick={() => toggle(url)} />
-                <p lang={l}>{keepWhole(sentence.texts[l])}</p>
-              </li>
-            );
-          })}
-        </ul>
-      );
-  }
-}
-
-function Token({ stage, sentence }: { stage: PipelineStage["key"]; sentence: Sentence }) {
-  const bars = (
-    <span className="hiw-mini">
-      {Array.from({ length: 9 }, (_, i) => (
-        <i key={i} style={{ animationDelay: `${-i * 137}ms` }} />
-      ))}
-    </span>
-  );
-  const to = LANGUAGE_ORDER.filter((l) => l !== sentence.language);
-  if (stage === "voice") return bars;
-  if (stage === "text") return <span className="hiw-snip">{keepWhole(sentence.texts[sentence.language])}</span>;
-  if (stage === "translation") return <span className="hiw-codes">{LANGUAGE_ORDER.join(" · ")}</span>;
-  if (stage === "captions") return <span className="hiw-snip">{keepWhole(sentence.texts[to[0]])}</span>;
-  return bars;
-}
-
 export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
-  const [at, setAt] = useState(0);
   const [chosen, setChosen] = useState(0);
-  const { playing, toggle, stop } = useClip();
+  const [picking, setPicking] = useState(false);
+  const [down, setDown] = useState(false);
+  /** null: not played yet. */
+  const [time, setTime] = useState<number | null>(null);
+  const [running, setRunning] = useState(false);
+  /** A single clip a tile was clicked for. */
+  const [heard, setHeard] = useState<string | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const frame = useRef(0);
+  const reduced = useReducedMotion();
+
   const sentence = sentences[chosen];
-  const stage = PIPELINE[at];
+  const original = clipUrl(sentence, sentence.language);
+  const shape = useClipShape(original);
+  const m = marks(shape.ms);
+  const listeners = PEOPLE.filter((p) => p.name !== sentence.speaker).slice(0, 4);
+  const dubFor = listeners[0];
+  const t = reduced ? m.end : (time ?? -1);
 
-  const go = (next: number) => {
-    stop();
-    setAt(next);
-  };
-
-  // Coming back to this screen starts the walk from the first stage again.
+  const silence = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    audio.current?.pause();
+    audio.current = null;
+    setHeard(null);
+    setRunning(false);
+  }, []);
+  // Leaving the page stops everything and puts the scene back to calm.
   useEffect(
     () => () => {
-      setAt(0);
-      setChosen(0);
+      silence();
+      setTime(null);
     },
-    [],
+    [silence],
   );
 
-  // The arrow keys step through the five stages.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const step = keyStep(event);
-      const next = stepStage(at, step);
-      if (!step || next === at) return;
-      event.preventDefault();
-      stop();
-      setAt(next);
+  const sound = (url: string, done?: () => void) => {
+    audio.current?.pause();
+    const next = new Audio(url);
+    next.onended = () => done?.();
+    audio.current = next;
+    next.play().catch(() => done?.());
+  };
+
+  const play = () => {
+    silence();
+    sound(original);
+    if (reduced) return;
+    setRunning(true);
+    let start: number | null = null;
+    let dubbed = false;
+    const tick = (now: number) => {
+      start ??= now;
+      const elapsed = now - start;
+      if (!dubbed && elapsed >= m.dub) {
+        dubbed = true;
+        sound(clipUrl(sentence, dubFor.language));
+      }
+      setTime(Math.min(elapsed, m.end));
+      if (elapsed < m.end) frame.current = requestAnimationFrame(tick);
+      else setRunning(false);
     };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [at, stop]);
+    frame.current = requestAnimationFrame(tick);
+  };
+
+  const listen = (language: string) => {
+    silence();
+    setTime(m.end);
+    setHeard(language);
+    sound(clipUrl(sentence, language), () => setHeard(null));
+  };
+
+  const pick = (i: number) => {
+    silence();
+    setTime(null);
+    setChosen(i);
+    setPicking(false);
+  };
+
+  const speaking = (running && t < shape.ms) || heard === sentence.language;
+  const level = Math.floor((t / 1000) * LEVELS_PER_SECOND);
+  const writes = down ? NODES.whisper : NODES.writes;
+  const translates = down ? NODES.nllb : NODES.translates;
+  const tileAt = (row: number) => ({ x: LISTENER_X, y: listenerY(row) });
+  const words = keepWhole(sentence.texts[sentence.language]).split(" ").length;
+
+  /** A node is lit from the moment the sentence reaches it. */
+  const lit = (from: number, backup: boolean) => (backup !== down ? "off" : t >= from ? "lit" : "calm");
+
+  // The travelling chip: one before the split, four after it.
+  const chips: { x: number; y: number; code: string }[] = [];
+  if (running) {
+    const code = sentence.language.toUpperCase();
+    if (t >= m.leave && t < m.atWrites) chips.push({ ...onCurve(SPEAKER_OUT, writes, progress(t, m.leave, m.atWrites)), code });
+    else if (t >= m.leaveWrites && t < m.atTranslates)
+      chips.push({ ...between(writes, translates, progress(t, m.leaveWrites, m.atTranslates)), code });
+    else if (t >= m.split && t < m.arrive)
+      listeners.forEach((p, row) =>
+        chips.push({ ...onCurve(translates, tileAt(row), progress(t, m.split, m.arrive)), code: p.language.toUpperCase() }),
+      );
+  }
+
+  const line = (key: string, d: string, on: boolean, faint = false) => (
+    <path key={key} d={d} data-on={on || undefined} data-faint={faint || undefined} vectorEffect="non-scaling-stroke" />
+  );
 
   return (
-    <div className="hiw">
+    <div className="hs">
       <SiteHeader />
-      <main className="hiw-main">
-        <div className="hiw-head">
-          <h1>How it works</h1>
-          <div role="group" aria-label="Choose a sentence" className="hiw-pick">
-            <span>Recorded sentence</span>
-            {sentences.map((s, i) => (
+      <main className="hs-main">
+        <h1 className="sr-only">How it works</h1>
+        <div className="hs-scene">
+          <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="hs-lines">
+            {line("in", curve(SPEAKER_OUT, writes), t >= m.leave)}
+            {line("on", curve(writes, translates), t >= m.leaveWrites)}
+            {listeners.map((p, row) => line(p.name, curve(translates, tileAt(row)), t >= m.split))}
+            {line("b1", curve(SPEAKER_OUT, down ? NODES.writes : NODES.whisper), false, true)}
+            {line("b2", `M ${NODES.writes.x} ${NODES.writes.y} L ${NODES.whisper.x} ${NODES.whisper.y}`, false, true)}
+            {line("b3", `M ${NODES.translates.x} ${NODES.translates.y} L ${NODES.nllb.x} ${NODES.nllb.y}`, false, true)}
+            {line("v1", curve(translates, NODES.voice), t >= m.voice)}
+            {line("v2", curve(NODES.voice, tileAt(0)), t >= m.voice)}
+          </svg>
+
+          <div className="hs-speaker" style={tintOf(sentence.speaker)}>
+            <div className="hs-tile" data-speaking={speaking || undefined}>
               <button
-                key={s.index}
                 type="button"
-                aria-pressed={i === chosen}
-                onClick={() => {
-                  stop();
-                  setChosen(i);
-                }}
+                className="hs-who"
+                aria-expanded={picking}
+                aria-label={`Speaker: ${sentence.speaker}. Choose another`}
+                onClick={() => setPicking(!picking)}
               >
-                {s.speaker} · {languageLabel(s.language)}
+                <span aria-hidden="true" className="hs-avatar">
+                  {initials(sentence.speaker)}
+                </span>
+                <span className="hs-name">
+                  {sentence.speaker}
+                  <span className="lang-chip">{sentence.language.toUpperCase()}</span>
+                </span>
               </button>
-            ))}
+              <span aria-hidden="true" className="hs-bars">
+                {Array.from({ length: BARS }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{ height: `${speaking ? 18 + 82 * (shape.levels[level - i] ?? (heard ? 0.6 : 0)) : 18}%` }}
+                  />
+                ))}
+              </span>
+              {picking ? (
+                <div className="hs-pick">
+                  {sentences.map((s, i) => (
+                    <button key={s.index} type="button" aria-pressed={i === chosen} onClick={() => pick(i)}>
+                      {s.speaker} · {languageLabel(s.language)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <Words
+              lang={sentence.language}
+              text={sentence.texts[sentence.language]}
+              shown={wordsShown(t, 0, m.words, words)}
+            />
           </div>
-        </div>
 
-        {/* The chosen sentence itself travels along the rail, changing shape at each stage. */}
-        <div className="hiw-track" style={{ "--at": at } as CSSProperties}>
-          <span aria-hidden="true" className="hiw-line" />
-          <div aria-hidden="true" key={chosen} className="hiw-token" data-tint={speakerTint(sentence.speaker)}>
-            <SpeakerChip name={sentence.speaker} own={false} size="sm" />
-            <span key={stage.key}>
-              <Token stage={stage.key} sentence={sentence} />
+          <Node at={NODES.writes} name="Gemini" does="writes it down" state={lit(m.atWrites, false)} />
+          <Node at={NODES.whisper} name="Whisper" does="backup, on the laptop" state={down ? lit(m.atWrites, true) : "off"} />
+          <Node at={NODES.translates} name="Gemini" does="translates" state={lit(m.atTranslates, false)} />
+          <Node at={NODES.nllb} name="NLLB-200" does="backup, on the laptop" state={down ? lit(m.atTranslates, true) : "off"} />
+          <Node at={NODES.voice} name="ElevenLabs" does="reads it aloud" state={t >= m.voice ? "lit" : "calm"} />
+
+          {listeners.map((p, row) => {
+            const reading = heard === p.language || (running && row === 0 && t >= m.dub);
+            const count = keepWhole(sentence.texts[p.language]).split(" ").length;
+            return (
+              <button
+                key={p.name}
+                type="button"
+                className="hs-tile hs-listener"
+                data-lit={t >= m.arrive || undefined}
+                data-speaking={reading || undefined}
+                style={{ ...tintOf(p.name), top: `${listenerY(row)}%` }}
+                onClick={() => listen(p.language)}
+                title={`Play in ${languageLabel(p.language)}`}
+              >
+                <span className="hs-person">
+                  <span aria-hidden="true" className="hs-avatar">
+                    {initials(p.name)}
+                  </span>
+                  <span className="hs-name">
+                    {p.name}
+                    <span className="lang-chip">{p.language.toUpperCase()}</span>
+                  </span>
+                </span>
+                <Words lang={p.language} text={sentence.texts[p.language]} shown={wordsShown(t, m.arrive, m.voice, count)} />
+              </button>
+            );
+          })}
+
+          {chips.map((c, i) => (
+            <span key={i} aria-hidden="true" className="hs-chip" style={{ left: `${c.x}%`, top: `${c.y}%` }}>
+              <i />
+              <i />
+              <b>{c.code}</b>
             </span>
-          </div>
-        </div>
-        <ol className="hiw-rail">
-          {PIPELINE.map((s, i) => (
-            <li key={s.key} data-done={i < at || undefined}>
-              <button type="button" aria-current={i === at ? "step" : undefined} onClick={() => go(i)}>
-                {s.label}
-              </button>
-            </li>
           ))}
-        </ol>
-
-        <div className="hiw-body">
-          <section key={`${stage.key}-${chosen}`} aria-live="polite" className="hiw-card hiw-show">
-            <h2>{stage.title}</h2>
-            <Content stage={stage} sentence={sentence} playing={playing} toggle={toggle} />
-          </section>
-          <aside className="hiw-card hiw-model">
-            <div>
-              <h3>In a live room</h3>
-              <p className="hiw-name">{stage.live.name}</p>
-              {stage.live.id ? <p className="hiw-id">{stage.live.id}</p> : null}
-            </div>
-            <div>
-              <h3>If that fails</h3>
-              <p className="hiw-name">{stage.fallback.name}</p>
-            </div>
-            <ul>
-              {stage.facts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </aside>
         </div>
-        <p className="hiw-note">
-          Recorded example: the team wrote and checked the sentences and translations; the voices were made beforehand
-          with ElevenLabs.
-        </p>
+
+        <div className="hs-foot">
+          <span className="hs-label">Recorded example</span>
+          <button type="button" className="hs-play" onClick={play}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 4.5v15l12-7.5z" />
+            </svg>
+            {time === null ? "Play" : "Play again"}
+          </button>
+          <button type="button" role="switch" aria-checked={down} className="hs-switch" onClick={() => setDown(!down)}>
+            <i aria-hidden="true" />
+            Gemini down
+          </button>
+        </div>
       </main>
     </div>
   );
