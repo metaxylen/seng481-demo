@@ -66,7 +66,8 @@ export function ControlDock({
       aria-label="Room controls"
       className="glass dock flex max-w-full items-center justify-center gap-1 sm:grid sm:grid-cols-[1fr_auto_1fr] rounded-full px-1.5 py-1.5 sm:gap-4 sm:px-4 sm:py-2.5"
     >
-      <div className="flex items-center justify-end gap-1 sm:gap-2.5">
+      {/* The camera button hangs into this side (58 px), so the mic itself is in the middle. */}
+      <div className="flex items-center justify-end gap-1 sm:gap-2.5 sm:pr-[3.625rem]">
         <CaptionSizeMenu value={captionSize} onChange={onCaptionSize} className="dock-btn-desktop" />
         <button
           type="button"
@@ -112,10 +113,10 @@ export function ControlDock({
           ?
         </button>
       </div>
-      <div className="flex items-center gap-1 sm:gap-2.5 sm:px-1">
+      <div className="relative flex items-center gap-1 sm:gap-2.5 sm:px-1">
         {mic}
-        {/* From a tablet up the camera sits left of the mic, so the mic is in the middle. */}
-        <span className="flex sm:order-first">{camera}</span>
+        {/* From a tablet up the camera sits left of the mic. */}
+        <span className="flex sm:absolute sm:right-full sm:mr-1.5">{camera}</span>
       </div>
       <div className="flex items-center justify-start gap-1 sm:gap-2.5">
         <button

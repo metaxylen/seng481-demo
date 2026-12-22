@@ -126,6 +126,12 @@ export function StageScreen({ roomId }: { roomId: string }) {
     el.style.setProperty("--st-fit", String(scale));
     // A caption that needed the whole space leaves no room for history lines either.
     for (const h of history) h.style.display = scale < 1 ? "none" : "";
+    // Oldest first, leave out whole lines until the rest fits.
+    const stack = liveEl.parentElement;
+    for (const h of history) {
+      if (!stack || stack.getBoundingClientRect().height <= room) break;
+      h.style.display = "none";
+    }
   };
   useEffect(fit);
   useEffect(() => {

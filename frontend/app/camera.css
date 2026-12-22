@@ -43,7 +43,7 @@
 /* A 1080p screen has room to spare under the top line: the tiles take it. */
 @media (min-width: 1440px) and (min-height: 1000px) {
   .cinema[data-recorded="true"] .vgrid {
-    --budget: 51dvh;
+    --budget: 48dvh;
   }
 
   .cinema[data-recorded="true"] .vtile-initials {

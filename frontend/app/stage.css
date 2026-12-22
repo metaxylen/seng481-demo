@@ -119,14 +119,14 @@
   padding-bottom: calc(26 * var(--px));
   overflow: hidden;
   /* A long caption pushes the oldest lines up: they fade out instead of covering the top bar. */
-  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(90 * var(--px)));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(20 * var(--px)));
 }
 .st-stack {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: calc(34 * var(--px));
-  min-height: 0;
+  flex-shrink: 0;
 }
 .st-item {
   transition:
@@ -241,11 +241,10 @@
 .st-item[data-role="live"][data-tier="3"] .st-text {
   font-size: calc(56 * var(--px) * var(--st-fit, 1));
 }
-/* History lines give way before the live caption does. */
+/* History lines give way before the live caption does: a line that does not fit whole is left out
+   (StageScreen), never cut through the middle. */
 .st-item[data-role="hist"] {
-  flex-shrink: 1;
-  min-height: 0;
-  overflow: hidden;
+  flex-shrink: 0;
 }
 .st-item[data-role="live"] {
   flex-shrink: 0;
