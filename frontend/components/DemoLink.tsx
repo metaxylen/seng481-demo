@@ -24,7 +24,9 @@ export function DemoLink() {
   return (
     <p className="demo-link-row">
       <button type="button" onClick={open} className="demo-link">
-        <span aria-hidden="true" className="demo-link-dot" />
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="demo-link-play">
+          <path d="M6 4.5v15l13-7.5z" />
+        </svg>
         Watch a live demo
         <span lang="tr" className="demo-link-alt">
           Canlı demoyu izle

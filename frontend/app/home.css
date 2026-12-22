@@ -485,45 +485,60 @@
   }
 }
 
-/* "Watch a live demo": a quiet pill under the join bar that opens the saved demo meeting. */
+/* "Watch a live demo": the one-click way in, above the form and unlike its "Join room" button. */
 .demo-link-row {
   display: flex;
   justify-content: center;
-  margin-top: -0.25rem;
 }
 
 .demo-link {
   display: inline-flex;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid var(--line);
+  justify-content: center;
+  column-gap: 0.75rem;
+  padding: 0.6rem 1.5rem;
+  border: 2px solid var(--amber);
   border-radius: 999px;
-  font-weight: 600;
+  font-size: 1.1875rem;
+  font-weight: 700;
   color: var(--fg);
-  background: transparent;
+  background: rgb(242 170 60 / 0.14);
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .demo-link:hover {
-  border-color: var(--muted);
-  background: rgb(242 170 60 / 0.07);
+  background: rgb(242 170 60 / 0.26);
 }
 
-.demo-link-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: #e5484d;
-  box-shadow: 0 0 0 3px rgb(229 72 77 / 0.25);
+.demo-link-play {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: var(--amber);
 }
 
 .demo-link-alt {
+  font-size: 1rem;
   font-weight: 400;
+  color: var(--soft);
+}
+
+.join-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
-.demo-link-alt::before {
-  content: "· ";
+.join-or::before,
+.join-or::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
 }
