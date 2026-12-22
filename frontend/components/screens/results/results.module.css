@@ -77,14 +77,14 @@
   font-size: 1.1em;
 }
 .value {
-  font-size: 3em;
+  font-size: 2.8em;
   font-weight: 700;
   line-height: 1.1;
   color: var(--amber);
   white-space: nowrap;
 }
 .value small {
-  font-size: 0.42em;
+  font-size: 0.36em;
   color: var(--soft);
 }
 .plain {
@@ -112,7 +112,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  font-size: min(3.9cqh, 1.3cqw);
+  font-size: min(5cqh, 1.55cqw);
 }
 .body > h2 {
   font-size: 1.5em;
@@ -136,24 +136,35 @@
   color: var(--fg);
 }
 .limits {
-  flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: space-evenly;
-  gap: 1em 2.5em;
+  gap: 2.5em;
+  margin-top: 1em;
 }
 .limits li {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--amber);
   padding-top: 0.8em;
 }
 .limits h3 {
   color: var(--amber);
+  font-size: 1.3em;
 }
 .limits p {
-  font-size: 1.15em;
+  font-size: 1.35em;
   color: var(--soft);
   line-height: 1.4;
-  margin-top: 0.3em;
+  margin-top: 0.5em;
+}
+.clips li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  border-top: 1px solid var(--line);
+  line-height: 1.55;
+}
+.clips strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .note {
   color: var(--soft);
@@ -164,7 +175,7 @@
 .split {
   flex: 1;
   display: grid;
-  align-content: center;
+  align-content: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6em 3em;
   margin-top: 0.5em;
@@ -173,7 +184,7 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 .group {
-  margin-bottom: 0.8em;
+  margin-bottom: 0.45em;
 }
 .bar {
   display: flex;
@@ -181,7 +192,7 @@
   gap: 0.8em;
 }
 .barLabel:not(:empty) {
-  width: 3.2em;
+  width: 3.6em;
   color: var(--soft);
 }
 .barLabel:empty {
@@ -189,7 +200,7 @@
 }
 .track {
   flex: 1;
-  height: 0.6em;
+  height: 0.8em;
 }
 .fill,
 .fillDim {
@@ -246,4 +257,21 @@
   font-weight: 700;
   color: var(--amber);
   line-height: 1.1;
+}
+.pair {
+  display: inline-block;
+  margin-right: 0.15em;
+}
+.pair small {
+  margin-left: 0.3em;
+}
+.roomy {
+  font-size: 1.2em;
+}
+.value .pair small {
+  font-size: 0.31em;
+  margin-left: 0.15em;
+}
+.value .pair {
+  margin-right: 0;
 }
