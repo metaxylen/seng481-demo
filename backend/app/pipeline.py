@@ -254,6 +254,7 @@ async def process_utterance(
             source_text=text,
             translations=translations,
             ts=ts,
+            duration_s=msg.duration_ms / 1000,
         )
     )
     room.touch()

@@ -319,6 +319,7 @@ class DemoReplayer:
                 source_text=source,
                 translations=dict(turn.texts),
                 ts=ts,
+                duration_s=turn.audio_s.get("orig", turn.duration_s),
             )
         )
         room.touch()

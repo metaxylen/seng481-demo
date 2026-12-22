@@ -47,6 +47,7 @@ class TranscriptEntry:
     source_text: str
     translations: dict[str, str]
     ts: float
+    duration_s: float = 0.0  # length of the spoken clip; 0 = unknown
 
 
 @dataclass
