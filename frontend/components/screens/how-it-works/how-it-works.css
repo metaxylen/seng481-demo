@@ -268,3 +268,119 @@
   font-size: 0.9375rem;
   color: var(--muted);
 }
+
+/* ---- Motion: the sentence travels, each stage arrives ---- */
+
+.hiw-track {
+  position: relative;
+  height: 3.5rem;
+  margin-bottom: -0.5rem;
+}
+.hiw-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: calc((var(--at) + 0.5) * 20%);
+  background: linear-gradient(90deg, transparent, var(--amber));
+  transition: width 800ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.hiw-token {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 20%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: calc(20% - 0.6rem);
+  height: 3.5rem;
+  padding: 0 1rem 0 0.625rem;
+  border: 2px solid var(--amber);
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: 0 10px 30px -12px rgb(242 170 60 / 0.6);
+  transition: left 800ms cubic-bezier(0.65, 0, 0.25, 1);
+  animation: hiw-pop 500ms ease both;
+}
+.hiw-token > span:last-child {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  animation: hiw-pop 500ms 350ms ease both;
+}
+.hiw-snip,
+.hiw-codes {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.hiw-codes {
+  text-transform: uppercase;
+  color: var(--amber);
+  font-size: 0.9375rem;
+}
+.hiw-mini {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.75rem;
+}
+.hiw-mini i {
+  width: 4px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--amber);
+  animation: hiw-level 900ms ease-in-out infinite;
+}
+.hiw-show {
+  animation: hiw-arrive 500ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hiw-sentence span,
+.hiw-rows li,
+.hiw-screens figure {
+  animation: hiw-arrive 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hiw-sentence span {
+  display: inline-block;
+  white-space: pre;
+}
+.hiw-screens figure {
+  animation-delay: 350ms;
+}
+.hiw-screens figure:nth-child(2) {
+  animation-delay: 550ms;
+}
+.hiw-screens figure:nth-child(3) {
+  animation-delay: 750ms;
+}
+.hiw-wave i {
+  transition: height 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes hiw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes hiw-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes hiw-level {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (max-width: 899px) {
+  .hiw-track {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Wordmark } from "@/components/BrandMark";
 import { SpeakerChip, speakerTint, TINT_TEXT } from "@/components/SpeakerChip";
 import { languageLabel } from "@/lib/languages";
@@ -32,7 +32,7 @@ function Waveform({ url }: { url: string }) {
   return (
     <div aria-hidden="true" className="hiw-wave">
       {bars.map((v, i) => (
-        <i key={i} style={{ height: `${Math.max(4, v * 100)}%` }} />
+        <i key={i} style={{ height: `${Math.max(4, v * 100)}%`, transitionDelay: `${i * 8}ms` }} />
       ))}
     </div>
   );
@@ -84,15 +84,21 @@ function Content({
         <>
           {who}
           <p lang={sentence.language} className="hiw-sentence">
-            {keepWhole(sentence.texts[sentence.language])}
+            {keepWhole(sentence.texts[sentence.language])
+              .split(" ")
+              .map((word, i) => (
+                <span key={i} style={{ animationDelay: `${120 + i * 90}ms` }}>
+                  {word}{" "}
+                </span>
+              ))}
           </p>
         </>
       );
     case "translation":
       return (
         <ul className="hiw-rows">
-          {LANGUAGE_ORDER.map((l) => (
-            <li key={l} data-original={l === sentence.language || undefined}>
+          {LANGUAGE_ORDER.map((l, i) => (
+            <li key={l} style={{ animationDelay: `${i * 110}ms` }} data-original={l === sentence.language || undefined}>
               <span className="hiw-lang">{languageLabel(l)}</span>
               <p lang={l}>{keepWhole(sentence.texts[l])}</p>
             </li>
@@ -125,10 +131,10 @@ function Content({
     case "dubbing":
       return (
         <ul className="hiw-rows">
-          {targets.map((l) => {
+          {targets.map((l, i) => {
             const url = clipUrl(sentence, l);
             return (
-              <li key={l}>
+              <li key={l} style={{ animationDelay: `${i * 110}ms` }}>
                 <Play on={playing === url} label={languageLabel(l)} onClick={() => toggle(url)} />
                 <p lang={l}>{keepWhole(sentence.texts[l])}</p>
               </li>
@@ -137,6 +143,22 @@ function Content({
         </ul>
       );
   }
+}
+
+function Token({ stage, sentence }: { stage: PipelineStage["key"]; sentence: Sentence }) {
+  const bars = (
+    <span className="hiw-mini">
+      {Array.from({ length: 9 }, (_, i) => (
+        <i key={i} style={{ animationDelay: `${-i * 137}ms` }} />
+      ))}
+    </span>
+  );
+  const to = LANGUAGE_ORDER.filter((l) => l !== sentence.language);
+  if (stage === "voice") return bars;
+  if (stage === "text") return <span className="hiw-snip">{keepWhole(sentence.texts[sentence.language])}</span>;
+  if (stage === "translation") return <span className="hiw-codes">{LANGUAGE_ORDER.join(" · ")}</span>;
+  if (stage === "captions") return <span className="hiw-snip">{keepWhole(sentence.texts[to[0]])}</span>;
+  return bars;
 }
 
 export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
@@ -191,6 +213,16 @@ export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
           </div>
         </div>
 
+        {/* The chosen sentence itself travels along the rail, changing shape at each stage. */}
+        <div className="hiw-track" style={{ "--at": at } as CSSProperties}>
+          <span aria-hidden="true" className="hiw-line" />
+          <div aria-hidden="true" key={chosen} className="hiw-token" data-tint={speakerTint(sentence.speaker)}>
+            <SpeakerChip name={sentence.speaker} own={false} size="sm" />
+            <span key={stage.key}>
+              <Token stage={stage.key} sentence={sentence} />
+            </span>
+          </div>
+        </div>
         <ol className="hiw-rail">
           {PIPELINE.map((s, i) => (
             <li key={s.key} data-done={i < at || undefined}>
@@ -202,7 +234,7 @@ export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
         </ol>
 
         <div className="hiw-body">
-          <section aria-live="polite" className="hiw-card hiw-show">
+          <section key={`${stage.key}-${chosen}`} aria-live="polite" className="hiw-card hiw-show">
             <h2>{stage.title}</h2>
             <Content stage={stage} sentence={sentence} playing={playing} toggle={toggle} />
           </section>

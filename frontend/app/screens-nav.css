@@ -105,3 +105,14 @@
     padding-bottom: 3.25rem;
   }
 }
+
+/* Screens fade into one another (a hidden screen replays this when it comes back). */
+body > div,
+body > main {
+  animation: screen-in 380ms ease both;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
