@@ -88,9 +88,11 @@ def _read_lines(entries: list[TranscriptEntry], language: str) -> list[str]:
 # --- Gemini ---
 
 
-def _call_gemini(prompt: str, settings: Settings, deadline_s: float | None = None) -> str:
+def _call_gemini(
+    prompt: str, settings: Settings, deadline_s: float | None = None, urgent: bool = False
+) -> str:
     """The only function that touches the network (shared with the end-of-meeting summary)."""
-    return summary._call_gemini(prompt, settings, deadline_s or summary.ANSWER_DEADLINE_S)
+    return summary._call_gemini(prompt, settings, deadline_s or summary.ANSWER_DEADLINE_S, urgent)
 
 
 def build_live_prompt(entries: list[TranscriptEntry], languages: list[str]) -> str:

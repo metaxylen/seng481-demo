@@ -3,12 +3,13 @@
 import asyncio
 import base64
 import json
+import threading
 import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import assistant
+from app import assistant, summary
 from app.assistant import (
     BUSY_ANSWER,
     FAILED_ANSWER,
@@ -407,3 +408,14 @@ def test_a_slow_first_answer_is_asked_once_more(monkeypatch):
     monkeypatch.setattr(assistant, "_call_gemini", flaky)
     assert answer_question(ENTRIES, "When?", "en", _settings(assistant_backend="gemini")) == "Friday."
     assert len(calls) == 2
+
+
+def test_an_answer_reaches_gemini_through_the_slots_kept_for_questions(monkeypatch):
+    """Only the network call is faked: every function between must agree on its arguments."""
+    summary.reset_gemini_state()
+    monkeypatch.setattr(summary, "_request_gemini", lambda p, s: "Friday.")
+    monkeypatch.setattr(summary, "_slots", threading.BoundedSemaphore(1))
+    assert summary._slots.acquire(blocking=False)  # background work has nothing free
+    settings = _settings(summary_backend="gemini", gemini_api_key="k", mock_models=False)
+    entries = [_entry(1, "Mark", "en", "We launch on Friday.")]
+    assert assistant.answer_question(entries, "When?", "en", settings) == "Friday."
