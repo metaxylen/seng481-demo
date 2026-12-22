@@ -4,7 +4,7 @@
 export type MeasureId = "speed" | "speech" | "translation" | "tests";
 
 // Source: docs/EVALUATION.md, "Latency after T-32", row "median of all 20 runs".
-export const SPEED = { beforeMs: 2061, medianMs: 740, sttMs: 502, translateMs: 223, runs: 20 };
+export const SPEED = { beforeMs: 2061, medianMs: 740, beforeSttMs: 1244, beforeTranslateMs: 719, sttMs: 502, translateMs: 223, runs: 20 };
 
 // Source: docs/EVALUATION.md, same table: "after" total per clip (median of 2 runs).
 export const SPEED_CLIPS = [
@@ -71,10 +71,7 @@ export const TESTS = { backend: 453, skipped: 5, frontend: 521, frontendFiles: 5
 
 // Source: docs/report/REPORT.md sections 6 and 7, docs/EVALUATION.md "What was not measured".
 export const LIMITS = [
-  ["Machine voices only", "No human recording was scored. All Turkish clips use one voice."],
-  ["Very small tests", "One sentence can move an error rate by several points."],
-  ["Backup engines", "Error rate and BLEU score the local models on earlier settings, not Gemini."],
-  ["Real life is slower", "Speed leaves out the browser and network. The cloud path takes longer."],
-  ["Waits for a pause", "A translated caption appears only after the speaker stops."],
-  ["Still gets words wrong", "Numbers, names and special terms are the usual mistakes."],
+  ["Machine voices, small samples", "No human recording was scored. 10 clips per language and 30 sentences."],
+  ["Backup models, not Gemini", "Error rate and BLEU score our local backup models, on earlier settings."],
+  ["Real use is slower", "Speed leaves out the network and browser. The cloud path takes longer."],
 ] as const;

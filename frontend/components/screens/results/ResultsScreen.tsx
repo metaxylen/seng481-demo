@@ -51,13 +51,16 @@ const MEASURES: { id: MeasureId; name: string; value: ReactNode; plain: string; 
     name: "Translation score (BLEU)",
     value: (
       <>
-        {BLEU[0].score.toFixed(1)}
-        <small> / </small>
-        {BLEU[1].score.toFixed(1)}
+        {BLEU.map((x, i) => (
+          <span key={x.pair} className={css.pair}>
+            {x.score.toFixed(1)}
+            <small>{i === 0 ? "TR→EN" : "EN→TR"}</small>
+          </span>
+        ))}
       </>
     ),
     plain: "How closely the translation matches a person's, from 0 to 100. Higher is better.",
-    basis: `TR→EN / EN→TR, ${BLEU_SENTENCES} sentences, local model`,
+    basis: `${BLEU_SENTENCES} sentence pairs, local backup model`,
   },
   {
     id: "tests",
@@ -87,26 +90,35 @@ function Bar({ label, value, max, text, dim }: { label: string; value: number; m
 }
 
 function SpeedDetail() {
-  const max = Math.max(...SPEED_CLIPS.map((c) => c.ms));
+  const parts = [
+    { name: "Total wait", before: SPEED.beforeMs, after: SPEED.medianMs },
+    { name: "Speech to text", before: SPEED.beforeSttMs, after: SPEED.sttMs },
+    { name: "Translation", before: SPEED.beforeTranslateMs, after: SPEED.translateMs },
+  ];
   return (
     <>
-      <h2 id="detail-title">Wait per sentence</h2>
-      <p className={css.note}>
-        Median {SPEED.medianMs} ms: speech to text {SPEED.sttMs} ms, translation {SPEED.translateMs} ms
-        (each a median). Before our speed work it was {SPEED.beforeMs} ms.
-      </p>
-      <div className={css.two}>
-        {(["Turkish", "English"] as const).map((lang) => (
-          <div key={lang}>
-            <h3>{lang} sentences</h3>
-            {SPEED_CLIPS.filter((c) => c.lang === lang).map((c) => (
-              <div key={c.text} className={css.clip}>
-                <p lang={lang === "Turkish" ? "tr" : "en"}>{c.text}</p>
-                <Bar label="" value={c.ms} max={max} text={`${c.ms} ms`} />
-              </div>
+      <h2 id="detail-title">Speed, before and after our work</h2>
+      <div className={css.split}>
+        <div>
+          {parts.map((p) => (
+            <div key={p.name} className={css.group}>
+              <h3>{p.name}</h3>
+              <Bar label="before" value={p.before} max={SPEED.beforeMs} text={`${p.before} ms`} dim />
+              <Bar label="after" value={p.after} max={SPEED.beforeMs} text={`${p.after} ms`} />
+            </div>
+          ))}
+        </div>
+        <div>
+          <h3>Wait per sentence, after</h3>
+          <ul className={css.clips}>
+            {SPEED_CLIPS.map((c) => (
+              <li key={c.text}>
+                <span lang={c.lang === "Turkish" ? "tr" : "en"}>{c.text}</span>
+                <strong>{c.ms} ms</strong>
+              </li>
             ))}
-          </div>
-        ))}
+          </ul>
+        </div>
       </div>
     </>
   );
@@ -154,7 +166,7 @@ function TranslationDetail() {
   return (
     <>
       <h2 id="detail-title">By direction</h2>
-      <div className={css.split}>
+      <div className={`${css.split} ${css.roomy}`}>
         <div>
           {BLEU.map((b) => (
             <div key={b.pair} className={css.group}>
@@ -212,7 +224,24 @@ function TestsDetail() {
   );
 }
 
-const DETAILS: Record<MeasureId, () => ReactNode> = {
+function LimitsDetail() {
+  return (
+    <>
+      <h2 id="detail-title">What these results do not show</h2>
+      <ul className={css.limits}>
+        {LIMITS.map(([title, text]) => (
+          <li key={title}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+const DETAILS: Record<MeasureId | "limits", () => ReactNode> = {
+  limits: LimitsDetail,
   speed: SpeedDetail,
   speech: SpeechDetail,
   translation: TranslationDetail,
@@ -220,17 +249,17 @@ const DETAILS: Record<MeasureId, () => ReactNode> = {
 };
 
 export function ResultsScreen() {
-  const [open, setOpen] = useState<MeasureId | null>(null);
+  const [open, setOpen] = useState<MeasureId | "limits">("speed");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
+      if (e.key === "Escape") setOpen("speed");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const Detail = open ? DETAILS[open] : null;
+  const Detail = DETAILS[open];
 
   return (
     <div className={css.page}>
@@ -254,7 +283,7 @@ export function ResultsScreen() {
               className={css.card}
               aria-pressed={open === m.id}
               aria-controls="results-panel"
-              onClick={() => setOpen(open === m.id ? null : m.id)}
+              onClick={() => setOpen(m.id)}
             >
               <span className={css.name}>{m.name}</span>
               <span className={css.value}>{m.value}</span>
@@ -265,30 +294,12 @@ export function ResultsScreen() {
         </div>
 
         <section id="results-panel" className={css.panel} aria-labelledby="detail-title">
-          {Detail ? (
-            <>
-              <button type="button" className={css.close} onClick={() => setOpen(null)}>
-                Show limits
-              </button>
-              <div className={css.body}>
-                <Detail />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={css.body}>
-                <h2 id="detail-title">What these results do not show</h2>
-                <ul className={css.limits}>
-                  {LIMITS.map(([title, text]) => (
-                    <li key={title}>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
+          <button type="button" className={css.close} onClick={() => setOpen(open === "limits" ? "speed" : "limits")}>
+            {open === "limits" ? "Back to speed" : "What this does not show"}
+          </button>
+          <div className={css.body}>
+            <Detail />
+          </div>
         </section>
       </main>
     </div>
