@@ -220,7 +220,7 @@ export function JoinForm() {
           </span>
           <button
             type="submit"
-            className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-amber px-7 text-base font-semibold text-page transition-[background-color,transform] hover:bg-[#f5b752] active:scale-[0.98] md:w-auto"
+            className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-amber px-7 text-base font-semibold text-amber transition-[background-color,transform] hover:bg-amber/10 active:scale-[0.98] md:w-auto"
           >
             Join room
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
