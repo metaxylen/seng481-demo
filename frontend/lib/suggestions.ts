@@ -12,9 +12,12 @@ export type DemoQuestion = { id: string; from: number; q: Record<Lang, string>; 
 
 export const DEMO_QUESTIONS = data as DemoQuestion[];
 export const SHOWN = 3;
+/** On a 1440x900 screen or smaller two are offered, to leave the answer its room. */
+export const SHOWN_SMALL = 2;
+export const SMALL_SCREEN_QUERY = "(max-width: 1440px), (max-height: 900px)";
 
 /** A tapped question waits this long for the live answer; a typed one is given longer. */
-export const TAPPED_WAIT_MS = 4000;
+export const TAPPED_WAIT_MS = 6000;
 export const TYPED_WAIT_MS = 12_000;
 
 /** What the server says instead of an answer (backend/app/assistant.py). */

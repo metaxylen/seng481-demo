@@ -1,5 +1,6 @@
 "use client";
 
+import { useShowNewest } from "@/lib/useShowNewest";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { KindIcon } from "@/components/Highlights";
 import { AssistantIcon, CloseIcon, SendIcon } from "@/components/cinema/icons";
@@ -158,17 +159,9 @@ export function AssistantPanel({
     return () => clearInterval(id);
   }, [pending, mode]);
 
-  // A new question or answer scrolls into view.
+  // The newest question and its answer are kept in view (lib/useShowNewest.ts).
   const answered = assistant.questions.filter((q) => q.answer !== null).length;
-  // Not on first show: the card opens at the top, where the live notes are.
-  const lastCount = useRef(assistant.questions.length + answered);
-  useEffect(() => {
-    const count = assistant.questions.length + answered;
-    if (count === lastCount.current) return;
-    lastCount.current = count;
-    const el = thread.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [assistant.questions.length, answered]);
+  useShowNewest(thread, assistant.questions.length, answered, mode === "card" || mode === "drawer");
 
   function ask(text: string) {
     const question = cleanQuestion(text);
