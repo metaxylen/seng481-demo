@@ -18,9 +18,10 @@ logger = logging.getLogger(__name__)
 
 NO_SPEECH_TEXT = "No one spoke in this meeting."
 MAX_ACTION_ITEMS = 5
-GEMINI_HTTP_TIMEOUT_MS = 10_000  # per HTTP request, below the hard deadlines
+GEMINI_HTTP_TIMEOUT_MS = 20_000  # per HTTP request, never below a hard deadline
 SUMMARY_DEADLINE_S = 12.0  # absolute limit for the end-of-meeting summary
-ANSWER_DEADLINE_S = 8.0  # absolute limit for live notes and answers
+ANSWER_DEADLINE_S = 7.0  # one try at an answer; two tries stay under the panel's 15 s
+NOTES_DEADLINE_S = 20.0  # live notes run in the background: a busy Gemini may take longer
 DEFAULT_BACKOFF_S = 60.0  # how long Gemini is skipped after a 429 without a retry delay
 MAX_BACKOFF_S = 300.0
 MAX_GEMINI_IN_FLIGHT = 3  # calls running at once; more fail fast instead of piling up threads

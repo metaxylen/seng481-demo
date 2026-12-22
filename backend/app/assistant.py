@@ -88,9 +88,9 @@ def _read_lines(entries: list[TranscriptEntry], language: str) -> list[str]:
 # --- Gemini ---
 
 
-def _call_gemini(prompt: str, settings: Settings) -> str:
+def _call_gemini(prompt: str, settings: Settings, deadline_s: float | None = None) -> str:
     """The only function that touches the network (shared with the end-of-meeting summary)."""
-    return summary._call_gemini(prompt, settings, summary.ANSWER_DEADLINE_S)
+    return summary._call_gemini(prompt, settings, deadline_s or summary.ANSWER_DEADLINE_S)
 
 
 def build_live_prompt(entries: list[TranscriptEntry], languages: list[str]) -> str:
@@ -231,7 +231,8 @@ def make_live_notes(
         return {}
     if mode == "mock":
         return {code: mock_live_notes(entries, code) for code in languages}
-    return parse_live_notes(_call_gemini(build_live_prompt(entries, languages), settings), languages)
+    reply = _call_gemini(build_live_prompt(entries, languages), settings, summary.NOTES_DEADLINE_S)
+    return parse_live_notes(reply, languages)
 
 
 def answer_question(
@@ -244,12 +245,15 @@ def answer_question(
         return NO_SPEECH_ANSWER
     if mode == "mock":
         return mock_answer(entries, question, language)
-    try:
-        text = _call_gemini(build_answer_prompt(entries, question, language), settings).strip()
-    except Exception:
-        logger.warning("Gemini answer failed", exc_info=True)
-        return FAILED_ANSWER
-    return text or FAILED_ANSWER
+    prompt = build_answer_prompt(entries, question, language)
+    # Latency varies a lot between requests when Gemini is busy, so a failed try is asked once
+    # more. Two tries of 7 s stay inside the 15 s the panel waits.
+    for attempt in (1, 2):
+        try:
+            return _call_gemini(prompt, settings).strip() or FAILED_ANSWER
+        except Exception:
+            logger.warning("Gemini answer failed (try %d of 2)", attempt, exc_info=True)
+    return FAILED_ANSWER
 
 
 # --- Live notes in a room ---
@@ -257,7 +261,12 @@ def answer_question(
 
 def _readers(room: Room) -> list[Participant]:
     """People in the meeting see the panel; audience phones and the stage do not."""
-    return [p for p in room.participants.values() if not p.viewer]
+    # The demo room's recorded speakers read nothing: no Gemini work for their languages.
+    return [
+        p
+        for p in room.participants.values()
+        if not p.viewer and not p.participant_id.startswith("demo_")
+    ]
 
 
 def live_summary_message(notes: LiveNotes, language: str, ts: float) -> dict:

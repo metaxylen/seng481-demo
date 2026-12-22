@@ -116,7 +116,7 @@ def test_parse_live_notes_rejects_text_that_is_not_json():
 def test_live_notes_make_one_gemini_call_for_all_languages(monkeypatch):
     prompts = []
 
-    def fake(prompt, settings):
+    def fake(prompt, settings, deadline_s=None):
         prompts.append(prompt)
         return json.dumps(GEMINI_JSON)
 
@@ -141,7 +141,7 @@ def test_no_gemini_call_without_a_key(monkeypatch):
 def test_answer_uses_gemini_in_the_askers_language(monkeypatch):
     prompts = []
 
-    def fake(prompt, settings):
+    def fake(prompt, settings, deadline_s=None):
         prompts.append(prompt)
         return "  The budget stays at 500 euros.  "
 
@@ -155,7 +155,7 @@ def test_answer_uses_gemini_in_the_askers_language(monkeypatch):
 
 
 def test_answer_says_so_when_gemini_fails(monkeypatch):
-    def boom(prompt, settings):
+    def boom(prompt, settings, deadline_s=None):
         raise RuntimeError("quota")
 
     monkeypatch.setattr(assistant, "_call_gemini", boom)
@@ -216,7 +216,7 @@ class _Reader:
 def test_refreshes_are_limited_per_room(monkeypatch):
     calls = []
 
-    def fake(prompt, settings):
+    def fake(prompt, settings, deadline_s=None):
         calls.append(prompt)
         return json.dumps(GEMINI_JSON)
 
@@ -251,7 +251,7 @@ def test_refreshes_are_limited_per_room(monkeypatch):
 
 
 def test_a_failed_refresh_keeps_the_previous_notes(monkeypatch):
-    def boom(prompt, settings):
+    def boom(prompt, settings, deadline_s=None):
         raise RuntimeError("quota")
 
     monkeypatch.setattr(assistant, "_call_gemini", boom)
@@ -393,3 +393,17 @@ def test_answer_times_out_to_the_failed_answer(monkeypatch):
     summary.reset_gemini_state()
     assert text == assistant.FAILED_ANSWER
     assert time.monotonic() - started < 3
+
+
+def test_a_slow_first_answer_is_asked_once_more(monkeypatch):
+    calls = []
+
+    def flaky(prompt, settings):
+        calls.append(prompt)
+        if len(calls) == 1:
+            raise RuntimeError("503")
+        return "Friday."
+
+    monkeypatch.setattr(assistant, "_call_gemini", flaky)
+    assert answer_question(ENTRIES, "When?", "en", _settings(assistant_backend="gemini")) == "Friday."
+    assert len(calls) == 2
