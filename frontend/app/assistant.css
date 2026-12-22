@@ -1,21 +1,15 @@
 /*
   The live AI assistant as a floating corner card (desktop, >= 1024 px). Everything is scoped under .cinema.
-  The card is an overlay in the bottom-right corner; it reserves no column. The top bar and the camera
-  grid keep the full width. Only the bottom band is shared: from 1280 px the captions and the control
-  dock stay centred and move left only as far as needed to clear the card, and AssistantPanel caps the
-  card's height so its top stays below the camera tiles. Below 1280 px the card starts minimised (a
-  pill) and, when opened, floats over the room. The drawer (below 1024 px) does not use any of this.
+  The card is an overlay in the bottom-right corner. From 1280 px, while it is open, the tiles, the
+  captions and the control dock move together into the space left of it (the top bar keeps the full
+  width), and AssistantPanel caps the card's height under any tile in its columns. Below 1280 px the
+  card starts minimised (a pill) and, when opened, floats over the room. The drawer (below 1024 px)
+  does not use any of this.
 */
 
 .cinema {
   --card-w: 22rem;
   --card-reserve: 24rem; /* card width + 1 rem right margin + 1 rem gap: the space the card takes from the right edge */
-  --dock-w: 49rem; /* the control dock is about 775 px wide */
-  --cap-w: 68rem; /* widest caption stack; the video hero narrows it */
-}
-
-.cinema[data-hero="true"] {
-  --cap-w: 62rem;
 }
 
 .cinema .assistant-card {
@@ -30,16 +24,19 @@
   }
 }
 
+/* Tiles, captions and dock share one centre axis: with the card open all three give up the same
+   strip on the right, so nothing sits under it; with the card closed all three use the whole page. */
 @media (min-width: 1280px) {
-  /* Captions: centred while they clear the card; otherwise pushed left just enough (at most to the card's edge). */
-  .cinema.cinema[data-card="open"] > main > [role="log"] {
-    padding-right: calc(
-      2.5rem + max(0px, min(var(--card-reserve) - 2.5rem, var(--cap-w) + 2 * var(--card-reserve) - 100vw))
-    );
+  .cinema.cinema.cinema.cinema[data-card="open"] > .vgrid-wrap,
+  .cinema.cinema.cinema.cinema[data-card="open"] > section[aria-label="People"] {
+    margin-right: 0;
+    padding-right: calc(0.75rem + var(--card-reserve));
   }
-  /* The dock: centred while it clears the card, then pushed left by the shortfall. */
-  .cinema[data-card="open"] .dock-zone[data-transcript="closed"] {
-    right: max(0px, calc(var(--dock-w) + 2 * var(--card-reserve) - 100vw));
+  .cinema.cinema.cinema.cinema[data-card="open"] > main > [role="log"] {
+    padding-right: calc(2.5rem + var(--card-reserve));
+  }
+  .cinema.cinema.cinema[data-card="open"] .dock-zone[data-transcript="closed"] {
+    right: var(--card-reserve);
   }
 }
 

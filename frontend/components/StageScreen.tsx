@@ -20,7 +20,8 @@ import {
   type Pair,
 } from "@/lib/stage";
 import { pickFit, readingLiveLabel } from "@/lib/stageFit";
-import { useOrigin, usePrefersReducedMotion } from "@/lib/useOrigin";
+import { usePrefersReducedMotion } from "@/lib/useOrigin";
+import { useShareOrigin } from "@/lib/useShareOrigin";
 import { useStageCameraMesh } from "@/lib/rtc/useStageCameraMesh";
 import { speakingLabel, visibleSpeakers } from "@/lib/speaking";
 import { useFeaturedSpeaker } from "@/lib/useFeaturedSpeaker";
@@ -96,7 +97,7 @@ export function StageScreen({ roomId }: { roomId: string }) {
   const [chosen, setChosen] = useState<Pair | null>(null);
   const pair = choosePair(languages, speakerLanguages, chosen);
 
-  const origin = useOrigin();
+  const origin = useShareOrigin();
   const listenUrl = origin ? buildListenUrl(origin, roomId) : "";
   const shown = visibleCaptions(room.captions, HISTORY + 1);
   const live = shown[shown.length - 1];

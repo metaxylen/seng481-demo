@@ -40,6 +40,17 @@
     --budget: 38dvh;
   }
 }
+/* A 1080p screen has room to spare under the top line: the tiles take it. */
+@media (min-width: 1440px) and (min-height: 1000px) {
+  .cinema[data-recorded="true"] .vgrid {
+    --budget: 51dvh;
+  }
+
+  .cinema[data-recorded="true"] .vtile-initials {
+    width: clamp(5.5rem, 28%, 8rem);
+    font-size: 2.5rem;
+  }
+}
 @media (min-width: 1024px) and (max-height: 800px) {
   .cinema[data-recorded="true"] .vgrid {
     --budget: 29dvh; /* short screens: keep the previous caption on screen */
@@ -66,8 +77,26 @@
 
 .cinema .vtile[data-speaking="true"] {
   box-shadow:
-    0 0 0 3px var(--tint),
-    0 0 26px color-mix(in srgb, var(--tint) 45%, transparent);
+    0 0 0 6px var(--tint),
+    0 0 36px 4px color-mix(in srgb, var(--tint) 70%, transparent);
+}
+
+/* The voice bars, large enough to read from the back of the room. */
+@media (min-width: 1024px) {
+  .cinema .vtile[data-speaking="true"] .mic-badge {
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 1rem;
+  }
+
+  .cinema .vtile[data-speaking="true"] .mic-bars {
+    height: 1.4rem;
+    gap: 3px;
+  }
+
+  .cinema .vtile[data-speaking="true"] .mic-bars i {
+    width: 5px;
+  }
 }
 
 .cinema .vtile[data-speaking="true"]::after {

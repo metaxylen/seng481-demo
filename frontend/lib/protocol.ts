@@ -108,6 +108,8 @@ export type LiveSummaryMessage = {
   decisions: string[];
   action_items: ActionItem[];
   ts: number;
+  /** Demo room only: saved from an earlier run of the script, not made now. */
+  recorded?: boolean;
 };
 
 /** The answer to your own `ask` (T-41). */

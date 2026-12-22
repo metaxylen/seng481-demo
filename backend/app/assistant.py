@@ -38,6 +38,7 @@ LIVE_SUMMARY_INTERVAL_S = 30.0  # at most one notes refresh (one Gemini call) pe
 MAX_PROMPT_LINES = 300  # the latest lines of a long meeting are what matter for live notes
 MAX_ITEMS = 8  # decisions and action items each
 MAX_ITEM_CHARS = 300
+MAX_SUMMARY_CHARS = 600  # 2 to 4 sentences; a shorter limit cut Turkish and German mid-word
 ASKS_PER_MINUTE = 6  # per person; one question at a time
 
 OFF_TEXT = "AI assistant needs a Gemini key."
@@ -68,9 +69,9 @@ def _language_name(code: str) -> str:
     return LANGUAGES[code].name if code in LANGUAGES else code
 
 
-def _clip(text: str) -> str:
+def _clip(text: str, limit: int = MAX_ITEM_CHARS) -> str:
     text = " ".join(str(text).split())
-    return text[:MAX_ITEM_CHARS]
+    return text[:limit]
 
 
 def _spoken_lines(entries: list[TranscriptEntry]) -> list[str]:
@@ -104,8 +105,16 @@ def build_live_prompt(entries: list[TranscriptEntry], languages: list[str]) -> s
         f"Write the notes in each of these languages: {names}.\n"
         "For each language give: a summary of the meeting so far in 2 to 4 short sentences; "
         "the decisions that were made; and the action items, each with the owner (the person's "
-        "name exactly as written in the transcript, or null if nobody took it), the task, and "
-        "the due date or time as said (or null). Only include what was actually said.\n"
+        "name exactly as written in the transcript), the task, and the due date or time as said "
+        "(or null).\n"
+        "A decision is something the people have actually agreed on: a proposal that others "
+        "accepted, or a conclusion somebody stated to close the topic. A reported problem, a "
+        "question, a worry, a proposal still being discussed or the purpose of the meeting is "
+        "not a decision. Keep the condition of a conditional decision.\n"
+        "An action item exists only when a particular person offered to do it, accepted it or "
+        "was asked to do it. Never turn a problem or a goal into a task.\n"
+        "While people are still discussing, empty lists are the right answer. Only include what "
+        "was actually said.\n"
         "Answer with JSON only, no other text, in exactly this shape:\n"
         '{"<language code>": {"summary": "...", "decisions": ["..."], '
         '"action_items": [{"owner": "Name or null", "task": "...", "due": "... or null"}]}}\n\n'
@@ -146,7 +155,7 @@ def parse_live_notes(text: str, languages: list[str]) -> dict[str, LiveNotes]:
         block = data.get(code)
         if not isinstance(block, dict):
             continue
-        summary_text = _clip(block.get("summary") or "")
+        summary_text = _clip(block.get("summary") or "", MAX_SUMMARY_CHARS)
         if not summary_text:
             continue
         decisions = [_clip(d) for d in _as_list(block.get("decisions")) if isinstance(d, str)]
@@ -261,7 +270,7 @@ def answer_question(
 # --- Live notes in a room ---
 
 
-def _readers(room: Room) -> list[Participant]:
+def readers(room: Room) -> list[Participant]:
     """People in the meeting see the panel; audience phones and the stage do not."""
     # The demo room's recorded speakers read nothing: no Gemini work for their languages.
     return [
@@ -271,7 +280,7 @@ def _readers(room: Room) -> list[Participant]:
     ]
 
 
-def live_summary_message(notes: LiveNotes, language: str, ts: float) -> dict:
+def live_summary_message(notes: LiveNotes, language: str, ts: float, recorded: bool = False) -> dict:
     return to_json(
         LiveSummaryMessage(
             language=language,
@@ -279,6 +288,7 @@ def live_summary_message(notes: LiveNotes, language: str, ts: float) -> dict:
             decisions=notes.decisions,
             action_items=notes.action_items,
             ts=ts,
+            recorded=recorded,
         )
     )
 
@@ -288,7 +298,7 @@ async def refresh_live_summary(room: Room, settings: Settings) -> None:
     if room.ended or assistant_mode(settings) == "off":
         return
     entries = list(room.entries)
-    languages = sorted({p.language for p in _readers(room)})
+    languages = sorted({p.language for p in readers(room)})
     if not entries or not languages or len(entries) == room.live_summary_entries:
         return  # nothing new was said since the last notes
     room.live_summary_last = time.monotonic()
@@ -304,7 +314,7 @@ async def refresh_live_summary(room: Room, settings: Settings) -> None:
     ts = time.time()
     for code, note in notes.items():
         room.live_summaries[code] = live_summary_message(note, code, ts)
-    for reader in _readers(room):
+    for reader in readers(room):
         message = room.live_summaries.get(reader.language)
         if message is None:
             continue
@@ -326,7 +336,8 @@ async def _refresh_later(room: Room, settings: Settings, delay: float) -> None:
 
 def schedule_live_summary(room: Room, settings: Settings) -> None:
     """Call after new speech. Quiet room: notes now; otherwise one refresh when the interval ends."""
-    if room.ended or assistant_mode(settings) == "off" or room.live_summary_task is not None:
+    # The saved demo meeting times its own notes (app/demo/notes.py).
+    if room.ended or room.scripted_notes or assistant_mode(settings) == "off" or room.live_summary_task is not None:
         return
     wait = LIVE_SUMMARY_INTERVAL_S - (time.monotonic() - room.live_summary_last)
     room.live_summary_task = asyncio.create_task(_refresh_later(room, settings, max(wait, 0.0)))

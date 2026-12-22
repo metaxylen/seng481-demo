@@ -102,10 +102,20 @@ export function ControlDock({
             )}
           </svg>
         </button>
+        <button
+          type="button"
+          onClick={onShortcuts}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts (?)"
+          className="dock-btn dock-btn-desktop font-display text-base font-bold"
+        >
+          ?
+        </button>
       </div>
       <div className="flex items-center gap-1 sm:gap-2.5 sm:px-1">
         {mic}
-        {camera}
+        {/* From a tablet up the camera sits left of the mic, so the mic is in the middle. */}
+        <span className="flex sm:order-first">{camera}</span>
       </div>
       <div className="flex items-center justify-start gap-1 sm:gap-2.5">
         <button
@@ -154,20 +164,11 @@ export function ControlDock({
         />
         <button
           type="button"
-          onClick={onShortcuts}
-          aria-label="Keyboard shortcuts"
-          title="Keyboard shortcuts (?)"
-          className="dock-btn dock-btn-desktop font-display text-base font-bold"
-        >
-          ?
-        </button>
-        <button
-          type="button"
           onClick={onEnd}
           disabled={endDisabled}
           aria-label="Leave or end the meeting"
           title="Leave or end the meeting"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-danger text-page transition-[transform,filter] hover:brightness-110 active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-40 max-[481px]:size-10"
+          className="flex size-12 shrink-0 sm:ml-auto items-center justify-center rounded-full bg-danger text-page transition-[transform,filter] hover:brightness-110 active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-40 max-[481px]:size-10"
         >
           <EndIcon />
         </button>

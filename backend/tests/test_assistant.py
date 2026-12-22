@@ -317,7 +317,7 @@ def test_everyone_gets_live_notes_in_their_language(client):
         to_a, to_b = _until(a, "live_summary"), _until(b, "live_summary")
         assert to_a["language"] == "tr" and to_b["language"] == "en"
         assert to_b["text"] and isinstance(to_b["ts"], float)
-        assert set(to_b) == {"type", "language", "text", "decisions", "action_items", "ts"}
+        assert set(to_b) == {"type", "language", "text", "decisions", "action_items", "ts", "recorded"}
 
         # A late joiner sees the notes so far straight away.
         with client.websocket_connect("/ws") as c:
@@ -419,3 +419,26 @@ def test_an_answer_reaches_gemini_through_the_slots_kept_for_questions(monkeypat
     settings = _settings(summary_backend="gemini", gemini_api_key="k", mock_models=False)
     entries = [_entry(1, "Mark", "en", "We launch on Friday.")]
     assert assistant.answer_question(entries, "When?", "en", settings) == "Friday."
+
+
+def test_live_prompt_says_what_a_decision_and_a_task_are_not() -> None:
+    entry = TranscriptEntry(
+        utterance_id="u1",
+        speaker_id="p1",
+        speaker_name="Elif",
+        source_language="tr",
+        source_text="Bir sorunumuz var.",
+        translations={},
+        ts=1.0,
+    )
+    prompt = assistant.build_live_prompt([entry], ["tr"])
+    assert "actually agreed on" in prompt
+    assert "is not a decision" in prompt
+    assert "Never turn a problem or a goal into a task" in prompt
+    assert "empty lists are the right answer" in prompt
+
+
+def test_a_long_summary_is_not_cut_mid_sentence() -> None:
+    text = "Bu toplantıda e-posta gecikmesi konuşuldu ve bir çözüm arandı. " * 7
+    reply = json.dumps({"tr": {"summary": text, "decisions": [], "action_items": []}})
+    assert assistant.parse_live_notes(reply, ["tr"])["tr"].text == " ".join(text.split())

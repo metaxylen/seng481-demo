@@ -400,7 +400,9 @@ function TopLine({
       <span
         className={
           "flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1 font-display text-sm font-semibold uppercase tracking-[0.14em] " +
-          (live ? "bg-amber/12 text-amber" : status === "closed" ? "bg-danger/12 text-danger" : "bg-white/8 text-soft")
+          (live ? "bg-amber/12 text-amber" : status === "closed" ? "bg-danger/12 text-danger" : "bg-white/8 text-soft") +
+          // The recorded meeting is not live: its own label says what it is (a phone has no room for it).
+          (recorded && live ? " sm:hidden" : "")
         }
       >
         <span
@@ -975,7 +977,6 @@ function CinemaRoom({
           size={captionSize}
           marks={marks}
           showOriginal={showOriginal}
-          dubbing={readAloud.dubbing}
         >
           <EmptyStage
             recorded={roomId === DEMO_ROOM_ID ? (room.demoState ?? "unknown") : undefined}

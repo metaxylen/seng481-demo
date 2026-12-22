@@ -365,6 +365,7 @@ class LiveSummaryMessage(BaseModel):
     decisions: list[str]
     action_items: list[ActionItem]
     ts: float
+    recorded: bool = False  # demo room only: saved from an earlier run, not made now
 
 
 class AnswerMessage(BaseModel):

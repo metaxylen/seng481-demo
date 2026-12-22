@@ -1,0 +1,304 @@
+{
+ "early": {
+  "tr": {
+   "summary": "Toplantıda Cuma günkü lansman hazırlıkları değerlendiriliyor. Ekip, kayıt onay e-postalarının geç gönderilmesi veya hiç gönderilmemesi sorunu üzerinde duruyor.",
+   "decisions": [],
+   "action_items": []
+  },
+  "en": {
+   "summary": "The team is reviewing launch readiness for this Friday. Participants identified a critical issue with registration confirmation emails being delayed or failing to send.",
+   "decisions": [],
+   "action_items": []
+  },
+  "de": {
+   "summary": "Das Team bespricht den bevorstehenden Start am Freitag. Es gibt Probleme mit der Zustellung von Registrierungsbestätigungs-E-Mails, die verzögert ankommen oder ganz ausbleiben.",
+   "decisions": [],
+   "action_items": []
+  },
+  "fr": {
+   "summary": "L'équipe discute de problèmes techniques critiques liés aux e-mails de confirmation d'inscription avant le lancement prévu vendredi. Les participants s'inquiètent de l'impact potentiel sur le support client.",
+   "decisions": [],
+   "action_items": []
+  },
+  "es": {
+   "summary": "El equipo se está reuniendo para preparar el lanzamiento del próximo viernes. Se ha reportado un problema técnico con el envío de correos electrónicos de confirmación de registro.",
+   "decisions": [],
+   "action_items": []
+  }
+ },
+ "decision": {
+  "tr": {
+   "summary": "Toplantıda Cuma günü gerçekleşecek olan lansman öncesi e-posta onay sistemindeki gecikmeler ele alınıyor. Sorunu çözmek için e-posta servisinin değiştirilmesine ve ardından test yapılmasına karar verildi.",
+   "decisions": [
+    "E-posta servisi değiştirilecek.",
+    "Perşembe günkü test başarılı olursa Cuma günü lansman yapılacak.",
+    "Perşembe günkü test başarısız olursa lansman Salı gününe ertelenecek."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Başka bir e-posta servisine geçmek",
+     "due": "Çarşamba akşamı"
+    },
+    {
+     "owner": "Lena",
+     "task": "Yeni e-posta servisiyle elli yeni hesap üzerinde test yapmak",
+     "due": "Perşembe"
+    },
+    {
+     "owner": "Camille",
+     "task": "Test başarısız olursa ilk kayıt olanları bilgilendirmek",
+     "due": null
+    }
+   ]
+  },
+  "en": {
+   "summary": "The team is preparing for a Friday launch but is experiencing delays with registration confirmation emails. To resolve this, Elif will migrate to a new email service by Wednesday evening. The team agreed to test this on Thursday and will delay the launch to next Tuesday if the issue persists.",
+   "decisions": [
+    "If Thursday's test fails, the launch will be postponed to Tuesday.",
+    "If Thursday's test passes, the launch will proceed on Friday."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Migrate to a new email service",
+     "due": "Wednesday evening"
+    },
+    {
+     "owner": "Lena",
+     "task": "Test the new email service with fifty new accounts",
+     "due": "Thursday"
+    },
+    {
+     "owner": "Camille",
+     "task": "Notify the first registrants if the launch is postponed to Tuesday",
+     "due": null
+    }
+   ]
+  },
+  "de": {
+   "summary": "Das Team diskutiert technische Probleme beim Versand der Bestätigungs-E-Mails vor dem geplanten Start am Freitag. Um den Termin zu halten, wird auf einen alternativen E-Mail-Dienst gewechselt und ein zusätzlicher Test am Donnerstag durchgeführt.",
+   "decisions": [
+    "Wenn der Test am Donnerstag erfolgreich ist, findet der Launch am Freitag statt.",
+    "Falls der Test am Donnerstag fehlschlägt, wird der Launch auf Dienstag verschoben."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Wechsel zum anderen E-Mail-Dienst",
+     "due": "Mittwochabend"
+    },
+    {
+     "owner": "Lena",
+     "task": "Test mit fünfzig neuen Konten durchführen",
+     "due": "Donnerstag"
+    },
+    {
+     "owner": "Camille",
+     "task": "Die ersten angemeldeten Personen informieren, falls der Launch auf Dienstag verschoben wird",
+     "due": null
+    }
+   ]
+  },
+  "fr": {
+   "summary": "L'équipe discute d'un problème de retard dans les e-mails de confirmation avant le lancement prévu vendredi. Elif propose de changer de service d'e-mail pour résoudre la situation.",
+   "decisions": [
+    "Elif va migrer vers un nouveau service d'e-mail avant mercredi soir.",
+    "Lena effectuera un test avec cinquante nouveaux comptes jeudi.",
+    "Si le test de jeudi échoue, le lancement sera reporté à mardi et Camille informera les utilisateurs inscrits.",
+    "Si le test de jeudi est concluant, le lancement aura lieu vendredi."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Changer de service d'e-mail",
+     "due": "mercredi soir"
+    },
+    {
+     "owner": "Lena",
+     "task": "Tester le nouveau service avec cinquante nouveaux comptes",
+     "due": "jeudi"
+    },
+    {
+     "owner": "Camille",
+     "task": "Prévenir les premiers inscrits en cas de report à mardi",
+     "due": null
+    }
+   ]
+  },
+  "es": {
+   "summary": "El equipo está evaluando problemas con los correos de confirmación antes del lanzamiento del viernes. Se acordó migrar a otro servicio de correo para solucionar los retrasos. El lanzamiento sigue en pie para el viernes siempre que las pruebas del jueves sean exitosas.",
+   "decisions": [
+    "Si la prueba del jueves es exitosa, se mantiene el lanzamiento para el viernes.",
+    "Si la prueba del jueves falla, el lanzamiento se pospondrá al martes."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Cambiar a otro servicio de correo electrónico",
+     "due": "miércoles por la noche"
+    },
+    {
+     "owner": "Lena",
+     "task": "Probar el nuevo servicio con cincuenta cuentas nuevas",
+     "due": "jueves"
+    },
+    {
+     "owner": "Camille",
+     "task": "Avisar a los primeros inscritos en caso de posponerse el lanzamiento al martes",
+     "due": null
+    }
+   ]
+  }
+ },
+ "goodbye": {
+  "tr": {
+   "summary": "Ekip Cuma günkü lansman öncesinde e-posta onay sistemindeki gecikme sorununu ele alıyor. E-posta servis sağlayıcısını değiştirmeye ve Perşembe günü yapılacak teste göre lansman tarihini kesinleştirmeye karar verdiler.",
+   "decisions": [
+    "E-posta servisi değiştirilecek.",
+    "Perşembe günkü test başarılı olursa lansman Cuma günü yapılacak.",
+    "Perşembe günkü test başarısız olursa lansman Salı gününe ertelenecek."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "E-posta servisini değiştirmek",
+     "due": "Çarşamba akşamı"
+    },
+    {
+     "owner": "Lena",
+     "task": "Test sonuçlarını bildirmek",
+     "due": "Perşembe öğlen"
+    },
+    {
+     "owner": "Lucía",
+     "task": "Lansman günü paylaşımını programlamak",
+     "due": "Perşembe"
+    },
+    {
+     "owner": "Camille",
+     "task": "Test başarısız olursa ilk kayıt olanları bilgilendirmek",
+     "due": null
+    }
+   ]
+  },
+  "en": {
+   "summary": "The team is preparing for a Friday launch but is currently troubleshooting issues with delayed or missing confirmation emails. They have agreed on a contingency plan involving switching email services and conducting further testing.",
+   "decisions": [
+    "The team will switch to a different email service by Wednesday night.",
+    "If the Thursday test fails, the launch will be moved to Tuesday.",
+    "If the Thursday test passes, the launch will proceed on Friday."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Switch to a different email service",
+     "due": "Wednesday night"
+    },
+    {
+     "owner": "Lena",
+     "task": "Test the new email service with fifty new accounts",
+     "due": "Thursday noon"
+    },
+    {
+     "owner": "Lucía",
+     "task": "Schedule the launch day social media post",
+     "due": "Thursday"
+    },
+    {
+     "owner": "Camille",
+     "task": "Notify the first registrants if the launch is moved to Tuesday",
+     "due": null
+    }
+   ]
+  },
+  "de": {
+   "summary": "Das Team bereitet den Start am Freitag vor, obwohl es derzeit Probleme mit der Zustellung von Bestätigungs-E-Mails gibt. Es wurde beschlossen, auf einen anderen E-Mail-Dienst zu wechseln und am Donnerstag umfangreiche Tests durchzuführen.",
+   "decisions": [
+    "Der Start findet am Freitag statt, sofern der Test am Donnerstag erfolgreich verläuft.",
+    "Falls der Test am Donnerstag fehlschlägt, wird der Start auf Dienstag verschoben."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Den E-Mail-Dienst wechseln",
+     "due": "Mittwochabend"
+    },
+    {
+     "owner": "Lena",
+     "task": "Die Testergebnisse mitteilen",
+     "due": "Donnerstagmittag"
+    },
+    {
+     "owner": "Lucía",
+     "task": "Den Social-Media-Beitrag für den Start programmieren",
+     "due": "Donnerstag (nach dem Test)"
+    },
+    {
+     "owner": "Camille",
+     "task": "Die ersten angemeldeten Nutzer informieren, falls der Start auf Dienstag verschoben wird",
+     "due": null
+    }
+   ]
+  },
+  "fr": {
+   "summary": "L'équipe discute d'un problème de retard dans les e-mails de confirmation avant le lancement prévu vendredi. Il a été convenu de changer de service d'e-mail pour résoudre ce souci technique. Un test sera effectué jeudi pour valider cette solution avant de confirmer le lancement.",
+   "decisions": [
+    "Le lancement est maintenu à vendredi sous réserve du succès du test de jeudi.",
+    "Si le test de jeudi échoue, le lancement sera reporté au mardi suivant."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Changer de service d'e-mail",
+     "due": "mercredi soir"
+    },
+    {
+     "owner": "Lena",
+     "task": "Tester le nouveau service avec cinquante comptes et communiquer les résultats",
+     "due": "jeudi midi"
+    },
+    {
+     "owner": "Lucía",
+     "task": "Programmer la publication du jour du lancement",
+     "due": "jeudi"
+    },
+    {
+     "owner": "Camille",
+     "task": "Prévenir les premiers inscrits en cas de report au mardi",
+     "due": null
+    }
+   ]
+  },
+  "es": {
+   "summary": "El equipo discute problemas con los correos de confirmación antes del lanzamiento previsto para el viernes. Han decidido cambiar de servicio de correo y realizar pruebas adicionales el jueves para confirmar si el lanzamiento sigue en pie.",
+   "decisions": [
+    "Cambiar a otro servicio de correo electrónico.",
+    "Si la prueba del jueves es exitosa, se lanzará el viernes.",
+    "Si la prueba del jueves falla, el lanzamiento se pospone al martes."
+   ],
+   "action_items": [
+    {
+     "owner": "Elif",
+     "task": "Cambiar a otro servicio de correo electrónico",
+     "due": "miércoles por la noche"
+    },
+    {
+     "owner": "Lena",
+     "task": "Probar el nuevo servicio con cincuenta cuentas",
+     "due": "jueves al mediodía"
+    },
+    {
+     "owner": "Camille",
+     "task": "Avisar a los primeros inscritos si el lanzamiento se mueve al martes",
+     "due": null
+    },
+    {
+     "owner": "Lucía",
+     "task": "Programar la publicación del día del lanzamiento",
+     "due": "jueves"
+    }
+   ]
+  }
+ }
+}

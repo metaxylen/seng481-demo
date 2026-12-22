@@ -4,12 +4,23 @@
 // Usage: node scripts/demo-proxy.mjs --port 3000 --next 3010 --backend 8000 [--host 0.0.0.0]
 import http from "node:http";
 import net from "node:net";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 /** True for the paths the backend serves. */
 export function isBackendPath(url = "") {
   const path = url.split("?")[0];
   return path === "/ws" || path === "/health" || path.startsWith("/rooms/");
+}
+
+/** The laptop's address on the local network (en0 first), or null when there is none. */
+export function lanAddress(interfaces = os.networkInterfaces()) {
+  const names = Object.keys(interfaces).filter((n) => /^(en|eth|wl)/.test(n)).sort();
+  for (const name of names) {
+    const found = interfaces[name]?.find((a) => a.family === "IPv4" && !a.internal && !a.address.startsWith("169.254."));
+    if (found) return found.address;
+  }
+  return null;
 }
 
 function parseArgs(argv) {
@@ -22,6 +33,14 @@ export function createProxy({ nextPort, backendPort }) {
   const target = (url) => (isBackendPath(url) ? backendPort : nextPort);
 
   const server = http.createServer((req, res) => {
+    if (req.url === "/share-origin") {
+      // Where phones can reach this proxy: asked by a page that was opened as localhost.
+      const ip = lanAddress();
+      const origin = ip ? `http://${ip}:${server.address().port}` : null;
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      res.end(JSON.stringify({ origin }));
+      return;
+    }
     const upstream = http.request(
       { host: "127.0.0.1", port: target(req.url), method: req.method, path: req.url, headers: req.headers },
       (up) => {

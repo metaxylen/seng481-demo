@@ -208,7 +208,7 @@ export function AssistantPanel({
           <div className="flex min-w-0 flex-col">
             <h2 className="text-xl font-bold tracking-tight text-fg">AI assistant</h2>
             <p className="text-sm text-muted" aria-live="polite">
-              {notes ? `Live notes · updated ${updatedAgo(notes.ts, now)}` : off ? "Not available" : "Listening"}
+              {notes ? `${notes.recorded ? "Recorded notes" : "Live notes"} · updated ${updatedAgo(notes.ts, now)}` : off ? "Not available" : "Listening"}
             </p>
           </div>
           <button

@@ -15,8 +15,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.assistant import schedule_live_summary
+from app.assistant import readers as room_readers
 from app.config import Settings
+from app.demo.notes import load_saved, point_after, take_notes
 from app.protocol import (
     DemoStatusMessage,
     MicStatusMessage,
@@ -91,6 +92,8 @@ class DemoReplayer:
         self.rooms = rooms
         self.room_id = room_id
         self.recording = recording or Recording()
+        self.saved_notes = load_saved()
+        self._notes: set[asyncio.Task] = set()
         self._tasks: dict[str, asyncio.Task] = {}
         self._restarts: dict[str, asyncio.Event] = {}
         self._restarted: dict[str, float] = {}
@@ -105,6 +108,7 @@ class DemoReplayer:
         starts the replay. Synchronous, so the real joiner is added before the loop can look."""
         if not self.is_demo(room) or room.ended:
             return
+        room.scripted_notes = True
         if not any(p.participant_id.startswith("demo_") for p in room.participants.values()):
             if not self._real(room):  # a fresh session: a clean transcript and meeting clock
                 room.entries.clear()
@@ -228,13 +232,23 @@ class DemoReplayer:
             # "speaking" goes after the caption, because a caption ends the highlight.
             await self._deliver(room, speaker, index, turn, f"demo-{round_no}-{index}")
             await self._broadcast_speaking(room, speaker, True)
-            if self.settings is not None:
-                schedule_live_summary(room, self.settings)
+            self._take_notes(room, index)
             ok = await self._sleep(room, self._hold(room, turn))
             await self._broadcast_speaking(room, speaker, False)
             if not ok or not await self._sleep(room, turn.gap_s):
                 return False
         return True
+
+    def _take_notes(self, room: Room, turn_index: int) -> None:
+        """The assistant's notes on the recording, in the background so the meeting goes on."""
+        point = point_after(turn_index)
+        if point is None or self.settings is None:
+            return
+        task = asyncio.create_task(
+            take_notes(room, point, room_readers(room), self.settings, self.saved_notes)
+        )
+        self._notes.add(task)
+        task.add_done_callback(self._notes.discard)
 
     def _visitor_talking(self, room: Room) -> bool:
         now = time.monotonic()
