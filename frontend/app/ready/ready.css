@@ -126,7 +126,7 @@
   margin-left: auto;
   flex-shrink: 0;
   font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .ready-warn {
@@ -148,8 +148,8 @@
 
 .ready-fine {
   margin-top: 0.875rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
+  font-size: 0.875rem;
+  color: var(--soft);
 }
 
 /* On a phone the actions stay on screen: a fixed bar at the bottom. */
@@ -314,7 +314,7 @@
 .ready-say-label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--soft);
 }
 .ready-say-text {
   margin-top: 0.25rem;
@@ -604,6 +604,23 @@
   }
   .ready-line-big {
     font-size: 1.75rem;
+  }
+}
+
+/* Leave room for the live microphone level below the camera. */
+@media (min-width: 900px) and (max-height: 800px) {
+  .ready-top {
+    padding-block: 0.75rem;
+  }
+  .ready-main {
+    padding-top: 0.5rem;
+  }
+  .ready-card {
+    padding-block: 1rem;
+  }
+  .ready-say,
+  .ready-wave {
+    margin-top: 0.5rem;
   }
 }
 

@@ -137,7 +137,7 @@
   transition:
     opacity 600ms ease,
     transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  animation: st-in 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: st-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .st-item[data-role="hist"][data-age="1"] {
   opacity: 0.9;
@@ -203,12 +203,11 @@
   color: var(--muted);
 }
 .st-lang span {
-  font-size: calc(18 * var(--px));
-  font-weight: 500;
+  font-size: calc(20 * var(--px));
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: none;
-  color: var(--muted);
-  opacity: 0.8;
+  color: var(--soft);
 }
 .st-col[data-spoken="true"] .st-lang {
   color: var(--amber);
@@ -352,7 +351,7 @@
   display: flex;
   align-items: center;
   gap: calc(28 * var(--px));
-  padding: calc(18 * var(--px));
+  padding: calc(10 * var(--px)) calc(28 * var(--px)) calc(10 * var(--px)) calc(10 * var(--px));
   border: 1px solid var(--line);
   border-radius: calc(28 * var(--px));
   background: linear-gradient(180deg, rgb(39 41 44 / 0.7), rgb(30 31 33 / 0.9));
@@ -362,7 +361,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(8 * var(--px));
-  max-width: calc(440 * var(--px));
+  max-width: calc(540 * var(--px));
   padding-bottom: 0;
   align-self: center;
 }
@@ -380,11 +379,11 @@
 .st-join-url {
   margin-top: calc(10 * var(--px));
   font-family: inherit;
-  font-size: calc(23 * var(--px));
+  font-size: calc(29 * var(--px));
   font-weight: 650;
   line-height: 1.25;
   color: var(--amber);
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .st-audience {
   display: flex;
@@ -530,7 +529,7 @@
 }
 
 @keyframes st-in {
-  from { opacity: 0; transform: translateY(calc(44 * var(--px))); }
+  from { opacity: 0; transform: translateY(calc(14 * var(--px))); }
 }
 @keyframes st-blink {
   50% { opacity: 0.35; }
@@ -568,14 +567,13 @@
   --st-head: calc(48 * var(--px)); /* the header band the box rises into */
   --st-vh: min(calc(296 * var(--px)), 31vh);
 }
-/* The QR tile scales with the screen like everything else (200 px at 1080p), so a 720p
-   projector keeps the same proportions and the captions keep their room. */
+/* Keep the tile plus vertical padding at 236 scaled pixels to preserve caption space. */
 .stage .st-join .join-qr {
-  width: calc(200 * var(--px)) !important;
+  width: calc(216 * var(--px)) !important;
 }
 .stage .st-join .join-qr-tile {
-  width: calc(200 * var(--px));
-  height: calc(200 * var(--px));
+  width: 100%;
+  height: auto;
 }
 .stage:has(.st-video[data-shown="true"]) .st-main {
   mask-image: linear-gradient(to bottom, transparent 0, #000 calc(40 * var(--px)));
@@ -844,6 +842,8 @@
 }
 .ls-room-chip {
   align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1121,6 +1121,7 @@
   font-size: 1.0625rem;
 }
 .ls-wait .st-bars {
+  --px: 1px;
   height: 34px;
 }
 .ls-retry {

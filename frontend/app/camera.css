@@ -490,6 +490,7 @@
 }
 
 .cinema .vtile-mic {
+  display: flex;
   margin-left: auto;
   flex-shrink: 0;
 }
@@ -707,6 +708,25 @@
     min-width: 0;
     max-width: none; /* one row of the whole stack, not the narrow measure in its own font size */
     font-size: calc(var(--cap, 1) * clamp(1.125rem, min(1.5vw, 2.6dvh), 1.625rem));
+  }
+}
+
+/* On short projectors reclaim space between lines without shrinking either language. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .cinema[data-recorded="true"] > main > [role="log"] {
+    padding-bottom: 11rem;
+  }
+
+  .cinema[data-recorded="true"] .cap-stack {
+    --lift: 0.5rem;
+  }
+
+  .cinema[data-recorded="true"] .cap[data-age="0"] .cap-meta {
+    margin-bottom: 0.5rem;
+  }
+
+  .cinema[data-recorded="true"] .cap-orig {
+    margin-top: 0.5rem;
   }
 }
 

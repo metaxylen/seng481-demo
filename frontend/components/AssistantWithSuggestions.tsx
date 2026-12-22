@@ -13,6 +13,13 @@ function subscribeSmall(onChange: () => void): () => void {
   return () => query.removeEventListener("change", onChange);
 }
 
+/** The card shows the long general questions under shorter names; the full one is what is asked. */
+function shortLabel(text: string): string {
+  if (text === "What are the action items?") return "Action items";
+  if (text.startsWith("Was my name")) return "Was I mentioned?";
+  return text;
+}
+
 /** The assistant card with its always-there suggested questions (lib/useSuggestions.ts). */
 export function AssistantWithSuggestions({
   lines,
@@ -51,10 +58,11 @@ export function AssistantWithSuggestions({
       onAsk={s.ask}
       suggestions={
         shown.length > 0 ? (
-          <div aria-label="Suggested questions" role="group" className={"flex shrink-0 gap-2 px-4 py-2 " + (small ? "flex-col items-start" : "flex-wrap")} lang={language}>
+          <div aria-label="Suggested questions" role="group" className={"suggestions flex shrink-0 gap-2 px-4 py-2 " + (small ? "flex-col items-start" : "flex-wrap")} lang={language}>
             {shown.map((q) => (
               <button
                 key={q.key}
+                title={drawer ? undefined : q.text}
                 type="button"
                 // In the demo room a tap is answered even with the server gone.
                 disabled={waiting || (!panel.canAsk && !demo)}
@@ -65,7 +73,7 @@ export function AssistantWithSuggestions({
                   " text-soft transition-colors hover:border-white/35 hover:text-fg disabled:opacity-40"
                 }
               >
-                {q.text}
+                {drawer ? q.text : shortLabel(q.text)}
               </button>
             ))}
           </div>

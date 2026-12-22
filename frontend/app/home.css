@@ -26,7 +26,7 @@
 
 .home-sub {
   font-size: 1.125rem;
-  color: var(--muted);
+  color: var(--soft);
   text-wrap: balance;
 }
 
@@ -111,7 +111,7 @@
 }
 .hero-lang {
   font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--soft);
 }
 .hero-mic {
   margin-left: auto;
@@ -200,22 +200,19 @@
   color: var(--fg);
 }
 
-/* Spoken words arrive one by one: fade, rise and un-blur. */
+/* Spoken words arrive one by one: fade and rise. */
 .hero-word {
   display: inline-block;
   opacity: 0;
   transform: translateY(5px);
-  filter: blur(5px);
   transition:
     opacity 380ms ease,
-    transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    filter 380ms ease;
+    transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
   white-space: pre;
 }
 .hero-word[data-on="true"] {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 .hero-tag {
@@ -494,8 +491,8 @@
 .demo-link {
   display: inline-flex;
   width: 100%;
-  max-width: 30rem;
-  min-height: 3.5rem;
+  max-width: 32rem;
+  min-height: 3.75rem;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
@@ -503,28 +500,27 @@
   padding: 0.6rem 1.5rem;
   border: 2px solid var(--amber);
   border-radius: 999px;
-  font-size: 1.1875rem;
+  font-size: clamp(1.1875rem, 2vw, 1.375rem);
   font-weight: 700;
-  color: var(--fg);
-  background: rgb(242 170 60 / 0.14);
+  color: var(--page);
+  background: var(--amber);
   cursor: pointer;
   transition: background-color 150ms ease;
 }
 
 .demo-link:hover {
-  background: rgb(242 170 60 / 0.26);
+  background: #f5b752;
 }
 
 .demo-link-play {
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: var(--amber);
+  width: 1.125em;
+  height: 1.125em;
+  fill: currentColor;
 }
 
 .demo-link-alt {
   font-size: 1rem;
-  font-weight: 400;
-  color: var(--soft);
+  font-weight: 500;
 }
 
 .join-or {
@@ -541,4 +537,28 @@
   height: 1px;
   flex: 1;
   background: var(--line);
+}
+
+/* Keep the room controls in view on short projector screens. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .home header {
+    padding-block: 0.75rem;
+  }
+  .home main {
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+  .home-title {
+    font-size: 3rem;
+  }
+  .hero-pane {
+    padding-block: 1rem;
+  }
+  .hero-caps {
+    margin-top: 0.875rem;
+    gap: 0.75rem;
+  }
+  .join-bar {
+    padding-block: 0.625rem;
+  }
 }
