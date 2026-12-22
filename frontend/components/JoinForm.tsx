@@ -156,7 +156,7 @@ export function JoinForm() {
             ref={nameRef}
             id="name"
             name="name"
-            placeholder="Serenay"
+            placeholder="Elif"
             autoComplete="given-name"
             maxLength={60}
             aria-invalid={errors.name || serverError?.field === "name" ? true : undefined}

@@ -158,6 +158,9 @@ function finishUtterance(state: RoomState, utteranceId: string): Pick<RoomState,
   };
 }
 
+/** A speaker of the saved demo meeting (backend app/demo/replay.py). */
+export const isRecorded = (participantId: string) => participantId.startsWith("demo_");
+
 const without = (speakers: SpeakerActivity[], participantId: string) =>
   speakers.filter((s) => s.participantId !== participantId);
 
@@ -252,6 +255,8 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         return { ...state, speakers: [...rest, entry] };
       }
       if (!known) return state;
+      // A recorded speaker's caption came before the voice: nothing is left to wait for.
+      if (isRecorded(msg.participant_id)) return { ...state, speakers: rest };
       const entry: SpeakerActivity = {
         participantId: msg.participant_id,
         name: msg.name,

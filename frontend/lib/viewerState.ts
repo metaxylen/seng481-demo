@@ -1,3 +1,4 @@
+import { isRecorded } from "@/lib/roomState";
 // State of a viewer connection: the stage and the audience phones (T-39, T-40). One reducer for
 // both, so they read the same messages the same way.
 import type { ErrorMessage, ParticipantInfo, ServerMessage, SummaryMessage } from "@/lib/protocol";
@@ -74,6 +75,8 @@ export function viewerReducer(state: ViewerState, action: ViewerAction): ViewerS
       if (state.ended) return state;
       const rest = state.speakers.filter((s) => s.participantId !== msg.participant_id);
       if (!msg.active && rest.length === state.speakers.length) return state;
+      // A recorded speaker's caption came before the voice: nothing is left to wait for.
+      if (!msg.active && isRecorded(msg.participant_id)) return { ...state, speakers: rest };
       const phase = msg.active ? "speaking" : "finishing";
       const entry: SpeakerActivity = {
         participantId: msg.participant_id,

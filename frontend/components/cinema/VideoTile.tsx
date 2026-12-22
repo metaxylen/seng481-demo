@@ -16,7 +16,7 @@ const STATE_WORDS: Record<Tile["state"], string> = {
   off: "camera off",
 };
 
-/** The screen-reader name of a tile, for example "Serenay, camera on, speaking". */
+/** The screen-reader name of a tile, for example "Elif, camera on, speaking". */
 export function tileName(tile: Tile): string {
   const who = tile.self ? `You (${tile.name})` : tile.name;
   const mic = micBadgeState(tile.mic, tile.speaking);

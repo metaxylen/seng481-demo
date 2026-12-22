@@ -16,7 +16,8 @@ export function DemoLink() {
     const browser = navigator.language.slice(0, 2).toLowerCase();
     const language = languageInput?.value || (["tr", "de"].includes(browser) ? browser : "en");
     const name = nameInput?.value.trim() || `Guest ${Math.floor(100 + Math.random() * 900)}`;
-    saveJoinInfo({ roomId: DEMO_ROOM_ID, name, language, tts: true });
+    // Watching first: mic off and no permission prompt. One tap on Microphone turns it on.
+    saveJoinInfo({ roomId: DEMO_ROOM_ID, name, language, tts: true, mic: false });
     router.push("/room/" + DEMO_ROOM_ID);
   }
 

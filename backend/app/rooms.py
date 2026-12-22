@@ -20,6 +20,8 @@ class Participant:
     send: Send
     viewer: bool = False  # reads captions only (audience phone or the stage)
     stage: bool = False  # the projector page: a viewer that is not counted in the audience
+    speaking: bool = False  # their mic hears them now (T-42); the demo replay waits for them
+    spoke_at: float = float("-inf")  # time.monotonic() when they last stopped
     reaction_times: deque[float] = field(default_factory=deque)  # monotonic, for rate limiting
     # Camera video (T-49): whether this speaker's camera is on, and since when (monotonic), so a
     # late joiner hears the cameras oldest first.

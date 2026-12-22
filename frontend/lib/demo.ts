@@ -10,7 +10,7 @@ function heard(id: string, speaker: string, sourceLang: string, src: string, tex
   return (ts: number): ServerMessage => ({
     type: "translation",
     utterance_id: id,
-    speaker_id: speaker === "Serenay" ? "p_1" : "p_3",
+    speaker_id: speaker === "Defne" ? "p_1" : "p_3",
     speaker_name: speaker,
     source_language: sourceLang,
     target_language: "en",
@@ -34,12 +34,12 @@ function said(id: string, text: string) {
   });
 }
 
-const serenay = { participant_id: "p_1", name: "Serenay", language: "tr" };
+const defne = { participant_id: "p_1", name: "Defne", language: "tr" };
 const doruk = { participant_id: DEMO_SELF_ID, name: "Doruk", language: "en" };
 const elif = { participant_id: "p_3", name: "Elif", language: "tr" };
 
 /**
- * Scripted conversation for demo mode. The viewer is Doruk (English); Serenay
+ * Scripted conversation for demo mode. The viewer is Doruk (English); Defne
  * and Elif speak Turkish. Every step is a real protocol message and goes through
  * the same parser and reducer as live traffic.
  */
@@ -50,23 +50,23 @@ export const DEMO_SCRIPT: Step[] = [
       type: "joined",
       participant_id: DEMO_SELF_ID,
       room_id: "demo",
-      participants: [serenay, doruk],
+      participants: [defne, doruk],
     }),
   },
   {
     at: 700,
-    build: heard("d1", "Serenay", "tr", "Merhaba, toplantıyı başlatalım.", "Hello, let's start the meeting."),
+    build: heard("d1", "Defne", "tr", "Merhaba, toplantıyı başlatalım.", "Hello, let's start the meeting."),
   },
   { at: 1300, build: said("d2", "Sure, I can take the first topic.") },
   {
     at: 1700,
-    build: () => ({ type: "participants", participants: [serenay, doruk, elif] }),
+    build: () => ({ type: "participants", participants: [defne, doruk, elif] }),
   },
   {
     at: 1900,
     build: heard(
       "d3",
-      "Serenay",
+      "Defne",
       "tr",
       "Harika. Geçen haftanın rakamlarını bize anlatır mısın?",
       "Great. Can you walk us through last week's numbers?",
@@ -80,7 +80,7 @@ export const DEMO_SCRIPT: Step[] = [
     at: 2950,
     build: heard(
       "d4q",
-      "Serenay",
+      "Defne",
       "tr",
       "Hollandalı müşteriler yeni fiyatlar hakkında bir şey söyledi mi?",
       "Did the Dutch customers say anything about the new prices?",
@@ -100,7 +100,7 @@ export const DEMO_SCRIPT: Step[] = [
     at: 4000,
     build: heard(
       "d6",
-      "Serenay",
+      "Defne",
       "tr",
       "Güzel! Slaytları Cuma'dan önce herkese gönderir misin?",
       "Nice! Can you send the slides to everyone before Friday?",

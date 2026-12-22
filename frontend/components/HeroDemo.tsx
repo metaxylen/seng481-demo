@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-// The home screen's hero: the product working. Serenay speaks Turkish and Mark reads her words in
-// English as they come in; then Mark answers in English and Serenay reads it in Turkish. A single
+// The home screen's hero: the product working. Elif speaks Turkish and Mark reads her words in
+// English as they come in; then Mark answers in English and Elif reads it in Turkish. A single
 // clock drives everything, so the pause button and reduced motion are one switch each.
 
 type Pane = "tr" | "en";
@@ -175,13 +175,13 @@ export function HeroDemo() {
   return (
     <section className="hero-stage" data-ready={motion !== "pending"} aria-label="Live translation demo">
       <p className="sr-only">
-        Demo: Serenay speaks Turkish and Mark reads her words in English as live subtitles. Then Mark
-        answers in English and Serenay reads it in Turkish.
+        Demo: Elif speaks Turkish and Mark reads her words in English as live subtitles. Then Mark
+        answers in English and Elif reads it in Turkish.
       </p>
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-panes" data-fading={shown.fading} aria-hidden="true">
         <div className="hero-pane" data-active={shown.speaking === "tr" || shown.pulse === 1}>
-          <Person name="Serenay" language="Türkçe" pane="tr" view={shown} />
+          <Person name="Elif" language="Türkçe" pane="tr" view={shown} />
           <div className="hero-caps">
             <Caption cue={CUES[0]} shown={shown.shown[0]} />
             <Caption cue={CUES[3]} shown={shown.shown[3]} />

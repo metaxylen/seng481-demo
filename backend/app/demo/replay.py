@@ -2,7 +2,8 @@
 
 The room (default "canli-demo") shows five virtual speakers. While at least one real client
 is in it, the recording plays in a loop and sends exactly the normal protocol messages
-(participants, speaking, translation, tts_audio) from the files in this folder. When the last
+(participants, mic, speaking, translation, tts_audio) from the files in this folder. A visitor who
+talks is waited for, so the recording never starts a line over them. When the last
 real client leaves, the virtual speakers leave too. See scripts/build_demo_recording.py.
 """
 
@@ -14,7 +15,10 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.assistant import schedule_live_summary
+from app.config import Settings
 from app.protocol import (
+    MicStatusMessage,
     SpeakingStatusMessage,
     Timings,
     TranslationMessage,
@@ -28,7 +32,11 @@ logger = logging.getLogger(__name__)
 DEMO_DIR = Path(__file__).parent
 AUDIO_DIR = DEMO_DIR / "audio"
 GRACE_S = 3.0  # a room nobody joined (a refused join) is cleaned up after this
-ROUND_PAUSE_S = 6.0
+LEAD_IN_S = 3.0  # a moment to see who is there before the first line
+ROUND_PAUSE_S = 45.0  # quiet after the goodbye: time to talk about it or ask the assistant
+CLIP_MARGIN_S = 0.3  # the browser needs a moment to decode and start a clip
+VISITOR_QUIET_S = 3.0  # after a visitor stops: their caption arrives and can be read
+VISITOR_MAX_S = 40.0  # never wait longer: a lost "stopped" message must not freeze the replay
 # Shown as the latency of a recorded caption: plausible numbers, nothing is measured.
 TIMINGS = Timings(stt=620, translate=240, total=900)
 
@@ -71,7 +79,14 @@ class Recording:
 
 
 class DemoReplayer:
-    def __init__(self, rooms: RoomManager, room_id: str, recording: Recording | None = None):
+    def __init__(
+        self,
+        rooms: RoomManager,
+        room_id: str,
+        recording: Recording | None = None,
+        settings: Settings | None = None,
+    ):
+        self.settings = settings  # given: the live assistant takes notes on the recording too
         self.rooms = rooms
         self.room_id = room_id
         self.recording = recording or Recording()
@@ -102,6 +117,10 @@ class DemoReplayer:
         return len(room.participants) - len(self._real(room)) if self.is_demo(room) else 0
 
     @staticmethod
+    def _virtual(room: Room) -> list[Participant]:
+        return [p for p in room.participants.values() if p.participant_id.startswith("demo_")]
+
+    @staticmethod
     def _real(room: Room) -> list[Participant]:
         return [p for p in room.participants.values() if not p.participant_id.startswith("demo_")]
 
@@ -125,10 +144,15 @@ class DemoReplayer:
         try:
             if not self._real(room):
                 await asyncio.sleep(GRACE_S)
+            if not await self._sleep(room, LEAD_IN_S):
+                return
             round_no = 0
             while self._real(room) and not room.ended:
                 round_no += 1
                 room.entries.clear()
+                room.live_summary_entries = 0
+                for speaker in self._virtual(room):
+                    await self._broadcast_mic(room, speaker, True)  # a hands-free meeting
                 if not await self._play_round(room, round_no):
                     break
                 if not await self._sleep(room, ROUND_PAUSE_S):
@@ -148,13 +172,28 @@ class DemoReplayer:
             )
             if speaker is None:
                 return False
-            # One timeline per turn: speaking on, caption and voice at the same moment, speaking
-            # stays on while the clip plays, then off and a short gap before the next turn.
-            await self._broadcast_speaking(room, speaker, True)
+            if not await self._wait_for_visitors(room):
+                return False
+            # One timeline per turn: caption and voice at the same moment, speaking
+            # stays on while the clip plays, then off and a short pause before the next turn.
+            # "speaking" goes after the caption, because a caption ends the highlight.
             await self._deliver(room, speaker, index, turn, f"demo-{round_no}-{index}")
+            await self._broadcast_speaking(room, speaker, True)
+            if self.settings is not None:
+                schedule_live_summary(room, self.settings)
             ok = await self._sleep(room, self._hold(room, turn))
             await self._broadcast_speaking(room, speaker, False)
             if not ok or not await self._sleep(room, turn.gap_s):
+                return False
+        return True
+
+    async def _wait_for_visitors(self, room: Room) -> bool:
+        """Hold the next line while a real person is talking, and shortly after."""
+        end = time.monotonic() + VISITOR_MAX_S
+        while time.monotonic() < end and any(
+            p.speaking or time.monotonic() - p.spoke_at < VISITOR_QUIET_S for p in self._real(room)
+        ):
+            if not await self._sleep(room, 0.2):
                 return False
         return True
 
@@ -168,16 +207,25 @@ class DemoReplayer:
             for p in self._real(room)
             if p.tts and not p.stage
         ]
-        return max([turn.duration_s, *clips])
+        return max([turn.duration_s, *(c + CLIP_MARGIN_S for c in clips if c)])
 
     async def _broadcast_speaking(self, room: Room, speaker: Participant, active: bool) -> None:
-        message = SpeakingStatusMessage(
-            participant_id=speaker.participant_id, name=speaker.name, active=active
+        await self._to_the_room(
+            room,
+            SpeakingStatusMessage(
+                participant_id=speaker.participant_id, name=speaker.name, active=active
+            ),
         )
+
+    async def _broadcast_mic(self, room: Room, speaker: Participant, on: bool) -> None:
+        await self._to_the_room(room, MicStatusMessage(participant_id=speaker.participant_id, on=on))
+
+    @staticmethod
+    async def _to_the_room(room: Room, message: SpeakingStatusMessage | MicStatusMessage) -> None:
         skip = {
             p.participant_id
             for p in room.participants.values()
-            if p.viewer and not p.stage  # audience phones do not get speaking, as for live speakers
+            if p.viewer and not p.stage  # audience phones get neither, as for live speakers
         }
         await room.broadcast(to_json(message), exclude=skip)
 

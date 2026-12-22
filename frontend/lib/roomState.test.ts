@@ -196,3 +196,18 @@ describe("chat (T-60)", () => {
     expect(state.error).toBeNull();
   });
 });
+
+describe("speakers of the saved demo meeting", () => {
+  const speaking = (id: string, active: boolean) =>
+    ({ type: "server", msg: { type: "speaking", participant_id: id, name: "Mark", active } }) as const;
+
+  it("lose the highlight the moment their voice ends", () => {
+    const lit = roomReducer(initialRoomState, speaking("demo_1", true));
+    expect(roomReducer(lit, speaking("demo_1", false)).speakers).toEqual([]);
+  });
+
+  it("do not change how live speakers wait for their caption", () => {
+    const lit = roomReducer(initialRoomState, speaking("p_1", true));
+    expect(roomReducer(lit, speaking("p_1", false)).speakers).toMatchObject([{ phase: "finishing" }]);
+  });
+});

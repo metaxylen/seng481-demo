@@ -28,5 +28,9 @@ def build_services(settings: Settings) -> Services:
         transcriber=get_transcriber(settings),
         translator=get_translator(settings),
         synthesizer=get_synthesizer(settings),
-        demo=DemoReplayer(rooms, settings.demo_room_id) if settings.demo_room_enabled else None,
+        demo=(
+            DemoReplayer(rooms, settings.demo_room_id, settings=settings)
+            if settings.demo_room_enabled
+            else None
+        ),
     )

@@ -222,6 +222,9 @@ class _SpeakingRelay:
 
 
 async def _relay_speaking(room: Room, speaker: Participant, active: bool) -> None:
+    speaker.speaking = active
+    if not active:
+        speaker.spoke_at = time.monotonic()
     message = SpeakingStatusMessage(
         participant_id=speaker.participant_id, name=speaker.name, active=active
     )
