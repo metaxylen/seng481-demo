@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 1.8);
-  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3) 3.25rem;
   background:
     radial-gradient(65% 55% at 50% 45%, rgb(242 170 60 / 0.13), transparent 72%),
     radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.45)),

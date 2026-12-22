@@ -41,16 +41,6 @@
   background: rgb(22 23 24 / 0.92);
   white-space: nowrap;
 }
-/* Wide screens have an empty top right beside the product name. */
-@media (min-width: 1280px) {
-  .sn[data-shape="bar"] {
-    top: 1rem;
-    bottom: auto;
-    left: auto;
-    right: 1.25rem;
-    transform: none;
-  }
-}
 .sn[data-shape="bar"] ul a {
   display: block;
   padding: 0.375rem 0.5rem;
@@ -109,9 +99,9 @@
     align-items: center;
   }
 }
-/* The home screen ends at the fold on short windows: leave the bar its own strip. */
-@media (min-width: 900px) and (max-width: 1279px) {
+/* Every screen with the bar keeps this strip free at its foot. */
+@media (min-width: 900px) {
   .home main {
-    padding-bottom: 3.5rem;
+    padding-bottom: 3.25rem;
   }
 }

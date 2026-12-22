@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/BrandMark";
 import { SpeakerChip, speakerTint, TINT_TEXT } from "@/components/SpeakerChip";
 import { languageLabel } from "@/lib/languages";
 import { peaks, PIPELINE, stepStage, type PipelineStage } from "@/lib/pipeline";
-import { clipUrl, LANGUAGE_ORDER, type Sentence } from "@/lib/recording";
+import { clipUrl, keepWhole, LANGUAGE_ORDER, type Sentence } from "@/lib/recording";
 import { keyStep } from "@/lib/screens";
 import { useClip } from "./useClip";
 import "./how-it-works.css";
@@ -84,7 +84,7 @@ function Content({
         <>
           {who}
           <p lang={sentence.language} className="hiw-sentence">
-            {sentence.texts[sentence.language]}
+            {keepWhole(sentence.texts[sentence.language])}
           </p>
         </>
       );
@@ -94,7 +94,7 @@ function Content({
           {LANGUAGE_ORDER.map((l) => (
             <li key={l} data-original={l === sentence.language || undefined}>
               <span className="hiw-lang">{languageLabel(l)}</span>
-              <p lang={l}>{sentence.texts[l]}</p>
+              <p lang={l}>{keepWhole(sentence.texts[l])}</p>
             </li>
           ))}
         </ul>
@@ -112,7 +112,7 @@ function Content({
               <div>
                 {s.langs.map((l) => (
                   <p key={l} lang={l}>
-                    {sentence.texts[l]}
+                    {keepWhole(sentence.texts[l])}
                   </p>
                 ))}
               </div>
@@ -130,7 +130,7 @@ function Content({
             return (
               <li key={l}>
                 <Play on={playing === url} label={languageLabel(l)} onClick={() => toggle(url)} />
-                <p lang={l}>{sentence.texts[l]}</p>
+                <p lang={l}>{keepWhole(sentence.texts[l])}</p>
               </li>
             );
           })}

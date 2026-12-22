@@ -15,7 +15,7 @@ export const SPEAKERS = data.speakers as { name: string; language: Language }[];
 export const TURNS = data.turns as { speaker: string; texts: Record<Language, string> }[];
 
 /** The line shown first: the problem the meeting is about. */
-export const FIRST_LINE = 3;
+export const FIRST_LINE = 4;
 
 export type Received = {
   name: string;

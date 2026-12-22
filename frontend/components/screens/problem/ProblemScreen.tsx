@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { assignTints, initials } from "@/components/SpeakerChip";
 import { Wordmark } from "@/components/BrandMark";
 import { FIRST_LINE, LANGUAGE_NAMES, lineOf, received, SPEAKERS, stepLine, TURNS } from "./logic";
+import { keyStep } from "@/lib/screens";
+import { keepWhole } from "@/lib/recording";
 import styles from "./problem.module.css";
 
 const TINTS = assignTints(SPEAKERS.map((s) => ({ name: s.name, own: false })));
@@ -29,6 +31,18 @@ export function ProblemScreen() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // The right arrow first shows the app's answer, then moves on; the left arrow does the reverse.
+  useEffect(() => {
+    function onStep(e: KeyboardEvent) {
+      const step = keyStep(e);
+      if (!step || (step === 1) === translated) return;
+      e.preventDefault();
+      setTranslated(step === 1);
+    }
+    window.addEventListener("keydown", onStep, true);
+    return () => window.removeEventListener("keydown", onStep, true);
+  }, [translated]);
 
   return (
     <div className={`cinema ${styles.screen}`}>
@@ -79,7 +93,7 @@ export function ProblemScreen() {
                       : `${LANGUAGE_NAMES[views.find((s) => s.speaking)!.language]} → ${LANGUAGE_NAMES[v.language]}`}
                 </span>
                 <p key={`${line}-${v.textLanguage}`} lang={v.textLanguage} className={`line-in ${styles.caption}`}>
-                  {v.text}
+                  {keepWhole(v.text)}
                 </p>
               </div>
             </li>

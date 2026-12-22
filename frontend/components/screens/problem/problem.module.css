@@ -1,7 +1,7 @@
 /* The problem screen. It sits on the room's .cinema stage and uses the room's tiles and captions. */
 .screen {
   --pad: clamp(1rem, 3.3vw, 4rem);
-  padding: clamp(0.75rem, 1.8vh, 1.25rem) var(--pad) clamp(0.75rem, 2.6vh, 1.75rem);
+  padding: clamp(0.75rem, 1.8vh, 1.25rem) var(--pad) 3.25rem;
 }
 
 .top {
