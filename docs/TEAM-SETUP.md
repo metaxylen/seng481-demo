@@ -61,18 +61,19 @@ cd ..
 
 Then open three terminals in the repository root.
 
-Terminal 1, backend. `MOCK_MODELS=1` means no Whisper or NLLB is loaded; the recorded demo does not need them.
+Terminal 1, backend. `MOCK_MODELS=1` means no Whisper or NLLB is loaded; the recorded demo does not need them. `ASSISTANT_BACKEND=gemini` turns on the AI assistant card: without a key the live call fails and the demo shows its saved notes and prepared answers, labelled as recorded. The backend log then prints `No API key was provided` warnings; that is expected.
 
 ```bash
 # macOS
 cd backend
-MOCK_MODELS=1 .venv/bin/python -m uvicorn app.main:app --port 8000
+MOCK_MODELS=1 ASSISTANT_BACKEND=gemini .venv/bin/python -m uvicorn app.main:app --port 8000
 ```
 
 ```powershell
 # Windows (PowerShell)
 cd backend
 $env:MOCK_MODELS="1"
+$env:ASSISTANT_BACKEND="gemini"
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
@@ -91,7 +92,7 @@ node scripts/demo-proxy.mjs --port 3000 --next 3010 --backend 8000 --host 127.0.
 
 Open <http://localhost:3000> and start the live demo from the home page. Stop each terminal with Ctrl+C.
 
-macOS only, instead of the build and the three terminals: `MOCK_MODELS=1 scripts/demo.sh --local` (needs a clean `git status`, same address). The script does not work in Windows PowerShell.
+macOS only, instead of the build and the three terminals: `MOCK_MODELS=1 ASSISTANT_BACKEND=gemini scripts/demo.sh --local` (needs a clean `git status`, same address). The script does not work in Windows PowerShell.
 
 With `MOCK_MODELS=1` your own microphone produces placeholder captions. The recorded demo, its voices and the suggested questions work fully.
 
@@ -101,12 +102,13 @@ Pick other numbers and tell the backend the new page address. Example with 3070,
 
 ```bash
 # macOS, terminal 1 (in backend/)
-MOCK_MODELS=1 ALLOWED_ORIGINS=http://localhost:3070 .venv/bin/python -m uvicorn app.main:app --port 8070
+MOCK_MODELS=1 ASSISTANT_BACKEND=gemini ALLOWED_ORIGINS=http://localhost:3070 .venv/bin/python -m uvicorn app.main:app --port 8070
 ```
 
 ```powershell
 # Windows, terminal 1 (in backend\)
 $env:MOCK_MODELS="1"
+$env:ASSISTANT_BACKEND="gemini"
 $env:ALLOWED_ORIGINS="http://localhost:3070"
 .venv\Scripts\python -m uvicorn app.main:app --port 8070
 ```
