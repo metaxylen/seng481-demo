@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Barlow_Semi_Condensed } from "next/font/google";
+import { Suspense } from "react";
+import { ScreensNav } from "@/components/ScreensNav";
 import "./globals.css";
 
 // Two faces: Barlow Semi Condensed for headings and the room name (the narrow face of signs and
@@ -37,7 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${barlow.variable} ${atkinson.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <ScreensNav />
+        </Suspense>
+      </body>
     </html>
   );
 }
