@@ -12,7 +12,7 @@ export const MEMBERS: readonly { name: string; tint: SpeakerTint }[] = [
 
 /** From "Future work" in section 7 of the final report. */
 export const NEXT_STEPS: readonly { title: string; detail: string }[] = [
-  { title: "Live captions, translated", detail: "See the words in your language while someone is still speaking." },
+  { title: "Translation mid-sentence", detail: "See the words in your language while someone is still speaking." },
   { title: "Speaker-aware glossary", detail: "Keep names and domain terms right for the person saying them." },
   { title: "Human-voice evaluation", detail: "Measure accuracy on a recorded set of real voices." },
 ];

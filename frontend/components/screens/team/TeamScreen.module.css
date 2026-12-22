@@ -133,20 +133,19 @@
 
 .back {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
   gap: 0.6em;
+  border: 1px solid rgb(242 170 60 / 0.55);
   border-radius: 9999px;
-  background: var(--amber);
-  padding: 0.55em 1.8em;
-  color: var(--page);
-  font-size: calc(var(--u) * 1.6);
+  padding: 0.45em 1.2em;
+  color: var(--amber);
+  font-size: calc(var(--u) * 1.15);
   font-weight: 700;
-  cursor: pointer;
 }
 
 .back:hover {
-  background: #f5b752;
+  background: rgb(242 170 60 / 0.12);
 }
 
 .back svg {
