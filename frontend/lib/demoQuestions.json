@@ -1,0 +1,290 @@
+[
+ {
+  "id": "topic",
+  "from": 0,
+  "q": {
+   "tr": "Toplantının konusu ne?",
+   "en": "What is this meeting about?",
+   "de": "Worum geht es in diesem Meeting?",
+   "fr": "De quoi parle cette réunion ?",
+   "es": "¿De qué trata la reunión?"
+  },
+  "a": {
+   "tr": "Cuma günkü yayın konuşuluyor: ekip hazır olup olmadığını kontrol ediyor.",
+   "en": "The team is checking whether it is ready for the launch on Friday.",
+   "de": "Das Team prüft, ob es für den Start am Freitag bereit ist.",
+   "fr": "L'équipe vérifie qu'elle est prête pour le lancement de vendredi.",
+   "es": "El equipo comprueba si está listo para el lanzamiento del viernes."
+  }
+ },
+ {
+  "id": "launch",
+  "from": 0,
+  "q": {
+   "tr": "Yayın hangi gün?",
+   "en": "Which day is the launch?",
+   "de": "An welchem Tag ist der Start?",
+   "fr": "Quel jour a lieu le lancement ?",
+   "es": "¿Qué día es el lanzamiento?"
+  },
+  "a": {
+   "tr": "Yayın cuma günü.",
+   "en": "The launch is on Friday.",
+   "de": "Der Start ist am Freitag.",
+   "fr": "Le lancement a lieu vendredi.",
+   "es": "El lanzamiento es el viernes."
+  }
+ },
+ {
+  "id": "problem",
+  "from": 3,
+  "q": {
+   "tr": "Sorun ne?",
+   "en": "What is the problem?",
+   "de": "Was ist das Problem?",
+   "fr": "Quel est le problème ?",
+   "es": "¿Cuál es el problema?"
+  },
+  "a": {
+   "tr": "Kayıt onay e-postaları yirmi dakika geç geliyor, bazıları hiç gelmiyor.",
+   "en": "Sign-up confirmation emails arrive twenty minutes late, and some never arrive.",
+   "de": "Die Bestätigungs-E-Mails zur Registrierung kommen zwanzig Minuten zu spät, manche gar nicht.",
+   "fr": "Les e-mails de confirmation d'inscription arrivent avec vingt minutes de retard, et certains n'arrivent jamais.",
+   "es": "Los correos de confirmación de registro llegan con veinte minutos de retraso y algunos no llegan nunca."
+  }
+ },
+ {
+  "id": "seen",
+  "from": 4,
+  "q": {
+   "tr": "Sorunu başka kim gördü?",
+   "en": "Who else saw the problem?",
+   "de": "Wer hat das Problem noch gesehen?",
+   "fr": "Qui d'autre a constaté le problème ?",
+   "es": "¿Quién más ha visto el problema?"
+  },
+  "a": {
+   "tr": "Lena da görmüş: iki deneme hesabına hiçbir e-posta gelmemiş.",
+   "en": "Lena saw it too: two of her test accounts got nothing.",
+   "de": "Auch Lena hat es gesehen: Zwei ihrer Testkonten haben nichts bekommen.",
+   "fr": "Lena l'a constaté aussi : deux de ses comptes de test n'ont rien reçu.",
+   "es": "Lena también lo vio: dos de sus cuentas de prueba no recibieron nada."
+  }
+ },
+ {
+  "id": "risk",
+  "from": 5,
+  "q": {
+   "tr": "Cuma günü neden riskli?",
+   "en": "Why is Friday at risk?",
+   "de": "Warum ist der Freitag gefährdet?",
+   "fr": "Pourquoi le vendredi est-il à risque ?",
+   "es": "¿Por qué está en riesgo el viernes?"
+  },
+  "a": {
+   "tr": "E-postalar cuma günü de gecikirse destek ekibi mesaja boğulur.",
+   "en": "If the emails are still late on Friday, the support team will be swamped with messages.",
+   "de": "Kommen die E-Mails auch am Freitag zu spät, wird der Support mit Nachrichten überschwemmt.",
+   "fr": "Si les e-mails tardent encore vendredi, le support sera submergé de messages.",
+   "es": "Si los correos siguen retrasándose el viernes, el equipo de soporte se verá desbordado."
+  }
+ },
+ {
+  "id": "nodelay",
+  "from": 8,
+  "q": {
+   "tr": "Lansman neden ertelenmiyor?",
+   "en": "Why not postpone the launch?",
+   "de": "Warum wird der Start nicht verschoben?",
+   "fr": "Pourquoi ne pas reporter le lancement ?",
+   "es": "¿Por qué no se aplaza el lanzamiento?"
+  },
+  "a": {
+   "tr": "Cuma günü sosyal medyada çoktan duyuruldu. Elif de başka bir e-posta servisine geçerek sorunu çözebileceğini söylüyor.",
+   "en": "Friday has already been announced on social media. Elif also says she can fix the problem by switching to another email service.",
+   "de": "Der Freitag wurde schon in den sozialen Medien angekündigt. Außerdem kann Elif laut eigener Aussage auf einen anderen E-Mail-Dienst wechseln.",
+   "fr": "Le vendredi a déjà été annoncé sur les réseaux sociaux. Elif dit aussi pouvoir passer à un autre service d'e-mail.",
+   "es": "El viernes ya se ha anunciado en redes sociales. Además, Elif dice que puede cambiar a otro servicio de correo."
+  }
+ },
+ {
+  "id": "fix",
+  "from": 8,
+  "q": {
+   "tr": "Sorun nasıl çözülecek?",
+   "en": "How will the problem be fixed?",
+   "de": "Wie wird das Problem gelöst?",
+   "fr": "Comment le problème sera-t-il réglé ?",
+   "es": "¿Cómo se va a resolver el problema?"
+  },
+  "a": {
+   "tr": "Elif başka bir e-posta servisine geçebileceğini söylüyor.",
+   "en": "Elif says she can switch to another email service.",
+   "de": "Elif sagt, sie kann auf einen anderen E-Mail-Dienst wechseln.",
+   "fr": "Elif dit qu'elle peut passer à un autre service d'e-mail.",
+   "es": "Elif dice que puede cambiar a otro servicio de correo."
+  }
+ },
+ {
+  "id": "when",
+  "from": 10,
+  "q": {
+   "tr": "Yeni servis ne zaman hazır olacak?",
+   "en": "When will the new service be ready?",
+   "de": "Wann ist der neue Dienst bereit?",
+   "fr": "Quand le nouveau service sera-t-il prêt ?",
+   "es": "¿Cuándo estará listo el nuevo servicio?"
+  },
+  "a": {
+   "tr": "Çarşamba akşamına kadar. Yedek hesap zaten hazır.",
+   "en": "By Wednesday night. The backup account is already set up.",
+   "de": "Bis Mittwochabend. Das Ersatzkonto ist schon eingerichtet.",
+   "fr": "D'ici mercredi soir. Le compte de secours est déjà prêt.",
+   "es": "Antes del miércoles por la noche. La cuenta de respaldo ya está lista."
+  }
+ },
+ {
+  "id": "lena",
+  "from": 11,
+  "q": {
+   "tr": "Lena neyi test edecek?",
+   "en": "What will Lena test?",
+   "de": "Was wird Lena testen?",
+   "fr": "Qu'est-ce que Lena va tester ?",
+   "es": "¿Qué va a probar Lena?"
+  },
+  "a": {
+   "tr": "Lena perşembe günü yeni servisi elli yeni hesapla test edecek.",
+   "en": "On Thursday Lena will test the new service with fifty new accounts.",
+   "de": "Lena testet den neuen Dienst am Donnerstag mit fünfzig neuen Konten.",
+   "fr": "Jeudi, Lena testera le nouveau service avec cinquante nouveaux comptes.",
+   "es": "El jueves Lena probará el nuevo servicio con cincuenta cuentas nuevas."
+  }
+ },
+ {
+  "id": "fail",
+  "from": 13,
+  "q": {
+   "tr": "Test başarısız olursa ne olacak?",
+   "en": "What happens if the test fails?",
+   "de": "Was passiert, wenn der Test fehlschlägt?",
+   "fr": "Que se passe-t-il si le test échoue ?",
+   "es": "¿Qué pasa si la prueba falla?"
+  },
+  "a": {
+   "tr": "Perşembe testi başarısız olursa yayın salıya alınacak ve Camille ilk kaydolanlara haber verecek.",
+   "en": "If Thursday's test fails, the launch moves to Tuesday and Camille tells the early sign-ups.",
+   "de": "Scheitert der Test am Donnerstag, wird der Start auf Dienstag verschoben, und Camille informiert die ersten Angemeldeten.",
+   "fr": "Si le test de jeudi échoue, le lancement passe à mardi et Camille prévient les premiers inscrits.",
+   "es": "Si la prueba del jueves falla, el lanzamiento pasa al martes y Camille avisa a los primeros inscritos."
+  }
+ },
+ {
+  "id": "camille",
+  "from": 13,
+  "q": {
+   "tr": "Camille ne yapacak?",
+   "en": "What will Camille do?",
+   "de": "Was wird Camille tun?",
+   "fr": "Que va faire Camille ?",
+   "es": "¿Qué va a hacer Camille?"
+  },
+  "a": {
+   "tr": "Test başarısız olur da yayın salıya kalırsa, ilk kaydolanlara Camille haber verecek.",
+   "en": "If the test fails and the launch moves to Tuesday, Camille will tell the early sign-ups.",
+   "de": "Scheitert der Test und der Start rückt auf Dienstag, informiert Camille die ersten Angemeldeten.",
+   "fr": "Si le test échoue et que le lancement passe à mardi, Camille préviendra les premiers inscrits.",
+   "es": "Si la prueba falla y el lanzamiento pasa al martes, Camille avisará a los primeros inscritos."
+  }
+ },
+ {
+  "id": "decided",
+  "from": 14,
+  "q": {
+   "tr": "Ne karar verildi?",
+   "en": "What was decided?",
+   "de": "Was wurde entschieden?",
+   "fr": "Qu'est-ce qui a été décidé ?",
+   "es": "¿Qué se ha decidido?"
+  },
+  "a": {
+   "tr": "E-posta servisi değiştirilecek ve perşembe günü test edilecek. Test geçerse cuma günü yayına çıkılacak, geçmezse salıya kalacak.",
+   "en": "The email service will be switched and tested on Thursday. If the test passes, they launch on Friday; if not, on Tuesday.",
+   "de": "Der E-Mail-Dienst wird gewechselt und am Donnerstag getestet. Klappt der Test, ist der Start am Freitag, sonst am Dienstag.",
+   "fr": "Le service d'e-mail sera changé puis testé jeudi. Si le test réussit, le lancement a lieu vendredi, sinon mardi.",
+   "es": "Se cambiará el servicio de correo y se probará el jueves. Si la prueba sale bien, se lanza el viernes; si no, el martes."
+  }
+ },
+ {
+  "id": "friday",
+  "from": 14,
+  "q": {
+   "tr": "Cuma günü yayına çıkmak neye bağlı?",
+   "en": "What does the Friday launch depend on?",
+   "de": "Wovon hängt der Start am Freitag ab?",
+   "fr": "De quoi dépend le lancement de vendredi ?",
+   "es": "¿De qué depende el lanzamiento del viernes?"
+  },
+  "a": {
+   "tr": "Perşembe günkü testin başarılı olmasına bağlı.",
+   "en": "It depends on Thursday's test passing.",
+   "de": "Er hängt davon ab, dass der Test am Donnerstag klappt.",
+   "fr": "Il dépend de la réussite du test de jeudi.",
+   "es": "Depende de que la prueba del jueves salga bien."
+  }
+ },
+ {
+  "id": "who",
+  "from": 15,
+  "q": {
+   "tr": "Kim ne yapacak?",
+   "en": "Who does what?",
+   "de": "Wer macht was?",
+   "fr": "Qui fait quoi ?",
+   "es": "¿Quién hace qué?"
+  },
+  "a": {
+   "tr": "Elif e-posta servisini değiştirecek, Lena perşembe günü test edecek. Lucía testten sonra lansman paylaşımını ayarlayacak; test başarısız olursa kaydolanlara Camille haber verecek.",
+   "en": "Elif switches the email service and Lena tests it on Thursday. Lucía sets up the launch post after the test; if it fails, Camille tells the sign-ups.",
+   "de": "Elif wechselt den E-Mail-Dienst, Lena testet ihn am Donnerstag. Lucía plant danach den Launch-Beitrag; scheitert der Test, informiert Camille die Angemeldeten.",
+   "fr": "Elif change de service d'e-mail et Lena le teste jeudi. Lucía programme ensuite la publication ; en cas d'échec, Camille prévient les inscrits.",
+   "es": "Elif cambia el servicio de correo y Lena lo prueba el jueves. Lucía programa después la publicación; si la prueba falla, Camille avisa a los inscritos."
+  }
+ },
+ {
+  "id": "post",
+  "from": 15,
+  "q": {
+   "tr": "Lansman paylaşımı ne zaman ayarlanacak?",
+   "en": "When will the launch post be set up?",
+   "de": "Wann wird der Launch-Beitrag eingeplant?",
+   "fr": "Quand la publication de lancement sera-t-elle programmée ?",
+   "es": "¿Cuándo se programará la publicación del lanzamiento?"
+  },
+  "a": {
+   "tr": "Lucía lansman günü paylaşımını perşembe günü, testten sonra ayarlayacak.",
+   "en": "Lucía will set up the launch-day post on Thursday, after the test.",
+   "de": "Lucía plant den Beitrag zum Start am Donnerstag nach dem Test ein.",
+   "fr": "Lucía programmera la publication du jour du lancement jeudi, après le test.",
+   "es": "Lucía programará la publicación del día del lanzamiento el jueves, después de la prueba."
+  }
+ },
+ {
+  "id": "dates",
+  "from": 16,
+  "q": {
+   "tr": "Son teslim tarihleri ne?",
+   "en": "What are the deadlines?",
+   "de": "Welche Fristen gibt es?",
+   "fr": "Quelles sont les échéances ?",
+   "es": "¿Cuáles son los plazos?"
+  },
+  "a": {
+   "tr": "Elif servisi çarşamba akşamına kadar değiştirecek. Lena test sonuçlarını perşembe öğlen bildirecek.",
+   "en": "Elif switches the service by Wednesday night. Lena reports the test results by Thursday noon.",
+   "de": "Elif wechselt den Dienst bis Mittwochabend. Lena liefert die Testergebnisse bis Donnerstagmittag.",
+   "fr": "Elif change de service d'ici mercredi soir. Lena donne les résultats du test jeudi midi.",
+   "es": "Elif cambia el servicio antes del miércoles por la noche. Lena entrega los resultados de la prueba el jueves al mediodía."
+  }
+ }
+]

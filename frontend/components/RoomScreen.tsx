@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AssistantPanel, type AssistantMode } from "@/components/AssistantPanel";
+import type { AssistantMode } from "@/components/AssistantPanel";
+import { AssistantWithSuggestions } from "@/components/AssistantWithSuggestions";
 import { BrandMark } from "@/components/BrandMark";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { MeetingEndedPanel } from "@/components/MeetingEndedPanel";
@@ -1060,7 +1061,11 @@ function CinemaRoom({
           onClose={() => setTranscriptOpen(false)}
         />
       ) : null}
-      <AssistantPanel
+      <AssistantWithSuggestions
+        lines={room.lines}
+        demo={roomId === DEMO_ROOM_ID}
+        finished={room.demoState === "finished"}
+        language={language}
         assistant={room.assistant}
         selfName={selfName}
         canAsk={open && room.assistant.available === true}
