@@ -390,7 +390,7 @@ function TopLine({
 }) {
   const live = status === "open";
   return (
-    <header className="relative z-10 flex h-14 items-center gap-2.5 px-3 sm:h-16 sm:gap-3 sm:px-6">
+    <header className="relative z-[11] flex h-14 items-center gap-2.5 px-3 sm:h-16 sm:gap-3 sm:px-6">
       <Link href="/" onClick={onLeave} className="flex min-h-11 min-w-[4.5rem] items-center gap-2.5 rounded-md">
         <BrandMark className="size-7 shrink-0 max-sm:hidden" />
         <span className="truncate font-display text-xl font-semibold leading-none tracking-tight sm:text-2xl">
