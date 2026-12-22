@@ -475,7 +475,11 @@ function TopLine({
             aria-pressed={!voices.hear}
             aria-label={voices.hear ? "Mute other people's voices" : "Hear other people's voices"}
             title={voices.hear ? "Hear voices: on (tap to mute the other speakers)" : "Hear voices: off"}
-            className="glass flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold text-fg transition-colors hover:bg-white/12 aria-pressed:text-muted"
+            className={
+              "glass flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold text-fg transition-colors hover:bg-white/12 aria-pressed:text-muted" +
+              // The recording's speakers have no live voice; on a phone the room name needs the space.
+              (recorded ? " max-sm:hidden" : "")
+            }
           >
             <VoicesIcon muted={!voices.hear} className="size-5" />
             <span className="max-lg:sr-only">Hear voices</span>
