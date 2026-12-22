@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Barlow_Semi_Condensed } from "next/font/google";
 import { Suspense } from "react";
-import { ScreensNav } from "@/components/ScreensNav";
+import { DemoKeeper } from "@/components/DemoKeeper";
 import "./globals.css";
 
 // Two faces: Barlow Semi Condensed for headings and the room name (the narrow face of signs and
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         {children}
         <Suspense fallback={null}>
-          <ScreensNav />
+          <DemoKeeper />
         </Suspense>
       </body>
     </html>

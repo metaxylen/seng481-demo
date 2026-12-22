@@ -274,3 +274,15 @@
     display: none;
   }
 }
+
+/* A section of the home page, reached by scrolling. */
+.screen.screen {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  scroll-margin-top: 0;
+  padding-bottom: clamp(1rem, 4vh, 2.5rem);
+}
+.title {
+  text-align: left;
+}

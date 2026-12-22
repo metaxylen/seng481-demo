@@ -1,21 +1,18 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BrandMark } from "@/components/BrandMark";
 import { initials } from "@/components/SpeakerChip";
 import { TINT_VAR } from "@/components/cinema/tint";
-import { DEMO_ROOM_PATH } from "@/lib/screens";
 import { MEMBERS, NEXT_STEPS } from "./content";
 import styles from "./TeamScreen.module.css";
 
-/** The closing screen of the presentation: the team as meeting tiles, then what comes next. */
+/** About the project: what it is, the team as meeting tiles, then what comes next. */
 export function TeamScreen() {
   return (
     <main className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.title}>
-          <BrandMark className={styles.mark} />
-          Meeting Translate
-        </h1>
+        <h1 className={styles.title}>About</h1>
+        <p className={styles.line}>
+          Meeting Translate is a browser meeting room where everyone speaks their own language and reads everyone else in it.
+        </p>
         <p className={styles.course}>
           SENG 481 Introduction to Generative AI <strong>Team 25</strong>
         </p>
@@ -46,12 +43,6 @@ export function TeamScreen() {
         </ul>
       </section>
 
-      <Link href={DEMO_ROOM_PATH} className={styles.back}>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M6 4.5v15l13-7.5z" />
-        </svg>
-        Back to the demo meeting
-      </Link>
     </main>
   );
 }

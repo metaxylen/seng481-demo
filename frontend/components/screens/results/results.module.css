@@ -275,12 +275,38 @@
 .value .pair {
   margin-right: 0;
 }
-/* Keep the two directions apart, and the foot free for the screen bar. */
+/* Keep the two directions apart. */
 .value .pair + .pair {
   margin-left: 0.35em;
 }
-@media (min-width: 900px) {
-  .page {
-    padding-bottom: 3.25rem;
-  }
+/* An ordinary page: its own height, scrolling as it needs. */
+.page {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  padding: 0 0 3rem;
+  font-size: clamp(14px, 1.05vw, 20px);
+}
+.main {
+  flex: none;
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: 0.75rem clamp(1rem, 3.3vw, 4rem) 0;
+  gap: 1.25em;
+}
+.head {
+  text-align: left;
+}
+.head h1 {
+  font-size: 2.5rem;
+}
+.panel {
+  flex: none;
+  container-type: normal;
+  min-height: 30em;
+  padding-bottom: 1.6em;
+}
+.body {
+  font-size: 1.05em;
 }

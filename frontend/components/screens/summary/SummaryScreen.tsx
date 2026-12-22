@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BrandMark } from "@/components/BrandMark";
+import { SiteHeader } from "@/components/SiteHeader";
 import { KindIcon } from "@/components/Highlights";
 import { assignTints, SpeakerChip, TINT_BG } from "@/components/SpeakerChip";
 import { SPEAKERS } from "@/components/screens/problem/logic";
@@ -38,6 +38,11 @@ export function SummaryScreen({ roomId, lang }: { roomId: string; lang?: string 
     return () => abort.abort();
   }, [roomId, lang, attempt]);
 
+  const router = useRouter();
+  // Back keeps the finished room as it was left; opened directly, the room is opened afresh.
+  const back = () =>
+    window.history.length > 1 ? router.back() : router.push(`/room/${encodeURIComponent(roomId)}`);
+
   const data = load.state === "ready" ? load.data : null;
   const badge =
     data?.source === "recorded"
@@ -48,10 +53,11 @@ export function SummaryScreen({ roomId, lang }: { roomId: string; lang?: string 
 
   return (
     <div className={`cinema ${styles.screen}`}>
+      <SiteHeader />
       <header className={styles.top}>
-        <Link href="/" aria-label="Meeting Translate home" className="flex">
-          <BrandMark className="size-8" />
-        </Link>
+        <button type="button" className={`glass ${styles.back}`} onClick={back}>
+          <span aria-hidden="true">‹</span> Back to the meeting
+        </button>
         <span className={styles.room}>{roomId}</span>
         <h1 className={styles.title}>Meeting summary</h1>
         {roomId === DEMO_ROOM_ID ? <span className={styles.note}>Recorded demo meeting</span> : null}

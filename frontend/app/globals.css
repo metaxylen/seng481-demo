@@ -426,3 +426,14 @@ article[tabindex="-1"]:focus-visible {
 h1[tabindex="-1"]:focus-visible {
   outline: none;
 }
+
+/* Pages fade into one another (a cached page replays this when it comes back). */
+body > div,
+body > main {
+  animation: page-in 300ms ease both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}

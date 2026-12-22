@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { assignTints, initials } from "@/components/SpeakerChip";
-import { Wordmark } from "@/components/BrandMark";
 import { FIRST_LINE, LANGUAGE_NAMES, lineOf, received, SPEAKERS, stepLine, TURNS } from "./logic";
-import { keyStep } from "@/lib/screens";
 import { keepWhole } from "@/lib/recording";
 import styles from "./problem.module.css";
 
@@ -17,49 +15,10 @@ export function ProblemScreen() {
   const speaker = TURNS[line].speaker;
   const following = views.filter((v) => v.readable).length;
 
-  // Space switches the state wherever focus is (a presenter has usually just clicked a button);
-  // Enter still presses the focused button. Up and down pick the line.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const delta = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-      if (e.key !== " " && !delta) return;
-      e.preventDefault();
-      if (delta) setLine((l) => stepLine(l, delta));
-      else if (!e.repeat) setTranslated((t) => !t);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Coming back to this screen starts without the app again.
-  useEffect(
-    () => () => {
-      setTranslated(false);
-      setLine(FIRST_LINE);
-    },
-    [],
-  );
-
-  // The right arrow first shows the app's answer, then moves on; the left arrow does the reverse.
-  useEffect(() => {
-    function onStep(e: KeyboardEvent) {
-      const step = keyStep(e);
-      if (!step || (step === 1) === translated) return;
-      e.preventDefault();
-      setTranslated(step === 1);
-    }
-    window.addEventListener("keydown", onStep, true);
-    return () => window.removeEventListener("keydown", onStep, true);
-  }, [translated]);
-
   return (
-    <div className={`cinema ${styles.screen}`}>
+    <section id="problem" aria-label="The problem" className={`cinema ${styles.screen}`}>
       <header className={styles.top}>
-        <div className={styles.brand}>
-          <Wordmark />
-          <span className={styles.page}>The problem</span>
-        </div>
+        <h2 className={styles.title}>One meeting, five languages</h2>
         <div className={styles.switchBox}>
           <div className={`glass ${styles.switch}`} role="group" aria-label="State">
             <button type="button" aria-pressed={!translated} onClick={() => setTranslated(false)}>
@@ -69,13 +28,10 @@ export function ProblemScreen() {
               With the app
             </button>
           </div>
-          <kbd className={styles.key}>Space</kbd>
         </div>
       </header>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>One meeting, five languages</h1>
-
+      <div className={styles.main}>
         {/* The buttons above are the keyboard path; the click here is a shortcut for the mouse. */}
         <ul className={styles.tiles} onClick={() => setTranslated((t) => !t)}>
           {views.map((v) => (
@@ -112,7 +68,7 @@ export function ProblemScreen() {
         <p className={styles.count} data-all={translated} role="status">
           <strong>{following}</strong> of {views.length} can follow {speaker}
         </p>
-      </main>
+      </div>
 
       <nav className={`glass dock ${styles.lines}`} aria-label="Line from the meeting">
         <button type="button" className={styles.arrow} aria-label="Previous line" onClick={() => setLine(stepLine(line, -1))}>
@@ -130,6 +86,6 @@ export function ProblemScreen() {
           {line + 1}/{TURNS.length}
         </span>
       </nav>
-    </div>
+    </section>
   );
 }

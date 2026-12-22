@@ -428,6 +428,7 @@ function TopLine({
       {onPlayAgain && finished ? (
         <Link
           href="/summary"
+          prefetch={false}
           className="flex min-h-11 shrink-0 items-center rounded-full bg-amber px-4 text-sm font-bold text-page transition-colors hover:bg-[#f5b752] max-sm:px-3"
         >
           Meeting summary
@@ -509,20 +510,66 @@ function TopLine({
             <SpeakerIcon muted={readAloud.muted} className="size-5" />
           </button>
         ) : null}
-        <button
-          type="button"
-          onClick={onInvite}
-          aria-label={inviteCopied ? "Invite link copied" : "Copy invite link"}
-          className={
-            "glass flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3.5 text-base font-bold transition-colors sm:px-4 " +
-            (inviteCopied ? "text-amber" : "text-fg hover:bg-white/12")
-          }
-        >
-          {inviteCopied ? <CheckIcon /> : <LinkIcon />}
-          <span className="max-sm:sr-only">{inviteCopied ? "Copied" : "Invite"}</span>
-        </button>
+        <InviteMenu roomId={roomId} copied={inviteCopied} onCopy={onInvite} />
       </div>
     </header>
+  );
+}
+
+/** Invite: the link, and this room on the projector or a phone, each in its own tab. */
+function InviteMenu({ roomId, copied, onCopy }: { roomId: string; copied: boolean; onCopy: () => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", away);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", away);
+    };
+  }, [open]);
+  const id = encodeURIComponent(roomId);
+  const item = "flex min-h-11 items-center rounded-xl px-3 text-left text-base font-bold text-fg hover:bg-white/10";
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={copied ? "Invite link copied" : "Invite"}
+        className={
+          "glass flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3.5 text-base font-bold transition-colors sm:px-4 " +
+          (copied ? "text-amber" : "text-fg hover:bg-white/12")
+        }
+      >
+        {copied ? <CheckIcon /> : <LinkIcon />}
+        <span className="max-sm:sr-only">{copied ? "Copied" : "Invite"}</span>
+      </button>
+      {open ? (
+        <div className="absolute right-0 top-full z-40 mt-2 flex w-64 flex-col rounded-2xl border border-line bg-surface p-1.5 shadow-2xl">
+          <button
+            type="button"
+            className={item}
+            onClick={() => {
+              onCopy();
+              setOpen(false);
+            }}
+          >
+            Copy invite link
+          </button>
+          <a className={item} href={`/room/${id}/stage`} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+            Open projector view
+          </a>
+          <a className={item} href={`/listen/${id}`} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+            Open phone view
+          </a>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

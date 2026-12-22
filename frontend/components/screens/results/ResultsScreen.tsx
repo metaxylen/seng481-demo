@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { BrandMark } from "@/components/BrandMark";
+import { SiteHeader } from "@/components/SiteHeader";
 import {
   BLEU,
   BLEU_SENTENCES,
@@ -263,15 +262,10 @@ export function ResultsScreen() {
 
   return (
     <div className={css.page}>
-      <header className={css.top}>
-        <Link href="/" className={css.brand} aria-label="Meeting Translate, home">
-          <BrandMark />
-          <span>Meeting Translate</span>
-        </Link>
-      </header>
+      <SiteHeader />
       <main className={css.main}>
         <div className={css.head}>
-          <h1>What we measured</h1>
+          <h1>Results</h1>
           <p>Small tests on one laptop. Select a result to look inside.</p>
         </div>
 

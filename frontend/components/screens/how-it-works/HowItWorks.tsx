@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { Wordmark } from "@/components/BrandMark";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SpeakerChip, speakerTint, TINT_TEXT } from "@/components/SpeakerChip";
 import { languageLabel } from "@/lib/languages";
 import { peaks, PIPELINE, stepStage, type PipelineStage } from "@/lib/pipeline";
 import { clipUrl, keepWhole, LANGUAGE_ORDER, type Sentence } from "@/lib/recording";
-import { keyStep } from "@/lib/screens";
+import { keyStep } from "@/lib/keys";
 import { useClip } from "./useClip";
 import "./how-it-works.css";
 
@@ -182,7 +182,7 @@ export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
     [],
   );
 
-  // Arrows walk the stages first; past either end the key moves on to the next screen.
+  // The arrow keys step through the five stages.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const step = keyStep(event);
@@ -198,9 +198,7 @@ export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
 
   return (
     <div className="hiw">
-      <header className="hiw-top">
-        <Wordmark />
-      </header>
+      <SiteHeader />
       <main className="hiw-main">
         <div className="hiw-head">
           <h1>How it works</h1>
