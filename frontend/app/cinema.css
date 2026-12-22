@@ -300,8 +300,8 @@
   justify-content: flex-end;
   gap: 0;
   text-align: center;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%);
 }
 
 .cap {
@@ -337,8 +337,15 @@
 }
 
 .cap[data-age="1"] {
-  --o: 0.5;
+  --o: 0.92;
   --b: 0px;
+}
+/* The line before stays readable over bright or dark video: its own backing, small and dimmer. */
+.cap[data-age="1"] .cap-text {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border-radius: 0.45em;
+  background: rgb(8 9 11 / 0.72);
 }
 .cap[data-age="2"] {
   --o: 0.28;

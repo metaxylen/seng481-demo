@@ -10,7 +10,7 @@
 .cinema {
   --card-w: 22rem;
   --card-reserve: 24rem; /* card width + 1 rem right margin + 1 rem gap: the space the card takes from the right edge */
-  --dock-w: 41.25rem; /* the control dock is about 660 px wide */
+  --dock-w: 49rem; /* the control dock is about 775 px wide */
   --cap-w: 68rem; /* widest caption stack; the video hero narrows it */
 }
 
@@ -21,6 +21,13 @@
 .cinema .assistant-card {
   width: var(--card-w);
   max-height: min(50dvh, 32rem);
+}
+
+/* Too narrow to fit the dock beside the card: the card stands above it, never on it. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .cinema.cinema .assistant-card {
+    bottom: 8.5rem;
+  }
 }
 
 @media (min-width: 1280px) {

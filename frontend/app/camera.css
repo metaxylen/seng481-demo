@@ -34,6 +34,18 @@
   max-width: 640px;
 }
 
+/* The recorded demo meeting is shown on a projector: larger tiles, captions below them. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .cinema[data-recorded="true"] .vgrid {
+    --budget: 42dvh;
+  }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .cinema[data-recorded="true"] .vgrid {
+    --budget: 34dvh; /* short screens: keep the previous caption on screen */
+  }
+}
+
 .cinema .vtile {
   --tint: var(--amber);
   position: relative;
@@ -542,7 +554,7 @@
   }
 
   .cinema[data-hero="true"] .cap[data-age="1"] {
-    --o: 0.45;
+    --o: 0.92;
   }
 
   .cinema[data-hero="true"] .cap[data-age="1"] .cap-meta {
@@ -613,4 +625,20 @@
   .cinema .cam-note {
     animation: none;
   }
+}
+
+/* The demo meeting on a projector: a slightly smaller live caption keeps the line before on screen. */
+@media (min-width: 1024px) {
+  .cinema[data-recorded="true"] .cap[data-age="0"] .cap-text {
+    font-size: calc(var(--cap, 1) * clamp(2rem, 3vw, 3.5rem));
+  }
+
+  .cinema[data-recorded="true"] .cap[data-age="1"] .cap-text {
+    font-size: calc(var(--cap, 1) * 1.375rem);
+  }
+}
+
+/* Only the live line and the one before it: a third would peek out half cut under the tiles. */
+.cinema[data-recorded="true"] .cap:not([data-age="0"]):not([data-age="1"]) {
+  display: none;
 }

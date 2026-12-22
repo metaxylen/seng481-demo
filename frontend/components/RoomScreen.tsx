@@ -26,6 +26,7 @@ import { TINT_VAR } from "@/components/cinema/tint";
 import "@/app/cinema.css";
 import "@/app/camera.css";
 import { blobToBase64 } from "@/lib/audio";
+import { isRecorded } from "@/lib/roomState";
 import { DEMO_ROOM_ID } from "@/lib/session";
 import { AudioQueue, createAudioPlayer, pendingClips, toDataUrl, unlockAudio } from "@/lib/audioQueue";
 import { hasFreshNotes } from "@/lib/assistant";
@@ -124,7 +125,8 @@ function useReadAloud(room: RoomApi, initial: boolean) {
   }, [room.ttsQueue, enabled]);
 
   // Ducking (T-45): while someone else is talking live, the dubbed voice steps back.
-  const othersSpeaking = room.speakers.length > 0;
+  // The saved demo meeting's speakers are the recording itself: never duck their own voice.
+  const othersSpeaking = room.speakers.some((s) => !isRecorded(s.participantId));
   useEffect(() => {
     playerRef.current?.duck(dubbingVolume(othersSpeaking));
   }, [othersSpeaking]);
@@ -290,6 +292,7 @@ export function RoomScreen({
 
 /** Slim top line: the room, whether it is live, how many are in it, and the invite. */
 function TopLine({
+  recorded,
   roomId,
   demo,
   status,
@@ -305,6 +308,8 @@ function TopLine({
   onPeople,
   startedAt,
 }: {
+  /** The saved demo meeting: say that the speakers are a recording. */
+  recorded?: boolean;
   roomId: string;
   demo?: boolean;
   status: RoomApi["status"];
@@ -343,14 +348,17 @@ function TopLine({
           aria-hidden="true"
           className={`size-2 rounded-full ${live ? "live-dot bg-amber" : status === "closed" ? "bg-danger" : "bg-soft"}`}
         />
-        {status === "connecting" && reconnecting ? "Reconnecting" : STATUS_TEXT[status]}
+        {/* On a phone a healthy connection is just the dot: the buttons need the room. */}
+        <span className={live ? "max-sm:sr-only" : undefined}>
+          {status === "connecting" && reconnecting ? "Reconnecting" : STATUS_TEXT[status]}
+        </span>
       </span>
       {live ? (
         <span
-          title="Audio is never stored"
+          title={recorded ? "The five speakers are a saved recording. Your audio is never stored." : "Audio is never stored"}
           className="hidden shrink-0 text-sm font-medium text-muted sm:inline"
         >
-          Live captions &middot; not recorded
+          {recorded ? "Recorded demo meeting" : <>Live captions &middot; not recorded</>}
         </span>
       ) : null}
       {demo ? (
@@ -358,9 +366,9 @@ function TopLine({
           demo
         </span>
       ) : null}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        {/* Offline on a phone: the clock and head count mean nothing, and the room name needs the space. */}
-        <div className={live ? undefined : "max-sm:hidden"}>
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        {/* No clock on a phone: the head count is on the people button, and the room name needs the space. */}
+        <div className="max-sm:hidden">
           <LiveStatusPill
             participantCount={people}
             isSpeaking={Boolean(isSpeaking)}
@@ -630,7 +638,8 @@ function CinemaRoom({
     () => buildTiles({ participants: tilePeople, selfId, camera, speakingIds: speaking, mics }),
     [tilePeople, selfId, camera, speaking, mics],
   );
-  const showTiles = camera.camerasOn.length > 0;
+  // The saved demo meeting always shows the meeting grid: five people, cameras off.
+  const showTiles = camera.camerasOn.length > 0 || roomId === DEMO_ROOM_ID;
   const cameraModel = cameraButtonModel(camera.status, camera.error, camera.supported, camera.roomFull);
   // The note opens by itself when the camera ends in a problem and closes once it is on or off.
   const [cameraNoteOpen, setCameraNoteOpen] = useState(false);
@@ -795,7 +804,9 @@ function CinemaRoom({
   return (
     <div
       className="cinema"
-      data-hero={!zenMode && showTiles ? "true" : undefined}
+      // Real video takes over the screen; the demo's camera-off tiles leave the captions their room.
+      data-hero={!zenMode && camera.camerasOn.length > 0 ? "true" : undefined}
+      data-recorded={roomId === DEMO_ROOM_ID ? "true" : undefined}
       data-card={assistantMode === "card" ? "open" : "closed"}
       data-people={peopleOpen && cardLayout ? "open" : undefined}
       data-chat={chatOpen && cardLayout ? "open" : undefined}
@@ -811,6 +822,7 @@ function CinemaRoom({
           inviteCopied={inviteCopied}
           onInvite={onCopyInvite}
           onLeave={room.leave}
+          recorded={roomId === DEMO_ROOM_ID}
           readAloud={demo ? undefined : { muted: readAloud.muted, toggle: readAloud.toggleMute }}
           voices={demo ? undefined : { hear: hearVoices, toggle: () => setHearVoices((on) => !on) }}
           isSpeaking={speaking.size > 0}
