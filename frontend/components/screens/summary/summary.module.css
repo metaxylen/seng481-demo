@@ -3,6 +3,15 @@
   --unit: min(1vh, 0.6vw);
 }
 
+/* The same side margins as the site header above. */
+.screen > .top,
+.screen > .body {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.3vw, 4rem);
+}
+
 .top {
   display: flex;
   flex: none;

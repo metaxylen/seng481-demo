@@ -55,7 +55,7 @@ export function SummaryScreen({ roomId, lang }: { roomId: string; lang?: string 
     <div className={`cinema ${styles.screen}`}>
       <SiteHeader />
       <header className={styles.top}>
-        <button type="button" className={`glass ${styles.back}`} onClick={back}>
+        <button type="button" className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 px-3 text-sm font-bold text-soft transition-colors hover:bg-white/12" onClick={back}>
           <span aria-hidden="true">‹</span> Back to the meeting
         </button>
         <span className={styles.room}>{roomId}</span>
