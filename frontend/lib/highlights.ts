@@ -62,7 +62,16 @@ const EN_DECISION = new RegExp(
 );
 /** "Let's start the meeting" runs the meeting; it decides nothing. */
 const EN_MEETING_CHORE =
-  /^\s*(?:start|begin|get started|kick off|move on|continue|wrap up|see|talk|recap|hear|look|take a look|go on|go ahead|be)\b/i;
+  /^\s*(?:(?:all|just|quickly|first)\s+)?(?:start|begin|get started|kick off|move on|continue|wrap up|see|talk|recap|hear|look|take a look|go on|go ahead|be|check|make sure|find out|figure out|go over|go through|review|discuss|run through|sync|catch up)\b/i;
+
+/** "Deal." on its own: the sentence that follows is what was agreed. */
+const EN_AGREEMENT = /^(?:ok(?:ay)?,?\s+|so,?\s+)?(?:deal|agreed|decided|done deal|that settles it|it's settled)[.!]*$/i;
+const TR_AGREEMENT = /^(?:(?:tamam|peki|o zaman),?\s+)?(?:anlaştık|karar verildi|tamamdır anlaştık)[.!]*$/i;
+
+/** "Elif, switch by Wednesday.": words after the name that make it a statement about something else. */
+const EN_NOT_A_TASK =
+  /^(?:the|a|an|it|it's|i|i'm|i'll|we|we're|we'll|there|there's|that|that's|this|he|she|they|my|our|yes|no)\b/i;
+const TR_NOT_A_TASK = /^(?:ben|biz|bu|şu|o|evet|hayır)(?![\p{L}])/iu;
 
 const WEEKDAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday";
 const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
@@ -96,7 +105,8 @@ const TR_AORIST = /(?:[ıiuü]r|[ae]r)$/;
 const TR_NOT_A_REQUEST = new Set(["hazır", "var", "emin"]);
 
 const TR_DATE = new RegExp(
-  `${START}(?:(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?:'\\p{L}+)?(?:\\s+(?:önce|kadar|günü|sabahı|akşamı))?` +
+  `${START}(?:(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?:'\\p{L}+)?` +
+    `(?:\\s+(?:günü|sabahı?|akşamı(?:na)?|öğlen))?(?:\\s+(?:önce|kadar))?` +
     `|(?:bugün|yarın)(?:'\\p{L}+)?|haftaya|(?:gelecek|önümüzdeki) hafta|(?:hafta|ay) sonu(?:na)?` +
     `|\\d{1,2}\\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))${END}`,
   "iu",
@@ -104,7 +114,7 @@ const TR_DATE = new RegExp(
 
 // ---------------------------------------------------------------------------------------------
 
-type Signal = { kind: HighlightKind; sentence: string; promise: boolean };
+type Signal = { kind: HighlightKind; sentence: string; promise: boolean; owner?: string };
 type Lang = "en" | "tr";
 
 function rulesFor(code: string | undefined): Lang | null {
@@ -169,17 +179,40 @@ function turkishKind(sentence: string): Omit<Signal, "sentence"> | null {
   return null;
 }
 
+/** A name, a comma and a deadline: a task handed to that person, with or without "can you". */
+function assignee(sentence: string, lang: Lang, names: string[]): string | null {
+  if (sentence.endsWith("?") || !findDate(sentence, lang)) return null;
+  const notATask = lang === "en" ? EN_NOT_A_TASK : TR_NOT_A_TASK;
+  for (const name of names) {
+    if (name.trim() === "") continue;
+    const m = new RegExp(`^${escapeRegExp(name)}\\s*,\\s*(.+)$`, "iu").exec(sentence);
+    if (m && !notATask.test(m[1])) return name;
+  }
+  return null;
+}
+
 /** The strongest signal in a text, sentence by sentence. */
-function strongestSignal(text: string, lang: Lang): Signal | null {
+function strongestSignal(text: string, lang: Lang, names: string[], speaker: string): Signal | null {
   let best: Signal | null = null;
+  let agreed = false;
   for (const sentence of splitSentences(text)) {
+    if ((lang === "en" ? EN_AGREEMENT : TR_AGREEMENT).test(sentence)) {
+      agreed = true;
+      continue;
+    }
     if (wordCount(sentence) < MIN_WORDS) continue;
     const found = lang === "en" ? englishKind(sentence) : turkishKind(sentence);
-    const signal: Signal | null = found
-      ? { ...found, sentence }
-      : findDate(sentence, lang)
-        ? { kind: "date", sentence, promise: false }
-        : null;
+    const owner = found?.kind === "action" ? null : assignee(sentence, lang, names);
+    const signal: Signal | null = owner && owner !== speaker
+      ? { kind: "action", sentence, promise: false, owner }
+      : agreed && found?.kind !== "action" && found?.kind !== "question"
+        ? { kind: "decision", sentence, promise: false }
+        : found
+          ? { ...found, sentence }
+          : findDate(sentence, lang)
+            ? { kind: "date", sentence, promise: false }
+            : null;
+    agreed = false;
     if (signal && (!best || PRIORITY.indexOf(signal.kind) < PRIORITY.indexOf(best.kind))) {
       best = signal;
     }
@@ -212,8 +245,9 @@ export function detectHighlight(line: SubtitleLine, names: string[] = []): Highl
   const original = line.sourceText ? normalise(line.sourceText) : "";
   const originalLang = original && original !== text ? rulesFor(line.sourceLanguage) : null;
 
-  const fromViewer = viewerLang ? strongestSignal(text, viewerLang) : null;
-  const fromOriginal = originalLang ? strongestSignal(original, originalLang) : null;
+  const speaker = line.speakerName;
+  const fromViewer = viewerLang ? strongestSignal(text, viewerLang, names, speaker) : null;
+  const fromOriginal = originalLang ? strongestSignal(original, originalLang, names, speaker) : null;
   const rank = (s: Signal | null) => (s ? PRIORITY.indexOf(s.kind) : Infinity);
   const winner = rank(fromOriginal) < rank(fromViewer) ? fromOriginal : fromViewer;
   if (!winner) return null;
@@ -224,7 +258,9 @@ export function detectHighlight(line: SubtitleLine, names: string[] = []): Highl
 
   let owner: string | null = null;
   if (winner.kind === "action") {
-    owner = winner.promise ? line.speakerName : namedPerson([text, original], names, line.speakerName);
+    owner = winner.promise
+      ? line.speakerName
+      : (winner.owner ?? namedPerson([text, original], names, line.speakerName));
   }
 
   return {

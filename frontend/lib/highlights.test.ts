@@ -130,6 +130,44 @@ describe("detectHighlight: Turkish", () => {
   });
 });
 
+describe("detectHighlight: agreements and tasks handed out by name", () => {
+  const tr = (text: string) => line(text, { language: "tr" });
+
+  it("does not take a plan to check something for a decision", () => {
+    expect(detectHighlight(line("Hi all. We ship on Friday, so let's check we're ready."), NAMES)?.kind).toBe("date");
+    expect(detectHighlight(line("Let's go over the numbers for May."), NAMES)?.kind).not.toBe("decision");
+    expect(detectHighlight(tr("Cuma günü yayına çıkıyoruz, hazır mıyız bir bakalım."), NAMES)?.kind).not.toBe("decision");
+  });
+
+  it("reads what follows a short agreement as the decision", () => {
+    expect(detectHighlight(line("Deal. If the test passes, the beta goes out on Friday."), NAMES)).toMatchObject({
+      kind: "decision",
+      quote: "If the test passes, the beta goes out on Friday.",
+      when: "on Friday",
+    });
+    expect(detectHighlight(line("Agreed. The old page stays for now."), NAMES)?.kind).toBe("decision");
+    expect(detectHighlight(tr("Anlaştık. Test geçerse cuma günü yayındayız."), NAMES)?.kind).toBe("decision");
+    expect(detectHighlight(line("Agreed."), NAMES)).toBeNull();
+  });
+
+  it("gives a named person with a deadline the task", () => {
+    expect(detectHighlight(line("Doruk, numbers by Monday noon."), NAMES)).toMatchObject({
+      kind: "action",
+      owner: "Doruk",
+      when: "by Monday",
+    });
+    expect(
+      detectHighlight(tr("Elif, servis çarşamba akşamına kadar değişsin. Doruk, sonuçları perşembe öğlen isterim."), NAMES),
+    ).toMatchObject({ kind: "action", owner: "Elif", when: "çarşamba akşamına kadar" });
+  });
+
+  it("does not turn a name and a date into a task when it is only news or a question", () => {
+    expect(detectHighlight(line("Elif, the demo is on Friday."), NAMES)?.kind).toBe("date");
+    expect(detectHighlight(line("Elif, are you free on Friday?"), NAMES)?.kind).toBe("question");
+    expect(detectHighlight(line("Elif, that looks great."), NAMES)).toBeNull();
+  });
+});
+
 describe("detectHighlight: which text is read", () => {
   it("also reads the English original under a translation", () => {
     const h = detectHighlight(
