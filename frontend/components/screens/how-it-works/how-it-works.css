@@ -1,50 +1,35 @@
-/* "How it works". One screen, no scrolling from 1280x720 up. */
+/* "How it works": an ordinary page, one flow read by scrolling. */
 
 .hiw {
-  --u: clamp(13px, 0.85vw, 17px);
-  --pad: clamp(1rem, 3.3vw, 4rem);
-  font-size: max(14px, calc(var(--u) * 0.94));
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  min-height: 100dvh;
   background:
-    radial-gradient(70% 55% at 50% 42%, rgb(242 170 60 / 0.07), transparent 70%),
+    radial-gradient(70% 40rem at 50% 20rem, rgb(242 170 60 / 0.07), transparent 70%),
     var(--page);
 }
 .hiw-main {
   width: 100%;
-  max-width: 96rem;
+  max-width: 62rem;
   margin-inline: auto;
-  padding-inline: var(--pad);
-}
-.hiw-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: clamp(0.75rem, 2vh, 1.5rem);
-  padding-bottom: 3.25rem;
-}
-.hiw-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 3rem;
 }
 .hiw h1 {
-  font-size: calc(var(--u) * 3.02);
+  font-size: 2.5rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.1;
+}
+.hiw-lead {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  color: var(--soft);
 }
 .hiw-pick {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 0.5rem;
-  color: var(--muted);
+  margin-top: 1rem;
 }
 .hiw-pick button {
-  min-height: 2.75em;
+  min-height: 2.5rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -57,356 +42,133 @@
   background: rgb(242 170 60 / 0.12);
   color: var(--amber);
 }
-.hiw-rail {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
+
+/* The thin line on the left joins the parts. */
+.hiw-flow {
+  margin-top: 2rem;
+  margin-left: 0.375rem;
+  border-left: 1px solid var(--line);
 }
-.hiw-rail button {
-  width: 100%;
-  padding: 0.75rem 0.25rem 0;
-  border-top: 4px solid var(--line);
-  font-family: var(--font-display);
-  font-size: calc(var(--u) * 1.77);
+.hiw-flow > li {
+  position: relative;
+  padding: 0 0 2.25rem 2rem;
+}
+.hiw-flow > li::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: -0.4375rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  border-radius: 999px;
+  background: var(--amber);
+}
+.hiw-flow h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  text-align: left;
-  color: var(--muted);
-  cursor: pointer;
-}
-.hiw-rail li[data-done] button {
-  border-color: rgb(242 170 60 / 0.5);
-  color: var(--soft);
-}
-.hiw-rail button[aria-current="step"] {
-  border-color: var(--amber);
-  color: var(--amber);
-}
-.hiw-body {
-  display: grid;
-  flex: 1;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--u) * 26.04));
-}
-@media (max-width: 899px) {
-  .hiw-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hiw-rail button {
-    font-size: 1rem;
-  }
-}
-.hiw-card {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.75rem, 2.5vh, 1.75rem);
-  padding: clamp(1.25rem, 3vh, 2rem);
-  border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  background: var(--surface);
-}
-.hiw-show h2 {
-  font-size: calc(var(--u) * 2.08);
-  font-weight: 600;
-  line-height: 1.1;
-}
-.hiw-who {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: auto;
-  font-size: calc(var(--u) * 1.56);
-  font-weight: 700;
-}
-.hiw-code,
-.hiw-lang {
-  font-size: 1rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-.hiw-sentence {
-  margin-bottom: auto;
-  font-size: calc(var(--u) * 4.38);
-  font-weight: 700;
   line-height: 1.2;
-  text-wrap: balance;
 }
-.hiw-wave {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  height: calc(var(--u) * 13.54);
+.hiw-note {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  color: var(--muted);
 }
-.hiw-wave i {
-  flex: 1;
-  border-radius: 999px;
-  background: var(--amber);
-}
+
 .hiw-play {
-  display: inline-flex;
+  display: grid;
   flex: none;
-  align-items: center;
-  align-self: start;
-  gap: 0.625rem;
-  min-height: calc(var(--u) * 3.23);
-  margin-bottom: auto;
-  padding: 0 1.5rem;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 999px;
   background: var(--amber);
-  font-size: calc(var(--u) * 1.25);
-  font-weight: 700;
   color: var(--page);
   cursor: pointer;
 }
 .hiw-play svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1rem;
+  height: 1rem;
 }
-.hiw-rows {
+.hiw-voice {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-evenly;
-}
-.hiw-rows li {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 12.5) minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
-  padding-block: calc(var(--u) * 0.16);
-}
-.hiw-rows li + li {
-  border-top: 1px solid var(--line);
-}
-.hiw-rows p {
-  font-size: calc(var(--u) * 1.84);
-  line-height: 1.25;
-}
-.hiw-rows li[data-original] p,
-.hiw-rows li[data-original] .hiw-lang {
-  color: var(--amber);
-}
-.hiw-rows .hiw-lang {
-  font-size: calc(var(--u) * 1.35);
-}
-.hiw-rows .hiw-play {
-  margin: 0;
-  width: 100%;
-  min-height: calc(var(--u) * 2.81);
-  font-size: calc(var(--u) * 1.15);
-}
-.hiw-screens {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1.2fr 1.5fr 0.8fr;
-  align-items: center;
-  gap: 1rem;
-}
-.hiw-screens figure > div {
-  display: flex;
-  min-height: calc(var(--u) * 15.62);
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--page);
-}
-.hiw-screens figure[data-kind="Phone"] > div {
-  min-height: calc(var(--u) * 20.83);
-  border-radius: 1.75rem;
-}
-.hiw-screens p {
-  flex: 1;
-  font-size: calc(var(--u) * 1.77);
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-}
-.hiw-screens figcaption {
-  margin-top: 0.625rem;
-  font-size: calc(var(--u) * 1.15);
-  text-align: center;
-  color: var(--muted);
-}
-.hiw-model h3 {
-  font-family: var(--font-display);
-  font-size: calc(var(--u) * 0.99);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.hiw-name {
-  font-size: calc(var(--u) * 1.98);
-  font-weight: 700;
-  line-height: 1.2;
-}
-.hiw-model > div:first-child .hiw-name {
-  color: var(--amber);
-}
-.hiw-id {
-  margin-top: 0.25rem;
-  font-size: calc(var(--u) * 0.99);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-.hiw-model ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font-size: calc(var(--u) * 1.25);
-  color: var(--soft);
-}
-.hiw-note {
-  font-size: calc(var(--u) * 0.94);
-  color: var(--muted);
-}
-
-/* ---- Motion: the sentence travels, each stage arrives ---- */
-
-.hiw-track {
-  position: relative;
-  height: calc(var(--u) * 3.33);
-  margin-bottom: -0.5rem;
-}
-.hiw-line {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  height: 2px;
-  width: calc((var(--at) + 0.5) * 20%);
-  background: linear-gradient(90deg, transparent, var(--amber));
-  transition: width 800ms cubic-bezier(0.65, 0, 0.25, 1);
-}
-.hiw-token {
-  position: absolute;
-  top: 0;
-  left: calc(var(--at) * 20%);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: calc(20% - 0.6rem);
-  height: calc(var(--u) * 3.33);
-  padding: 0 1rem 0 0.625rem;
-  border: 2px solid var(--amber);
-  border-radius: 999px;
-  background: var(--raised);
-  box-shadow: 0 10px 30px -12px rgb(242 170 60 / 0.6);
-  transition: left 800ms cubic-bezier(0.65, 0, 0.25, 1);
-  animation: hiw-pop 500ms ease both;
-}
-.hiw-token > span:last-child {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  animation: hiw-pop 500ms 350ms ease both;
-}
-.hiw-snip,
-.hiw-codes {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: 700;
-}
-.hiw-codes {
-  text-transform: uppercase;
-  color: var(--amber);
-  font-size: 0.9375rem;
-}
-.hiw-mini {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  height: 1.75rem;
-}
-.hiw-mini i {
-  width: 4px;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--amber);
-  animation: hiw-level 900ms ease-in-out infinite;
-}
-.hiw-show {
-  animation: hiw-arrive 500ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.hiw-sentence span,
-.hiw-rows li,
-.hiw-screens figure {
-  animation: hiw-arrive 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.hiw-sentence span {
-  display: inline-block;
-  white-space: pre;
-}
-.hiw-screens figure {
-  animation-delay: 350ms;
-}
-.hiw-screens figure:nth-child(2) {
-  animation-delay: 550ms;
-}
-.hiw-screens figure:nth-child(3) {
-  animation-delay: 750ms;
-}
-.hiw-wave i {
-  transition: height 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@keyframes hiw-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-@keyframes hiw-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-@keyframes hiw-level {
-  0%,
-  100% {
-    transform: scaleY(0.25);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-@media (max-width: 899px) {
-  .hiw-track {
-    display: none;
-  }
-}
-
-.hiw-rows p {
-  line-height: 1.2;
-}
-.hiw-codes,
-.hiw-snip {
-  font-size: calc(var(--u) * 1.15);
-}
-
-.hiw h1 {
-  font-size: 2.5rem;
-}
-.hiw-main {
-  flex: none;
-  gap: 1.5rem;
-  padding-block: 0.75rem 3rem;
-}
-.hiw-body {
-  flex: none;
-  min-height: calc(var(--u) * 34);
 }
 .hiw-wave {
-  height: calc(var(--u) * 12);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.1875rem;
+  height: 3.5rem;
 }
-.hiw-screens {
-  grid-template-columns: 1fr 2fr 0.8fr;
+.hiw-wave i {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--amber);
 }
-.hiw-screens p {
-  font-size: calc(var(--u) * 1.4);
+.hiw-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+.hiw-who {
+  font-weight: 700;
+}
+.hiw-sentence {
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.hiw-list li {
+  display: grid;
+  grid-template-columns: auto 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.625rem;
+}
+.hiw-list li + li {
+  border-top: 1px solid var(--line);
+}
+.hiw-list span {
+  color: var(--muted);
+}
+.hiw-list p {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.hiw-list li[data-original] span,
+.hiw-list li[data-original] p {
+  color: var(--amber);
+}
+
+/* The room's own caption, small. */
+.hiw-caption {
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #0a0b0d;
+  text-align: center;
+}
+.hiw-meta {
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+  font-weight: 700;
+}
+.hiw-big {
+  margin-top: 0.75rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.hiw-orig {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  color: var(--sand);
+}
+.hiw-foot {
+  font-size: 0.9375rem;
+  color: var(--muted);
 }
