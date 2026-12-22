@@ -35,7 +35,7 @@ function parseChoice(raw: string): Choice | null {
 
 const BUTTONS = LANGUAGES.map((l) => ({
   ...l,
-  hint: { tr: "Turkish", en: "English", de: "German" }[l.code] ?? l.label,
+  hint: { tr: "Turkish", de: "German", es: "Spanish", fr: "French" }[l.code],
 }));
 
 /** The audience page on a phone (T-40): pick a language, then read the meeting live. */
@@ -100,7 +100,7 @@ function Picker({ roomId, onChoose }: { roomId: string; onChoose: (c: Choice) =>
               <span className="ls-lang-code">{l.code.toUpperCase()}</span>
               <span className="ls-lang-text">
                 <b>{l.label}</b>
-                <span>{l.hint}</span>
+                {l.hint && <span>{l.hint}</span>}
               </span>
               <span className="ls-lang-go" aria-hidden="true">→</span>
             </button>
