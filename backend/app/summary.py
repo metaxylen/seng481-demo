@@ -25,6 +25,9 @@ NOTES_DEADLINE_S = 20.0  # live notes run in the background: a busy Gemini may t
 DEFAULT_BACKOFF_S = 60.0  # how long Gemini is skipped after a 429 without a retry delay
 MAX_BACKOFF_S = 300.0
 MAX_GEMINI_IN_FLIGHT = 3  # calls running at once; more fail fast instead of piling up threads
+# Questions people are waiting on have their own slots: background notes, or a request that
+# timed out for its caller but is still running, can never make a question fail at once.
+MAX_URGENT_IN_FLIGHT = 4
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _WORD = re.compile(r"\w+")
@@ -121,7 +124,10 @@ class GeminiUnavailable(Exception):
 _state_lock = threading.Lock()
 _unavailable_until = 0.0  # time.monotonic() until which every call goes straight to the fallback
 _slots = threading.BoundedSemaphore(MAX_GEMINI_IN_FLIGHT)
-_executor = ThreadPoolExecutor(max_workers=MAX_GEMINI_IN_FLIGHT, thread_name_prefix="gemini")
+_urgent_slots = threading.BoundedSemaphore(MAX_URGENT_IN_FLIGHT)
+_executor = ThreadPoolExecutor(
+    max_workers=MAX_GEMINI_IN_FLIGHT + MAX_URGENT_IN_FLIGHT, thread_name_prefix="gemini"
+)
 
 
 def gemini_backoff_remaining() -> float:
@@ -172,7 +178,7 @@ def _request_gemini(prompt: str, settings: Settings) -> str:
     return interaction.output_text
 
 
-def _run_slot(prompt: str, settings: Settings) -> str:
+def _run_slot(prompt: str, settings: Settings, slots: threading.Semaphore) -> str:
     try:
         return _request_gemini(prompt, settings)
     except BaseException as exc:
@@ -180,21 +186,24 @@ def _run_slot(prompt: str, settings: Settings) -> str:
             _start_backoff(_retry_delay_s(exc))
         raise
     finally:
-        _slots.release()
+        slots.release()
 
 
-def _call_gemini(prompt: str, settings: Settings, deadline_s: float | None = None) -> str:
+def _call_gemini(
+    prompt: str, settings: Settings, deadline_s: float | None = None, urgent: bool = False
+) -> str:
     """Blocking Gemini call with a hard deadline. Raises (never hangs) so callers fall back."""
     deadline_s = SUMMARY_DEADLINE_S if deadline_s is None else deadline_s
     remaining = gemini_backoff_remaining()
     if remaining > 0:
         raise GeminiUnavailable(f"Gemini is rate limited for another {remaining:.0f} s")
-    if not _slots.acquire(blocking=False):
+    slots = _urgent_slots if urgent else _slots
+    if not slots.acquire(blocking=False):
         raise GeminiUnavailable("too many Gemini calls in flight")
     try:
-        future: Future[str] = _executor.submit(_run_slot, prompt, settings)
+        future: Future[str] = _executor.submit(_run_slot, prompt, settings, slots)
     except BaseException:
-        _slots.release()
+        slots.release()
         raise
     try:
         return future.result(timeout=deadline_s)

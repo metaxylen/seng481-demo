@@ -92,6 +92,7 @@ class Room:
     live_summary_task: asyncio.Task | None = None
     live_summary_entries: int = 0  # transcript length the latest notes were made from
     live_summaries: dict[str, dict] = field(default_factory=dict)  # language -> message
+    epoch: int = 0  # goes up when the transcript is started over (the demo's "Play again")
 
     def add_participant(
         self,

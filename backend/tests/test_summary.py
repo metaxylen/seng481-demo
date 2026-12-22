@@ -211,3 +211,20 @@ def test_too_many_calls_in_flight_fail_fast(monkeypatch, fresh_gemini_state):
     release.set()
     for t in threads:
         t.join(5)
+
+
+def test_a_question_is_never_refused_because_background_calls_are_stuck(
+    monkeypatch, fresh_gemini_state
+):
+    release = threading.Event()
+    monkeypatch.setattr(
+        summary, "_request_gemini", lambda p, s: release.wait(30) if p == "notes" else "answer"
+    )
+    settings = _settings(GEMINI_API_KEY="k")
+    for _ in range(summary.MAX_GEMINI_IN_FLIGHT):  # timed out for the caller, still running
+        with pytest.raises(summary.GeminiUnavailable):
+            summary._call_gemini("notes", settings, 0.05)
+    with pytest.raises(summary.GeminiUnavailable, match="in flight"):
+        summary._call_gemini("notes", settings, 0.05)
+    assert summary._call_gemini("question", settings, 5, urgent=True) == "answer"
+    release.set()

@@ -250,7 +250,7 @@ def answer_question(
     # more. Two tries of 7 s stay inside the 15 s the panel waits.
     for attempt in (1, 2):
         try:
-            return _call_gemini(prompt, settings).strip() or FAILED_ANSWER
+            return _call_gemini(prompt, settings, urgent=True).strip() or FAILED_ANSWER
         except Exception:
             logger.warning("Gemini answer failed (try %d of 2)", attempt, exc_info=True)
     return FAILED_ANSWER
@@ -291,12 +291,13 @@ async def refresh_live_summary(room: Room, settings: Settings) -> None:
         return  # nothing new was said since the last notes
     room.live_summary_last = time.monotonic()
     room.live_summary_entries = len(entries)
+    epoch = room.epoch
     try:
         notes = await asyncio.to_thread(make_live_notes, entries, languages, settings)
     except Exception:
         logger.warning("live summary failed; the previous notes stay", exc_info=True)
         return
-    if room.ended:
+    if room.ended or room.epoch != epoch:
         return
     ts = time.time()
     for code, note in notes.items():
