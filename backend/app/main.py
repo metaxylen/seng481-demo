@@ -62,6 +62,7 @@ from app.protocol import (
 from app.rooms import Participant, Room, RoomError
 from app.services import Services, build_services
 from app.summary import summarize_meeting
+from app.summary_view import add_summary_view
 from app.transcript_export import (
     render_transcript_srt,
     render_transcript_txt,
@@ -614,6 +615,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 if not p.viewer  # audience phones and the stage are not people in the meeting
             ],
         }
+
+    add_summary_view(app, services)
 
     @app.websocket("/ws")
     async def ws_endpoint(websocket: WebSocket) -> None:
