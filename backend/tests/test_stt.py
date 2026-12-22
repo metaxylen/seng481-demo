@@ -210,3 +210,31 @@ def test_whisper_final_uses_beam_5_partial_beam_1_and_meeting_prompt():
     assert [c["beam_size"] for c in calls] == [1, 5]
     assert all(c["condition_on_previous_text"] is False and c["vad_filter"] for c in calls)
     assert "sprint" in calls[0]["initial_prompt"]
+
+
+def _gemini_with(reply):
+    return GeminiTranscriber(Settings(gemini_api_key="k"), post=lambda *a: reply)
+
+
+def test_gemini_silence_is_an_empty_transcript_not_an_outage():
+    # The real answer for a clip without speech: a finished candidate with no content at all.
+    class Whisper:
+        def transcribe_final(self, *a):
+            raise AssertionError("silence must not fall back to Whisper")
+
+    gemini = _gemini_with({"candidates": [{"finishReason": "STOP", "index": 0}]})
+    first = GeminiFirstTranscriber(gemini, Whisper(), 15.0)
+    assert first.transcribe_final(b"x", "audio/webm", "tr").text == ""
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"promptFeedback": {"blockReason": "OTHER"}},
+        {"candidates": [{"finishReason": "SAFETY"}]},
+        {"candidates": [{"finishReason": "MAX_TOKENS"}]},
+    ],
+)
+def test_gemini_reply_without_a_transcript_still_fails(reply):
+    with pytest.raises(Exception):  # noqa: B017 - any failure means "use Whisper"
+        _gemini_with(reply).transcribe(b"x", "audio/webm", "tr")

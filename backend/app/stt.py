@@ -164,7 +164,13 @@ class GeminiTranscriber:
             # General Gemini models think by default; transcription does not need it.
             body["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
         reply = self._post(GEMINI_URL.format(model=self.model), self.api_key, body, self.timeout)
-        parts = reply["candidates"][0]["content"].get("parts") or []
+        candidate = reply["candidates"][0]
+        content = candidate.get("content")
+        # No clear speech is answered with a finished candidate that has no content at all.
+        # Anything else without content (blocked, cut off) is a real failure.
+        if content is None and candidate.get("finishReason") != "STOP":
+            raise ValueError(f"Gemini gave no transcript ({candidate.get('finishReason')})")
+        parts = (content or {}).get("parts") or []
         text = "".join(part.get("text", "") for part in parts).strip()
         return TranscriptResult(text=text, language=language, duration_s=0.0)
 
