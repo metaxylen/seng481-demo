@@ -310,3 +310,23 @@
 .body {
   font-size: 1.05em;
 }
+/* Each number sits over its own label, inside its card. */
+.page .value {
+  font-size: 2.6em;
+  white-space: nowrap;
+}
+.page .value .pair {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.page .value .pair + .pair {
+  margin-left: 0.7em;
+}
+.page .value .pair small {
+  margin-left: 0;
+  font-size: 0.34em;
+}
+.page .panel {
+  min-height: 0;
+}

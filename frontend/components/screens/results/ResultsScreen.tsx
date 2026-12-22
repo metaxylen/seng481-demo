@@ -37,9 +37,12 @@ const MEASURES: { id: MeasureId; name: string; value: ReactNode; plain: string; 
     name: "Word error rate",
     value: (
       <>
-        {WER[0].small}
-        <small>% TR</small> {WER[1].small}
-        <small>% EN</small>
+        {WER.map((x) => (
+          <span key={x.lang} className={css.pair}>
+            {x.small}
+            <small>% {x.lang === "Turkish" ? "TR" : "EN"}</small>
+          </span>
+        ))}
       </>
     ),
     plain: "Roughly how many words in 100 are written down wrong. Lower is better.",

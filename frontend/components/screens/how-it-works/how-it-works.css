@@ -404,3 +404,9 @@
 .hiw-wave {
   height: calc(var(--u) * 12);
 }
+.hiw-screens {
+  grid-template-columns: 1fr 2fr 0.8fr;
+}
+.hiw-screens p {
+  font-size: calc(var(--u) * 1.4);
+}
