@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { KindIcon } from "@/components/Highlights";
 import { AssistantIcon, CloseIcon, SendIcon } from "@/components/cinema/icons";
 import {
+  answerScrollTop,
   assistantNotice,
   CARD_ROOM_QUERY,
   cardMaxHeight,
@@ -38,6 +39,7 @@ const THINKING_TICK_MS = 1_000;
 export type AssistantMode = "drawer" | "card" | "pill" | "hidden";
 
 const sectionTitle = "font-display text-xs font-semibold uppercase tracking-[0.16em] text-muted";
+const cardPresetLabels = ["Catch me up", "Action items", "Was I mentioned?"];
 
 export function AssistantPanel({
   assistant,
@@ -156,17 +158,34 @@ export function AssistantPanel({
     return () => clearInterval(id);
   }, [pending, mode]);
 
-  // A new question or answer scrolls into view.
-  const answered = assistant.questions.filter((q) => q.answer !== null).length;
-  // Not on first show: the card opens at the top, where the live notes are.
-  const lastCount = useRef(assistant.questions.length + answered);
-  useEffect(() => {
-    const count = assistant.questions.length + answered;
-    if (count === lastCount.current) return;
-    lastCount.current = count;
+  // Keep the notes at the top on first open. Re-measure when the reply replaces
+  // "Thinking…" and the composer loses its waiting message.
+  const latest = assistant.questions.at(-1);
+  const previous = useRef(latest);
+  useLayoutEffect(() => {
+    if (previous.current === latest) return;
+    previous.current = latest;
     const el = thread.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [assistant.questions.length, answered]);
+    const exchange = el?.querySelector<HTMLElement>('[role="log"] > li:last-child');
+    if (!el || !exchange) return;
+    const reveal = () => {
+      el.scrollTop = answerScrollTop(el.clientHeight, el.scrollHeight, exchange.offsetTop);
+      return el.scrollTop;
+    };
+    let position = reveal();
+    if (!floating) return;
+
+    // Follow a projector resize only while the reader is still at the answer.
+    // Growing the viewport can also clamp the previous position to the new end.
+    const sizes = new ResizeObserver(() => {
+      const expected = Math.min(position, el.scrollHeight - el.clientHeight);
+      if (Math.abs(el.scrollTop - expected) <= 1) position = reveal();
+      else sizes.disconnect();
+    });
+    sizes.observe(el);
+    sizes.observe(exchange);
+    return () => sizes.disconnect();
+  }, [latest, floating]);
 
   function ask(text: string) {
     const question = cleanQuestion(text);
@@ -232,8 +251,8 @@ export function AssistantPanel({
         <div
           ref={thread}
           className={
-            "stage-scroll flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain pb-4 " +
-            (drawer ? "px-5" : "px-4")
+            "stage-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pb-4 " +
+            (drawer ? "gap-6 px-5" : "gap-4 px-4 [overflow-anchor:none]")
           }
         >
           {notice ? (
@@ -365,19 +384,20 @@ export function AssistantPanel({
                 </ul>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {presetQuestions(selfName).map((preset) => (
+                  {presetQuestions(selfName).map((preset, index) => (
                     <button
                       key={preset}
+                      title={drawer ? undefined : preset}
                       type="button"
                       disabled={!canAsk || waiting}
                       onClick={() => ask(preset)}
                       className={
                         "rounded-full border border-white/15 font-bold " +
-                        (drawer ? "min-h-11 px-4 text-base" : "min-h-9 px-3 text-sm") +
+                        (drawer ? "min-h-11 px-4 text-base" : "min-h-9 px-2 text-sm") +
                         " text-soft transition-colors hover:border-white/35 hover:text-fg disabled:opacity-40"
                       }
                     >
-                      {preset}
+                      {drawer ? preset : (cardPresetLabels[index] ?? preset)}
                     </button>
                   ))}
                 </div>

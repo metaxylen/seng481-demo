@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addAnswer,
   addQuestion,
+  answerScrollTop,
   assistantNotice,
   cleanQuestion,
   hasFreshNotes,
@@ -206,5 +207,24 @@ describe("answer timeout", () => {
   });
   it("a late answer still shows as answered", () => {
     expect(questionStatus({ ...pending, answer: "Late." }, { q1: 0 }, 99999)).toBe("answered");
+  });
+});
+
+describe("answerScrollTop", () => {
+  it.each([479, 656, 836])("reveals both successive exchanges in a %ipx thread", (height) => {
+    for (const [top, size] of [[800, 246], [1058, 306]]) {
+      const bottom = top + size + 16;
+      const scroll = answerScrollTop(height, bottom, top);
+      expect(scroll).toBeLessThanOrEqual(top);
+      expect(scroll + height).toBe(bottom);
+    }
+  });
+
+  it("keeps the question at the top when the answer overflows", () => {
+    expect(answerScrollTop(479, 1500, 800)).toBe(800);
+  });
+
+  it("leaves a short thread at the top", () => {
+    expect(answerScrollTop(836, 420, 120)).toBe(0);
   });
 });

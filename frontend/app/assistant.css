@@ -76,3 +76,88 @@
     line-height: 1.4;
   }
 }
+
+.cinema .assistant-card h3 {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  color: var(--soft);
+}
+
+.cinema .assistant-card h3 :is(svg, .tabular-nums) {
+  color: var(--amber);
+}
+
+.cinema .assistant-card [aria-labelledby="ai-actions"] li {
+  padding: 0.375rem 0.75rem;
+  gap: 0.25rem;
+}
+
+.cinema .assistant-card [aria-labelledby="ai-actions"] .text-sm {
+  line-height: 1.25;
+}
+
+/* Keep the answer at full size. Use tighter leading only for the live notes. */
+@media (min-width: 1440px) {
+  .cinema .assistant-card section:not([aria-labelledby="ai-ask"]) :is(.text-base, .text-lg) {
+    font-size: clamp(1.125rem, 1.85dvh, 1.25rem);
+    line-height: 1.28;
+  }
+}
+
+@media (max-height: 940px), (min-width: 1440px) and (max-height: 1080px) {
+  .cinema .assistant-card :is(header, form) {
+    padding-block: 0.5rem;
+  }
+
+  .cinema .assistant-card .stage-scroll {
+    gap: 0.75rem;
+  }
+
+  .cinema .assistant-card [aria-labelledby="ai-actions"] .text-sm > span {
+    padding-block: 0;
+  }
+
+  .cinema .assistant-card :is(section, section > ul:not([role="log"])) {
+    gap: 0.375rem;
+  }
+
+  .cinema .assistant-card [aria-labelledby="ai-actions"] li {
+    padding-block: 0.25rem;
+    gap: 0.125rem;
+  }
+}
+
+/* Leave space between the preset row and the composer on projectors. */
+@media (min-width: 1440px) and (max-height: 1080px) {
+  .cinema .assistant-card .stage-scroll:has(#ai-ask + div) {
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* The three presets share one row where the card is wide enough; the header stays on two lines. */
+.cinema .assistant-card header p {
+  white-space: nowrap;
+}
+
+@media (max-width: 1439.98px) {
+  .cinema .assistant-card header p:last-child {
+    font-size: 0.8125rem;
+  }
+}
+
+.cinema .assistant-card [aria-labelledby="ai-ask"] button {
+  white-space: nowrap;
+}
+
+@media (min-width: 1440px) {
+  .cinema .assistant-card [aria-labelledby="ai-ask"] > div {
+    gap: 0.375rem;
+  }
+
+  .cinema .assistant-card [aria-labelledby="ai-ask"] > div > button {
+    font-size: 0.875rem;
+    padding-inline: 0.625rem;
+  }
+}

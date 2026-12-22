@@ -89,6 +89,11 @@ export function hasFreshNotes(notes: LiveSummaryMessage | null, seenTs: number):
 
 // ---- corner card (desktop) and answer timeout ----
 
+/** Reveal the latest exchange above the input, stopping at the question for long replies. */
+export function answerScrollTop(viewportHeight: number, contentHeight: number, questionTop: number): number {
+  return Math.max(0, Math.min(contentHeight - viewportHeight, questionTop));
+}
+
 /** The card lives in the bottom-right corner from this viewport width; below it the drawer is used. */
 export const CARD_MIN_WIDTH = 1024;
 export const CARD_MEDIA_QUERY = `(min-width: ${CARD_MIN_WIDTH}px)`;
