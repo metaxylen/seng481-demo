@@ -1,0 +1,275 @@
+/* "How it works". One screen, no scrolling from 1280x720 up. */
+
+.hiw {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(70% 55% at 50% 42%, rgb(242 170 60 / 0.07), transparent 70%),
+    var(--page);
+}
+.hiw-top,
+.hiw-main {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+.hiw-top {
+  display: flex;
+  align-items: center;
+  height: 4rem;
+}
+.hiw-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2vh, 1.5rem);
+  padding-bottom: 1rem;
+}
+.hiw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.hiw h1 {
+  font-size: clamp(2.25rem, 5.5vh, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+}
+.hiw-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.hiw-pick button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--soft);
+  cursor: pointer;
+}
+.hiw-pick button[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: rgb(242 170 60 / 0.12);
+  color: var(--amber);
+}
+.hiw-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.hiw-rail button {
+  width: 100%;
+  padding: 0.75rem 0.25rem 0;
+  border-top: 4px solid var(--line);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.2vh, 2rem);
+  font-weight: 600;
+  text-align: left;
+  color: var(--muted);
+  cursor: pointer;
+}
+.hiw-rail li[data-done] button {
+  border-color: rgb(242 170 60 / 0.5);
+  color: var(--soft);
+}
+.hiw-rail button[aria-current="step"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.hiw-body {
+  display: grid;
+  flex: 1;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+}
+@media (max-width: 899px) {
+  .hiw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hiw-rail button {
+    font-size: 1rem;
+  }
+}
+.hiw-card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.5vh, 1.75rem);
+  padding: clamp(1.25rem, 3vh, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+}
+.hiw-show h2 {
+  font-size: clamp(1.5rem, 3.6vh, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.hiw-who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.hiw-code,
+.hiw-lang {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.hiw-sentence {
+  margin-bottom: auto;
+  font-size: clamp(2rem, 6.5vh, 4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.hiw-wave {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: clamp(6rem, 22vh, 14rem);
+}
+.hiw-wave i {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--amber);
+}
+.hiw-play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: start;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  margin-bottom: auto;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--amber);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--page);
+  cursor: pointer;
+}
+.hiw-play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.hiw-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.hiw-rows li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+.hiw-rows li + li {
+  border-top: 1px solid var(--line);
+}
+.hiw-rows p {
+  font-size: clamp(1.25rem, 3.2vh, 2rem);
+  line-height: 1.25;
+}
+.hiw-rows li[data-original] p,
+.hiw-rows li[data-original] .hiw-lang {
+  color: var(--amber);
+}
+.hiw-rows .hiw-lang {
+  font-size: 1.25rem;
+}
+.hiw-rows .hiw-play {
+  margin: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: 1.0625rem;
+}
+.hiw-screens {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.2fr 1.5fr 0.8fr;
+  align-items: center;
+  gap: 1rem;
+}
+.hiw-screens figure > div {
+  display: flex;
+  min-height: clamp(9rem, 26vh, 18rem);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--page);
+}
+.hiw-screens figure[data-kind="Phone"] > div {
+  min-height: clamp(13rem, 36vh, 24rem);
+  border-radius: 1.75rem;
+}
+.hiw-screens p {
+  flex: 1;
+  font-size: clamp(1.125rem, 2.8vh, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.hiw-screens figcaption {
+  margin-top: 0.625rem;
+  font-size: 1.125rem;
+  text-align: center;
+  color: var(--muted);
+}
+.hiw-model h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hiw-name {
+  font-size: clamp(1.375rem, 3.2vh, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hiw-model > div:first-child .hiw-name {
+  color: var(--amber);
+}
+.hiw-id {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hiw-model ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: clamp(1rem, 2.2vh, 1.25rem);
+  color: var(--soft);
+}
+.hiw-note {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+@media (max-width: 1279px) {
+  .hiw-main {
+    padding-bottom: 3.25rem;
+  }
+}
