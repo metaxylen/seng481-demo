@@ -120,6 +120,13 @@ export type AnswerMessage = {
 
 export type MeetingEndedMessage = { type: "meeting_ended" };
 
+/**
+ * Where the saved demo meeting is (demo room only). `starting` also means "clear captions and
+ * notes"; `waiting`: the next line is held while a visitor talks.
+ */
+export type DemoState = "starting" | "playing" | "waiting" | "finished";
+export type DemoStatusMessage = { type: "demo_status"; state: DemoState };
+
 /** Viewers in the room, in total and per language code. Sent when viewers come and go. */
 export type AudienceMessage = {
   type: "audience";
@@ -194,6 +201,7 @@ export type ServerMessage =
   | LiveSummaryMessage
   | AnswerMessage
   | MeetingEndedMessage
+  | DemoStatusMessage
   | AudienceMessage
   | ReactionMessage
   | CameraMessage
@@ -267,6 +275,7 @@ const FIELD_CHECKS: Record<string, Record<string, (v: unknown) => boolean>> = {
   live_summary: { language: isStr, text: isStr, decisions: isStrArray, action_items: isActionItems, ts: isNum },
   answer: { question_id: isStr, language: isStr, text: isStr },
   meeting_ended: {},
+  demo_status: { state: (v) => v === "starting" || v === "playing" || v === "waiting" || v === "finished" },
   audience: { total: isNum, by_language: isCountMap },
   reaction: { counts: isCountMap },
   camera: { participant_id: isStr, on: isBool },
@@ -386,6 +395,11 @@ export function buildTestUtteranceMessage(
 
 export function buildEndMeetingMessage(): string {
   return JSON.stringify({ type: "end_meeting" });
+}
+
+/** "Play again" in the saved demo room: from line one, for everybody. */
+export function buildDemoRestartMessage(): string {
+  return JSON.stringify({ type: "demo_restart" });
 }
 
 export function buildSpeakingMessage(active: boolean): string {

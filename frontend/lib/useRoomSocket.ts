@@ -7,6 +7,7 @@ import {
   buildAskMessage,
   buildCameraMessage,
   buildEndMeetingMessage,
+  buildDemoRestartMessage,
   buildJoinMessage,
   buildPartialAudioMessage,
   buildLeaveMessage,
@@ -22,6 +23,7 @@ import {
   type ParticipantInfo,
   type SummaryMessage,
   type TtsAudioMessage,
+  type DemoState,
 } from "@/lib/protocol";
 import {
   initialRoomState,
@@ -65,6 +67,10 @@ export type RoomApi = {
   setMic(on: boolean): void;
   /** Switch read-aloud on or off for this participant. */
   setTts(on: boolean): void;
+  /** Where the saved demo meeting's replay is; null in every other room. */
+  demoState: DemoState | null;
+  /** "Play again" in the saved demo room: from line one, for everybody. */
+  restartDemo(): void;
   /** Other people's mic state as they reported it; an id that is missing is unknown. */
   mics: Record<string, boolean>;
   /** The live AI assistant panel (T-41). */
@@ -263,6 +269,10 @@ export function useRoomSocket(info: JoinInfo | null): RoomApi {
 
   const sendChat = useCallback((text: string): boolean => send(buildChatMessage(text)), [send]);
 
+  const restartDemo = useCallback(() => {
+    send(buildDemoRestartMessage());
+  }, [send]);
+
   const endMeeting = useCallback(() => {
     send(buildEndMeetingMessage());
   }, [send]);
@@ -328,6 +338,8 @@ export function useRoomSocket(info: JoinInfo | null): RoomApi {
     setSpeaking,
     setMic,
     setTts,
+    demoState: state.demoState,
+    restartDemo,
     mics: state.mics,
     assistant: state.assistant,
     ask,

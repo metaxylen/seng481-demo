@@ -2,6 +2,7 @@ import { addAnswer, addQuestion, initialAssistantState, type AssistantState } fr
 import { appendChat } from "@/lib/chat";
 import type {
   ChatServerMessage,
+  DemoState,
   ErrorMessage,
   ParticipantInfo,
   ServerMessage,
@@ -89,6 +90,8 @@ export type RoomState = {
   chat: ChatServerMessage[];
   /** Counts the server's `chat_limit` refusals, so the chat panel can show its note each time. */
   chatLimited: number;
+  /** Where the saved demo meeting's replay is; null in every other room. */
+  demoState: DemoState | null;
 };
 
 export type RoomAction =
@@ -119,6 +122,7 @@ export const initialRoomState: RoomState = {
   mics: {},
   chat: [],
   chatLimited: 0,
+  demoState: null,
 };
 
 const keepPresent = (speakers: SpeakerActivity[], participants: ParticipantInfo[]) =>
@@ -326,6 +330,19 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       return { ...state, assistant: { ...state.assistant, notes: msg } };
     case "answer":
       return { ...state, assistant: addAnswer(state.assistant, msg) };
+    case "demo_status":
+      // A new start of the saved meeting: the captions, notes and answers of the last one go.
+      if (msg.state !== "starting") return { ...state, demoState: msg.state };
+      return {
+        ...state,
+        demoState: msg.state,
+        lines: [],
+        partials: [],
+        speakers: [],
+        doneIds: [],
+        ttsQueue: [],
+        assistant: { ...initialAssistantState, available: state.assistant.available },
+      };
     case "meeting_ended":
       return { ...state, ended: true, speakers: [], partials: [], cameras: [] };
     case "audience":

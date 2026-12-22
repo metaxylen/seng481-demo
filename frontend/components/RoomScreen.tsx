@@ -37,7 +37,7 @@ import "@/app/chat.css";
 import { cameraButtonModel } from "@/lib/cameraButton";
 import { buildTiles } from "@/lib/cameraTiles";
 import { BACKEND_HTTP_URL } from "@/lib/config";
-import { dubbingVolume, voiceLabel } from "@/lib/dubbing";
+import { dubbingVolume, isDubbedLine, voiceLabel } from "@/lib/dubbing";
 import { collectHighlights } from "@/lib/highlights";
 import { buildInviteUrl } from "@/lib/invite";
 import { diffParticipants, type PresenceToast } from "@/lib/participantToasts";
@@ -115,6 +115,12 @@ function useReadAloud(room: RoomApi, initial: boolean) {
 
   useEffect(() => {
     const queue = queueRef.current;
+    // The saved demo meeting started over: its clips are gone, and so is what was playing.
+    if (room.ttsQueue.length < handedOver.current) {
+      handedOver.current = 0;
+      queue?.clear();
+      playerRef.current?.stop();
+    }
     const fresh = room.ttsQueue.slice(handedOver.current);
     handedOver.current = room.ttsQueue.length;
     if (!enabled || !queue) return;
@@ -163,8 +169,9 @@ function useReadAloud(room: RoomApi, initial: boolean) {
   const nowPlayingVoice = nowPlaying
     ? room.ttsQueue.find((m) => m.utterance_id === nowPlaying)?.voice
     : undefined;
+  const playingDub = nowPlaying !== null && isDubbedLine(room.lines.find((l) => l.id === nowPlaying));
   const dubbing =
-    enabled && !muted && nowPlaying ? { lineId: nowPlaying, label: voiceLabel(nowPlayingVoice) } : null;
+    enabled && !muted && playingDub ? { lineId: nowPlaying!, label: voiceLabel(nowPlayingVoice) } : null;
 
   return { muted, toggleMute, unavailable: enabled && !muted && unavailable, dubbing };
 }
@@ -290,9 +297,55 @@ export function RoomScreen({
   );
 }
 
+/** Ignore a second press for as long as the server does (backend app/demo/replay.py). */
+const PLAY_AGAIN_COOLDOWN_MS = 5000;
+
+/** "Play again" for the saved demo meeting: from line one, for everybody in the room. */
+function PlayAgainButton({
+  onPress,
+  finished,
+  disabled,
+}: {
+  onPress: () => void;
+  /** The recording has played to the end: this is the next thing to do. */
+  finished: boolean;
+  disabled: boolean;
+}) {
+  const [cooling, setCooling] = useState(false);
+  useEffect(() => {
+    if (!cooling) return;
+    const id = setTimeout(() => setCooling(false), PLAY_AGAIN_COOLDOWN_MS);
+    return () => clearTimeout(id);
+  }, [cooling]);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setCooling(true);
+        onPress();
+      }}
+      disabled={disabled || cooling}
+      aria-label="Play again"
+      title="Play the recorded meeting again from the first line, for everyone"
+      className={
+        "flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border px-3 text-sm font-bold transition-colors hover:bg-white/12 disabled:opacity-50 " +
+        (finished ? "border-amber/60 bg-amber/12 text-amber" : "border-white/15 text-soft")
+      }
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+      <span className="max-sm:sr-only">Play again</span>
+    </button>
+  );
+}
+
 /** Slim top line: the room, whether it is live, how many are in it, and the invite. */
 function TopLine({
   recorded,
+  onPlayAgain,
+  finished = false,
   roomId,
   demo,
   status,
@@ -310,6 +363,9 @@ function TopLine({
 }: {
   /** The saved demo meeting: say that the speakers are a recording. */
   recorded?: boolean;
+  /** The saved demo meeting's "Play again", and whether it has played to the end. */
+  onPlayAgain?: () => void;
+  finished?: boolean;
   roomId: string;
   demo?: boolean;
   status: RoomApi["status"];
@@ -361,6 +417,7 @@ function TopLine({
           {recorded ? "Recorded demo meeting" : <>Live captions &middot; not recorded</>}
         </span>
       ) : null}
+      {onPlayAgain ? <PlayAgainButton onPress={onPlayAgain} finished={finished} disabled={!live} /> : null}
       {demo ? (
         <span className="shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-muted max-sm:hidden">
           demo
@@ -442,6 +499,7 @@ function TopLine({
 
 /** What the stage says before anyone has spoken. */
 function EmptyStage({
+  recorded,
   alone,
   onInvite,
   copied,
@@ -449,6 +507,8 @@ function EmptyStage({
   reconnecting = false,
 }: {
   reconnecting?: boolean;
+  /** The saved demo meeting: nobody is asked to speak or invite; the recording is about to. */
+  recorded?: RoomApi["demoState"] | "unknown";
   alone: boolean;
   onInvite: () => void;
   copied: boolean;
@@ -473,6 +533,19 @@ function EmptyStage({
               ? "The connection dropped. Trying to get back in; captions resume on their own."
               : "Joining the room. Captions start in a moment."
             : "Captions and translation are paused until the connection is back. Press Reconnect below."}
+        </p>
+      </div>
+    );
+  }
+  if (recorded) {
+    const over = recorded === "finished";
+    return (
+      <div role="status" className="flex max-w-2xl flex-col items-center gap-4 text-center">
+        <h1 className="text-[2.25rem] font-bold leading-[1.08] tracking-[-0.02em] text-fg sm:text-6xl">
+          {over ? "The meeting has ended" : "The meeting is starting"}
+        </h1>
+        <p className="max-w-md text-lg leading-snug text-soft sm:text-xl">
+          {over ? "Press Play again to hear it from the first line." : "Captions appear here in your language."}
         </p>
       </div>
     );
@@ -823,6 +896,8 @@ function CinemaRoom({
           onInvite={onCopyInvite}
           onLeave={room.leave}
           recorded={roomId === DEMO_ROOM_ID}
+          onPlayAgain={roomId === DEMO_ROOM_ID ? room.restartDemo : undefined}
+          finished={room.demoState === "finished"}
           readAloud={demo ? undefined : { muted: readAloud.muted, toggle: readAloud.toggleMute }}
           voices={demo ? undefined : { hear: hearVoices, toggle: () => setHearVoices((on) => !on) }}
           isSpeaking={speaking.size > 0}
@@ -885,6 +960,7 @@ function CinemaRoom({
           dubbing={readAloud.dubbing}
         >
           <EmptyStage
+            recorded={roomId === DEMO_ROOM_ID ? (room.demoState ?? "unknown") : undefined}
             status={room.status}
             reconnecting={room.reconnecting}
             alone={room.participants.length <= 1}
@@ -913,6 +989,12 @@ function CinemaRoom({
             onDismiss={room.clearError}
             onReconnect={room.reconnect}
           />
+          {room.demoState === "waiting" ? (
+            <p role="status" className="glass glass-solid mx-auto flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-fg">
+              <span aria-hidden="true" className="live-dot size-2 rounded-full bg-amber" />
+              Waiting for you to finish
+            </p>
+          ) : null}
           {readAloud.unavailable ? (
             <p
               role="status"

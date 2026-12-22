@@ -42,3 +42,24 @@
     right: max(0px, calc(var(--dock-w) + 2 * var(--card-reserve) - 100vw));
   }
 }
+
+/* Projectors and large screens: the answers are read from the back row. */
+@media (min-width: 1440px) {
+  .cinema {
+    --card-w: 26rem;
+    --card-reserve: 28rem;
+  }
+
+  .cinema .assistant-card {
+    max-height: min(56dvh, 40rem);
+  }
+
+  .cinema .assistant-card :is(.text-sm) {
+    font-size: 1rem;
+  }
+
+  .cinema .assistant-card :is(.text-base, .text-lg) {
+    font-size: 1.3125rem;
+    line-height: 1.4;
+  }
+}

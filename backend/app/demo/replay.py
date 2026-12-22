@@ -18,6 +18,7 @@ from pathlib import Path
 from app.assistant import schedule_live_summary
 from app.config import Settings
 from app.protocol import (
+    DemoStatusMessage,
     MicStatusMessage,
     SpeakingStatusMessage,
     Timings,
@@ -33,10 +34,10 @@ DEMO_DIR = Path(__file__).parent
 AUDIO_DIR = DEMO_DIR / "audio"
 GRACE_S = 3.0  # a room nobody joined (a refused join) is cleaned up after this
 LEAD_IN_S = 3.0  # a moment to see who is there before the first line
-ROUND_PAUSE_S = 45.0  # quiet after the goodbye: time to talk about it or ask the assistant
+RESTART_COOLDOWN_S = 5.0  # a second "Play again" press inside this is ignored  # quiet after the goodbye: time to talk about it or ask the assistant
 CLIP_MARGIN_S = 0.3  # the browser needs a moment to decode and start a clip
 VISITOR_QUIET_S = 3.0  # after a visitor stops: their caption arrives and can be read
-VISITOR_MAX_S = 40.0  # never wait longer: a lost "stopped" message must not freeze the replay
+VISITOR_MAX_S = 20.0  # never wait longer: a lost "stopped" message must not freeze the replay
 # Shown as the latency of a recorded caption: plausible numbers, nothing is measured.
 TIMINGS = Timings(stt=620, translate=240, total=900)
 
@@ -91,6 +92,10 @@ class DemoReplayer:
         self.room_id = room_id
         self.recording = recording or Recording()
         self._tasks: dict[str, asyncio.Task] = {}
+        self._restarts: dict[str, asyncio.Event] = {}
+        self._restarted: dict[str, float] = {}
+        self._states: dict[str, str] = {}  # what the clients were last told
+        self._noisy: set[str] = set()  # a wait hit its cap and no quiet was heard since
 
     def is_demo(self, room: Room) -> bool:
         return room.room_id == self.room_id
@@ -110,7 +115,27 @@ class DemoReplayer:
                 )
         task = self._tasks.get(room.room_id)
         if task is None or task.done():
+            self._states[room.room_id] = "starting"
+            self._restarts[room.room_id] = asyncio.Event()
             self._tasks[room.room_id] = asyncio.create_task(self._run(room))
+
+    def restart(self, room: Room) -> bool:
+        """"Play again": back to line one for everybody. False when there is nothing to do."""
+        event = self._restarts.get(room.room_id)
+        if not self.is_demo(room) or room.ended or event is None:
+            return False
+        now = time.monotonic()
+        if now - self._restarted.get(room.room_id, float("-inf")) < RESTART_COOLDOWN_S:
+            return False
+        self._restarted[room.room_id] = now
+        event.set()
+        return True
+
+    async def send_status(self, room: Room, participant: Participant) -> None:
+        """Tell a newcomer where the replay is (nothing outside the demo room)."""
+        state = self._states.get(room.room_id)
+        if state is not None:
+            await participant.send(to_json(DemoStatusMessage(state=state)))
 
     def seats_taken(self, room: Room) -> int:
         """Seats the virtual speakers hold: real people may still fill the whole room."""
@@ -128,34 +153,42 @@ class DemoReplayer:
         for pid in [p for p in room.participants if p.startswith("demo_")]:
             room.remove_participant(pid)
         room.entries.clear()
-        self._tasks.pop(room.room_id, None)
+        for per_room in (self._tasks, self._restarts, self._restarted, self._states):
+            per_room.pop(room.room_id, None)
+        self._noisy.discard(room.room_id)
         self.rooms.delete_if_empty(room.room_id)
 
     async def _sleep(self, room: Room, seconds: float) -> bool:
-        """Sleep; False when the meeting is over or the last real client left."""
+        """Sleep; False when the meeting is over, the last real client left or someone pressed
+        "Play again"."""
         end = time.monotonic() + seconds
+        restart = self._restarts[room.room_id]
         while time.monotonic() < end:
-            if room.ended or not self._real(room):
+            if room.ended or restart.is_set() or not self._real(room):
                 return False
             await asyncio.sleep(min(0.2, max(0.0, end - time.monotonic())))
         return True
 
     async def _run(self, room: Room) -> None:
+        """One round, then quiet (captions, notes and transcript stay) until "Play again"."""
+        restart = self._restarts[room.room_id]
         try:
             if not self._real(room):
                 await asyncio.sleep(GRACE_S)
-            if not await self._sleep(room, LEAD_IN_S):
-                return
             round_no = 0
             while self._real(room) and not room.ended:
+                restart.clear()
                 round_no += 1
-                room.entries.clear()
-                room.live_summary_entries = 0
-                for speaker in self._virtual(room):
-                    await self._broadcast_mic(room, speaker, True)  # a hands-free meeting
-                if not await self._play_round(room, round_no):
-                    break
-                if not await self._sleep(room, ROUND_PAUSE_S):
+                await self._reset(room)
+                if await self._sleep(room, LEAD_IN_S):
+                    for speaker in self._virtual(room):
+                        await self._broadcast_mic(room, speaker, True)  # a hands-free meeting
+                    await self._set_state(room, "playing")
+                    if await self._play_round(room, round_no):
+                        await self._set_state(room, "finished")
+                        while await self._sleep(room, 1.0):
+                            pass
+                if not restart.is_set():
                     break
         except asyncio.CancelledError:
             raise
@@ -163,6 +196,22 @@ class DemoReplayer:
             logger.exception("demo replay failed")
         finally:
             self._stop(room)
+
+    async def _reset(self, room: Room) -> None:
+        """A clean start: no transcript, no notes, and every screen clears its captions."""
+        room.entries.clear()
+        room.epoch += 1  # notes still being made from the old transcript are dropped
+        if room.live_summary_task is not None:
+            room.live_summary_task.cancel()
+            room.live_summary_task = None
+        room.live_summaries.clear()
+        room.live_summary_entries = 0
+        room.live_summary_last = float("-inf")
+        await self._set_state(room, "starting")
+
+    async def _set_state(self, room: Room, state: str) -> None:
+        self._states[room.room_id] = state
+        await room.broadcast(to_json(DemoStatusMessage(state=state)))
 
     async def _play_round(self, room: Room, round_no: int) -> bool:
         rec = self.recording
@@ -187,14 +236,27 @@ class DemoReplayer:
                 return False
         return True
 
+    def _visitor_talking(self, room: Room) -> bool:
+        now = time.monotonic()
+        return any(p.speaking or now - p.spoke_at < VISITOR_QUIET_S for p in self._real(room))
+
     async def _wait_for_visitors(self, room: Room) -> bool:
-        """Hold the next line while a real person is talking, and shortly after."""
+        """Hold the next line while a real person is talking, and shortly after. Steady noise
+        must not freeze the demo: a wait that hits the cap is not repeated until real quiet."""
+        if not self._visitor_talking(room):
+            self._noisy.discard(room.room_id)
+            return True
+        if room.room_id in self._noisy:
+            return True
+        await self._set_state(room, "waiting")
         end = time.monotonic() + VISITOR_MAX_S
-        while time.monotonic() < end and any(
-            p.speaking or time.monotonic() - p.spoke_at < VISITOR_QUIET_S for p in self._real(room)
-        ):
+        while self._visitor_talking(room):
+            if time.monotonic() >= end:
+                self._noisy.add(room.room_id)
+                break
             if not await self._sleep(room, 0.2):
                 return False
+        await self._set_state(room, "playing")
         return True
 
     def _hold(self, room: Room, turn: Turn) -> float:

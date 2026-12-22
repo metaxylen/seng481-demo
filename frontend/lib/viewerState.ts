@@ -102,6 +102,9 @@ export function viewerReducer(state: ViewerState, action: ViewerAction): ViewerS
       const cameras = setCamera(state.cameras, msg.participant_id, msg.on);
       return cameras === state.cameras ? state : { ...state, cameras };
     }
+    case "demo_status":
+      // The saved demo meeting starts over: the old captions go.
+      return msg.state === "starting" ? { ...state, captions: [], speakers: [] } : state;
     case "meeting_ended":
       return { ...state, ended: true, speakers: [], cameras: [] };
     case "error":

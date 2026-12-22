@@ -211,3 +211,20 @@ describe("speakers of the saved demo meeting", () => {
     expect(roomReducer(lit, speaking("p_1", false)).speakers).toMatchObject([{ phase: "finishing" }]);
   });
 });
+
+describe("demo_status", () => {
+  it("clears captions, notes and answers on a new start, and nothing else", () => {
+    const line = { id: "d", speakerName: "Mark", text: "Hi", ts: 1, own: false };
+    const full = {
+      ...initialRoomState,
+      lines: [line],
+      assistant: { ...initialRoomState.assistant, available: true, questions: [] },
+    };
+    const finished = roomReducer(full, { type: "server", msg: { type: "demo_status", state: "finished" } });
+    expect(finished.lines).toEqual([line]);
+    expect(finished.demoState).toBe("finished");
+    const again = roomReducer(finished, { type: "server", msg: { type: "demo_status", state: "starting" } });
+    expect(again.lines).toEqual([]);
+    expect(again.assistant).toMatchObject({ available: true, notes: null });
+  });
+});

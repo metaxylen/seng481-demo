@@ -33,6 +33,7 @@ from app.protocol import (
     AskMessage,
     CameraMessage,
     ChatMessage,
+    DemoRestartMessage,
     EndMeetingMessage,
     ErrorCode,
     ErrorMessage,
@@ -311,6 +312,8 @@ async def _handle_join(websocket: WebSocket, services: Services, msg: JoinMessag
         await send_mic_snapshot(room, participant)
         await send_latest_live_summary(room, participant)
         start_chat_history(room, participant, services)  # T-60: the chat so far, in their language
+        if services.demo is not None:
+            await services.demo.send_status(room, participant)
     except BaseException:
         room.remove_participant(participant.participant_id)
         rooms.delete_if_empty(room.room_id)
@@ -392,6 +395,9 @@ async def websocket_loop(websocket: WebSocket, services: Services) -> None:
                 )
             elif isinstance(msg, LeaveMessage):
                 return
+            elif isinstance(msg, DemoRestartMessage):
+                if services.demo is not None:
+                    services.demo.restart(room)  # ignored outside the demo room
             elif isinstance(msg, ReactMessage):
                 if me is not None and not room.ended:
                     queue_reaction(room, me, msg.emoji)  # over the rate limit: dropped quietly

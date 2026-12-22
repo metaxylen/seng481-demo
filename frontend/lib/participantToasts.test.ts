@@ -18,3 +18,12 @@ describe("diffParticipants", () => {
     expect(diffParticipants([p("a", "Me"), p("b")], [p("b")], "a")).toEqual([]);
   });
 });
+
+describe("diffParticipants: the saved demo meeting", () => {
+  it("never toasts the recorded speakers", () => {
+    const recorded = { participant_id: "demo_1", name: "Mark", language: "en" };
+    const real = { participant_id: "r1", name: "Ayşe", language: "tr" };
+    expect(diffParticipants([], [recorded, real], "me")).toEqual([{ kind: "joined", name: "Ayşe" }]);
+    expect(diffParticipants([recorded, real], [], "me")).toEqual([{ kind: "left", name: "Ayşe" }]);
+  });
+});

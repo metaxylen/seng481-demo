@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUCKED_VOLUME, dubbingVolume, voiceLabel } from "@/lib/dubbing";
+import { DUCKED_VOLUME, dubbingVolume, isDubbedLine, voiceLabel } from "@/lib/dubbing";
 import { parseServerMessage } from "@/lib/protocol";
 
 describe("dubbing", () => {
@@ -19,5 +19,13 @@ describe("dubbing", () => {
     const base = { type: "tts_audio", utterance_id: "u1", mime_type: "audio/mpeg", audio_b64: "AA" };
     expect(parseServerMessage(JSON.stringify(base))?.type).toBe("tts_audio");
     expect(parseServerMessage(JSON.stringify({ ...base, speaker_id: "p_1", voice: 2 }))?.type).toBe("tts_audio");
+  });
+});
+
+describe("isDubbedLine", () => {
+  it("is true only for a translation, not for a speaker's own recording", () => {
+    expect(isDubbedLine({ sourceText: "Hi" })).toBe(true);
+    expect(isDubbedLine({})).toBe(false);
+    expect(isDubbedLine(undefined)).toBe(false);
   });
 });

@@ -12,3 +12,11 @@ export function dubbingVolume(othersSpeaking: boolean): number {
 export function voiceLabel(voice: number | null | undefined): string | null {
   return typeof voice === "number" && voice >= 0 ? `Voice ${voice + 1}` : null;
 }
+
+/**
+ * Whether the clip on a caption is a dub. The saved demo meeting also plays a speaker's own
+ * recording to listeners of their language: that line is not a translation.
+ */
+export function isDubbedLine(line: { sourceText?: string } | undefined): boolean {
+  return line?.sourceText !== undefined;
+}

@@ -27,7 +27,7 @@ class _Boom:
 @pytest.fixture(autouse=True)
 def _fast(monkeypatch):
     monkeypatch.setattr(replay, "GRACE_S", 0.2)
-    monkeypatch.setattr(replay, "ROUND_PAUSE_S", 0.2)
+    monkeypatch.setattr(replay, "RESTART_COOLDOWN_S", 0.3)
     monkeypatch.setattr(replay, "LEAD_IN_S", 0.0)
     rec = replay.Recording()
     rec.turns = [
@@ -182,7 +182,7 @@ def test_speaking_caption_and_voice_start_together_and_speaking_ends_after():
         _join(ws, name="Ayse", language="tr", tts=True)
         msgs = _collect(ws, lambda m: m["type"] == "speaking" and m["active"] is False)
         kinds = [m["type"] for m in msgs if m["type"] != "participants"]
-        kinds = [k for k in kinds if k != "mic"]
+        kinds = [k for k in kinds if k not in ("mic", "demo_status")]
         assert kinds == ["translation", "tts_audio", "speaking", "speaking"]
 
 
@@ -226,3 +226,84 @@ def test_replay_waits_while_a_visitor_is_talking(monkeypatch):
         ws.send_json({"type": "speaking", "active": False})
         time.sleep(1.0)
         assert len(room.entries) > said
+
+
+def _ping(ws):
+    """Ask for an immediate reply, so everything sent before it can be read."""
+    ws.send_json({"type": "join", "room_id": "x", "name": "x", "language": "en"})
+    return _collect(ws, lambda m: m["type"] == "error")[:-1]
+
+
+def _status(state):
+    return lambda m: m["type"] == "demo_status" and m["state"] == state
+
+
+def test_plays_once_then_stays_quiet_with_the_transcript_intact():
+    with TestClient(_app()) as c, c.websocket_connect("/ws") as ws:
+        _join(ws)
+        msgs = _collect(ws, _status("finished"), limit=400)
+        assert sum(m["type"] == "translation" for m in msgs) == 19
+        time.sleep(1.5)
+        room = c.app.state.services.rooms.get("canli-demo")
+        assert len(room.entries) == 19  # kept for the assistant and the transcript
+        after = _ping(ws)
+        assert not [m for m in after if m["type"] in ("translation", "demo_status")]
+        # a late joiner is told the meeting is over
+        with c.websocket_connect("/ws") as late:
+            _join(late, name="Late")
+            assert _collect(late, lambda m: m["type"] == "demo_status")[-1]["state"] == "finished"
+
+
+def test_play_again_restarts_from_line_one_for_everybody():
+    with (
+        TestClient(_app()) as c,
+        c.websocket_connect("/ws") as ws,
+        c.websocket_connect("/ws") as phone,
+    ):
+        _join(ws)
+        _join(phone, name="Guest", language="tr", viewer=True)
+        _collect(ws, lambda m: m["type"] == "translation" and m["speaker_name"] == "Lena")
+        phone.send_json({"type": "demo_restart"})  # any client may press it
+        for socket in (ws, phone):
+            # "clear your captions" comes first, then line one of the new round
+            seen = _collect(socket, lambda m: m.get("utterance_id") == "demo-2-0")
+            states = [m["state"] for m in seen if m["type"] == "demo_status"]
+            assert "starting" in states
+        room = c.app.state.services.rooms.get("canli-demo")
+        assert all(e.utterance_id.startswith("demo-2-") for e in room.entries)
+
+
+def test_play_again_after_the_end_and_double_presses_count_once():
+    with TestClient(_app()) as c, c.websocket_connect("/ws") as ws:
+        _join(ws)
+        _collect(ws, _status("finished"), limit=400)
+        room = c.app.state.services.rooms.get("canli-demo")
+        player = c.app.state.services.demo
+        assert player.restart(room) is True
+        assert player.restart(room) is False  # inside the cooldown
+        msgs = _collect(ws, lambda m: m["type"] == "translation")
+        assert [m["state"] for m in msgs if m["type"] == "demo_status"] == ["starting", "playing"]
+        assert msgs[-1]["utterance_id"] == "demo-2-0"
+
+
+def test_play_again_does_nothing_in_other_rooms():
+    with TestClient(_app()) as c, c.websocket_connect("/ws") as ws:
+        _join(ws, room="standup")
+        ws.send_json({"type": "demo_restart"})
+        msgs = _ping(ws)  # no error for the restart itself
+        assert not [m for m in msgs if m["type"] in ("error", "demo_status")]
+
+
+def test_steady_noise_cannot_freeze_the_demo(monkeypatch):
+    monkeypatch.setattr(replay, "VISITOR_MAX_S", 0.6)
+    with TestClient(_app()) as c, c.websocket_connect("/ws") as ws:
+        _join(ws)
+        _collect(ws, lambda m: m["type"] == "translation")
+        ws.send_json({"type": "speaking", "active": True})  # and it never stops
+        started = time.monotonic()
+        _collect(ws, _status("waiting"))
+        msgs = _collect(ws, lambda m: m["type"] == "demo_status" and m["state"] == "playing")
+        assert time.monotonic() - started < 3
+        for _ in range(4):
+            msgs = _collect(ws, lambda m: m["type"] == "translation")
+            assert not [m for m in msgs if m["type"] == "demo_status"]  # no second wait

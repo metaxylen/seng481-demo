@@ -175,6 +175,12 @@ class MicMessage(BaseModel):
     on: StrictBool
 
 
+class DemoRestartMessage(BaseModel):
+    """"Play again" in the saved demo room: from line one, for everybody. Any client."""
+
+    type: Literal["demo_restart"]
+
+
 class TtsPreferenceMessage(BaseModel):
     """Read-aloud on or off for me from now on (the join form's choice, changed mid-meeting)."""
 
@@ -235,6 +241,7 @@ ClientMessage = (
     | CameraMessage
     | MicMessage
     | TtsPreferenceMessage
+    | DemoRestartMessage
     | RtcOfferMessage
     | RtcAnswerMessage
     | RtcIceMessage
@@ -445,6 +452,14 @@ class ChatRelayMessage(BaseModel):
     target_language: str
     translated: bool
     ts: float
+
+
+class DemoStatusMessage(BaseModel):
+    """Where the saved demo meeting is (demo room only, everyone). `starting` also means
+    "clear your captions and notes"; `waiting` holds the next line for a visitor."""
+
+    type: Literal["demo_status"] = "demo_status"
+    state: Literal["starting", "playing", "waiting", "finished"]
 
 
 class MeetingEndedMessage(BaseModel):
