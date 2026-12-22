@@ -35,7 +35,8 @@ export function createProxy({ nextPort, backendPort }) {
   const server = http.createServer((req, res) => {
     if (req.url === "/share-origin") {
       // Where phones can reach this proxy: asked by a page that was opened as localhost.
-      const ip = lanAddress();
+      // A proxy bound to this machine only (tunnel mode) has no address phones can reach.
+      const ip = server.address().address.startsWith("127.") ? null : lanAddress();
       const origin = ip ? `http://${ip}:${server.address().port}` : null;
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       res.end(JSON.stringify({ origin }));

@@ -40,10 +40,18 @@
     --budget: 38dvh;
   }
 }
+/* Sizes below leave room for the longest caption of the recorded meeting with the line before it:
+   about 33.5rem of a 1440x900 screen belongs to the top line, the captions and the dock. */
+@media (min-width: 1440px) and (min-height: 801px) and (max-height: 999.98px) {
+  .cinema[data-recorded="true"] .vgrid {
+    --budget: max(38dvh, calc(100dvh - 33.5rem));
+  }
+}
+
 /* A 1080p screen has room to spare under the top line: the tiles take it. */
 @media (min-width: 1440px) and (min-height: 1000px) {
   .cinema[data-recorded="true"] .vgrid {
-    --budget: 48dvh;
+    --budget: 47dvh;
   }
 
   .cinema[data-recorded="true"] .vtile-initials {

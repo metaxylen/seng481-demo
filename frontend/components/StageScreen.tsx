@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO_ROOM_ID } from "@/lib/session";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { JoinQr } from "@/components/JoinQr";
@@ -150,10 +151,15 @@ export function StageScreen({ roomId }: { roomId: string }) {
         <div className="st-brand">
           <BrandMark className="st-mark" />
           <span className="st-room">{roomId}</span>
-          <span className="st-live" data-state={room.status}>
-            <i aria-hidden="true" />
-            {room.ended ? "Ended" : room.status === "open" ? "Live" : "Connecting…"}
-          </span>
+          {roomId === DEMO_ROOM_ID && room.status === "open" && !room.ended ? (
+            // The recorded meeting is not live: the same label as in the room.
+            <span className="st-recorded">Recorded demo meeting</span>
+          ) : (
+            <span className="st-live" data-state={room.status}>
+              <i aria-hidden="true" />
+              {room.ended ? "Ended" : room.status === "open" ? "Live" : "Connecting…"}
+            </span>
+          )}
         </div>
         {pair && pair.length === 2 && languages.length > 2 ? (
           <button

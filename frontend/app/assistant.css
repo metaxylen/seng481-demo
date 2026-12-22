@@ -38,6 +38,11 @@
   .cinema.cinema.cinema[data-card="open"] .dock-zone[data-transcript="closed"] {
     right: var(--card-reserve);
   }
+  /* Nothing is beside the card any more: with notes to show it grows up to the top line of the
+     tiles. The people and chat drawers sit above it, so with one open it keeps its short height. */
+  .cinema.cinema.cinema[data-card="open"]:not([data-chat]):not([data-people]) .assistant-card {
+    max-height: calc(100dvh - 4.25rem - 1.5rem);
+  }
 }
 
 /* Projectors and large screens: the answers are read from the back row. */
