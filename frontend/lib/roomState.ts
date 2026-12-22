@@ -300,6 +300,8 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         ],
       };
     case "translation":
+      // The saved demo meeting sends its captions again when this screen rejoins.
+      if (state.lines.some((l) => l.id === msg.utterance_id)) return state;
       return {
         ...state,
         // Their caption has landed: the "is speaking" line and the partial make way for it.

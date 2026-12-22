@@ -138,8 +138,35 @@ class DemoReplayer:
     async def send_status(self, room: Room, participant: Participant) -> None:
         """Tell a newcomer where the replay is (nothing outside the demo room)."""
         state = self._states.get(room.room_id)
-        if state is not None:
-            await participant.send(to_json(DemoStatusMessage(state=state)))
+        if state is None:
+            return
+        await participant.send(to_json(DemoStatusMessage(state=state)))
+        # Somebody who joins (or comes back) later reads what was already said, without audio.
+        for entry in list(room.entries):
+            if not entry.speaker_id.startswith("demo_"):
+                continue
+            if participant.stage:
+                languages = room.stage_languages() - {entry.source_language} or {entry.source_language}
+            else:
+                languages = {participant.language}
+            for language in sorted(languages):
+                await self._send(
+                    participant,
+                    to_json(
+                        TranslationMessage(
+                            utterance_id=entry.utterance_id,
+                            speaker_id=entry.speaker_id,
+                            speaker_name=entry.speaker_name,
+                            source_language=entry.source_language,
+                            target_language=language,
+                            source_text=entry.source_text,
+                            text=entry.translations.get(language, entry.source_text),
+                            translated=language != entry.source_language and language in entry.translations,
+                            ts=entry.ts,
+                            timings_ms=TIMINGS,
+                        )
+                    ),
+                )
 
     def seats_taken(self, room: Room) -> int:
         """Seats the virtual speakers hold: real people may still fill the whole room."""

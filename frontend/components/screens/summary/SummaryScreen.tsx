@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { KindIcon } from "@/components/Highlights";
-import { SpeakerChip, speakerTint, TINT_BG } from "@/components/SpeakerChip";
+import { assignTints, SpeakerChip, TINT_BG } from "@/components/SpeakerChip";
+import { SPEAKERS } from "@/components/screens/problem/logic";
 import { BACKEND_HTTP_URL } from "@/lib/config";
 import { languageLabel } from "@/lib/languages";
 import { DEMO_ROOM_ID, loadJoinInfo } from "@/lib/session";
@@ -100,6 +101,9 @@ function Message({ children }: { children: ReactNode }) {
 function Body({ data, language }: { data: MeetingSummary; language: string }) {
   const shares = speakingShares(data.speakers);
   const spoken = spokenLanguages(data.speakers);
+  // The same five colours as on "The problem", so a person keeps one colour through the talk.
+  const names = [...new Set([...SPEAKERS.map((s) => s.name), ...data.speakers.map((s) => s.name)])];
+  const tints = assignTints(names.map((name) => ({ name, own: false })));
   return (
     <main className={styles.body}>
       <p className={styles.summary} lang={language}>
@@ -137,7 +141,7 @@ function Body({ data, language }: { data: MeetingSummary; language: string }) {
             <ul className={styles.list}>
               {data.action_items.map((item, i) => (
                 <li key={`${i}-${item.task}`} className={styles.task}>
-                  <SpeakerChip name={item.owner ?? "?"} size="lg" className={styles.chip} />
+                  <SpeakerChip name={item.owner ?? "?"} tint={tints.get(item.owner ?? "")} size="lg" className={styles.chip} />
                   <div className={styles.taskText}>
                     <span lang={language}>{item.task}</span>
                     <span className={styles.meta}>
@@ -171,7 +175,7 @@ function Body({ data, language }: { data: MeetingSummary; language: string }) {
         <ul className={styles.people}>
           {(shares ?? data.speakers).map((s) => (
             <li key={s.name}>
-              <SpeakerChip name={s.name} size="lg" className={styles.chip} />
+              <SpeakerChip name={s.name} tint={tints.get(s.name)} size="lg" className={styles.chip} />
               <span className={styles.person}>
                 <strong>{s.name}</strong>
                 <span>{languageLabel(s.language)}</span>
@@ -181,7 +185,7 @@ function Body({ data, language }: { data: MeetingSummary; language: string }) {
               </span>
               {"percent" in s ? (
                 <span aria-hidden="true" className={styles.bar}>
-                  <span className={TINT_BG[speakerTint(s.name)]} style={{ width: `${s.percent}%` }} />
+                  <span className={TINT_BG[tints.get(s.name)!]} style={{ width: `${s.percent}%` }} />
                 </span>
               ) : null}
             </li>

@@ -140,13 +140,14 @@ function useReadAloud(room: RoomApi, initial: boolean) {
 
   // Only translated lines get audio (the server skips untranslated same-language text).
   useEffect(() => {
-    if (!enabled || muted || translatedCount === 0) return;
+    // Nothing new is coming once the recording has finished (a rejoin only repeats captions).
+    if (!enabled || muted || translatedCount === 0 || room.demoState === "finished") return;
     const audioAtStart = audioCountRef.current;
     const id = setTimeout(() => {
       if (audioCountRef.current === audioAtStart) setUnavailable(true);
     }, TTS_WAIT_MS);
     return () => clearTimeout(id);
-  }, [translatedCount, enabled, muted]);
+  }, [translatedCount, enabled, muted, room.demoState]);
 
   useEffect(() => {
     if (!unavailable) return;
@@ -424,6 +425,14 @@ function TopLine({
         </span>
       ) : null}
       {onPlayAgain ? <PlayAgainButton onPress={onPlayAgain} finished={finished} disabled={!live} /> : null}
+      {onPlayAgain && finished ? (
+        <Link
+          href="/summary"
+          className="flex min-h-11 shrink-0 items-center rounded-full bg-amber px-4 text-sm font-bold text-page transition-colors hover:bg-[#f5b752] max-sm:px-3"
+        >
+          Meeting summary
+        </Link>
+      ) : null}
       {waiting ? (
         // In the header so it covers no caption; under it on a phone, where the header is full.
         <p
