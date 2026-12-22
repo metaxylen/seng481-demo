@@ -631,7 +631,7 @@
    speaker's name. Both must fit under the tiles, so the sizes follow the height too. */
 @media (min-width: 1024px) {
   .cinema[data-recorded="true"] > main > [role="log"] {
-    padding-bottom: 10rem;
+    padding-bottom: 11.5rem;
   }
 
   .cinema[data-recorded="true"] .cap-stack {
@@ -661,6 +661,7 @@
 
   .cinema[data-recorded="true"] .cap[data-age="1"] .cap-text {
     min-width: 0;
+    max-width: none; /* one row of the whole stack, not the narrow measure in its own font size */
     font-size: calc(var(--cap, 1) * clamp(1.125rem, min(1.5vw, 2.6dvh), 1.625rem));
   }
 }

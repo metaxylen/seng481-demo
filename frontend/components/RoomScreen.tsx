@@ -346,6 +346,7 @@ function TopLine({
   recorded,
   onPlayAgain,
   finished = false,
+  waiting = false,
   roomId,
   demo,
   status,
@@ -366,6 +367,8 @@ function TopLine({
   /** The saved demo meeting's "Play again", and whether it has played to the end. */
   onPlayAgain?: () => void;
   finished?: boolean;
+  /** The saved demo meeting holds its next line while a visitor talks. */
+  waiting?: boolean;
   roomId: string;
   demo?: boolean;
   status: RoomApi["status"];
@@ -409,7 +412,7 @@ function TopLine({
           {status === "connecting" && reconnecting ? "Reconnecting" : STATUS_TEXT[status]}
         </span>
       </span>
-      {live ? (
+      {live && !waiting ? (
         <span
           title={recorded ? "The five speakers are a saved recording. Your audio is never stored." : "Audio is never stored"}
           className="hidden shrink-0 text-sm font-medium text-muted sm:inline"
@@ -418,6 +421,16 @@ function TopLine({
         </span>
       ) : null}
       {onPlayAgain ? <PlayAgainButton onPress={onPlayAgain} finished={finished} disabled={!live} /> : null}
+      {waiting ? (
+        // In the header so it covers no caption; under it on a phone, where the header is full.
+        <p
+          role="status"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-amber/50 bg-amber/12 px-3 py-1.5 text-sm font-bold text-amber max-sm:absolute max-sm:left-1/2 max-sm:top-full max-sm:z-30 max-sm:-translate-x-1/2 max-sm:whitespace-nowrap max-sm:bg-page"
+        >
+          <span aria-hidden="true" className="live-dot size-2 rounded-full bg-amber" />
+          Waiting for you to finish
+        </p>
+      ) : null}
       {demo ? (
         <span className="shrink-0 rounded-md border border-white/15 px-1.5 py-0.5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-muted max-sm:hidden">
           demo
@@ -898,6 +911,7 @@ function CinemaRoom({
           recorded={roomId === DEMO_ROOM_ID}
           onPlayAgain={roomId === DEMO_ROOM_ID ? room.restartDemo : undefined}
           finished={room.demoState === "finished"}
+          waiting={room.demoState === "waiting"}
           readAloud={demo ? undefined : { muted: readAloud.muted, toggle: readAloud.toggleMute }}
           voices={demo ? undefined : { hear: hearVoices, toggle: () => setHearVoices((on) => !on) }}
           isSpeaking={speaking.size > 0}
@@ -989,12 +1003,6 @@ function CinemaRoom({
             onDismiss={room.clearError}
             onReconnect={room.reconnect}
           />
-          {room.demoState === "waiting" ? (
-            <p role="status" className="glass glass-solid mx-auto flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-fg">
-              <span aria-hidden="true" className="live-dot size-2 rounded-full bg-amber" />
-              Waiting for you to finish
-            </p>
-          ) : null}
           {readAloud.unavailable ? (
             <p
               role="status"
