@@ -141,7 +141,13 @@ class DemoReplayer:
         if state is None:
             return
         await participant.send(to_json(DemoStatusMessage(state=state)))
-        # Somebody who joins (or comes back) later reads what was already said, without audio.
+        # Somebody who joins (or comes back) later gets the mic badges and reads what was already
+        # said, without audio. Audience phones never get mic badges.
+        if state in ("playing", "waiting", "finished") and (participant.stage or not participant.viewer):
+            for speaker in self._virtual(room):
+                await self._send(
+                    participant, to_json(MicStatusMessage(participant_id=speaker.participant_id, on=True))
+                )
         for entry in list(room.entries):
             if not entry.speaker_id.startswith("demo_"):
                 continue
