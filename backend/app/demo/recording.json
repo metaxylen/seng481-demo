@@ -48,14 +48,14 @@
     "es": "Hola a todos. El viernes lanzamos, así que veamos si estamos listos.",
     "fr": "Salut tout le monde. On lance vendredi, voyons si on est prêts."
    },
-   "duration_s": 2.95,
+   "duration_s": 2.97,
    "gap_s": 1.6,
    "audio_s": {
-    "orig": 2.95,
-    "tr": 3.88,
-    "de": 3.74,
-    "es": 4.02,
-    "fr": 3.04
+    "orig": 2.97,
+    "tr": 3.9,
+    "de": 3.76,
+    "es": 4.04,
+    "fr": 3.06
    }
   },
   {
@@ -68,14 +68,14 @@
     "es": "Hola. Os lo digo ya: tenemos un problema.",
     "fr": "Salut. Je préfère le dire tout de suite : on a un problème."
    },
-   "duration_s": 3.04,
+   "duration_s": 3.06,
    "gap_s": 1.5,
    "audio_s": {
-    "en": 2.02,
-    "orig": 3.04,
-    "de": 2.53,
-    "es": 2.67,
-    "fr": 3.37
+    "en": 2.04,
+    "orig": 3.06,
+    "de": 2.55,
+    "es": 2.69,
+    "fr": 3.39
    }
   },
   {
@@ -88,14 +88,14 @@
     "es": "Vale, ¿qué pasa?",
     "fr": "D'accord, qu'est-ce qui se passe ?"
    },
-   "duration_s": 1.46,
+   "duration_s": 1.48,
    "gap_s": 1.5,
    "audio_s": {
-    "orig": 1.46,
-    "tr": 1.18,
-    "de": 1.28,
-    "es": 1.18,
-    "fr": 2.02
+    "orig": 1.48,
+    "tr": 1.21,
+    "de": 1.3,
+    "es": 1.21,
+    "fr": 2.04
    }
   },
   {
@@ -108,14 +108,14 @@
     "es": "Los correos de confirmación tardan veinte minutos. Algunos ni llegan.",
     "fr": "Les mails de confirmation arrivent vingt minutes trop tard. Certains jamais."
    },
-   "duration_s": 5.41,
+   "duration_s": 5.43,
    "gap_s": 1.8,
    "audio_s": {
-    "en": 3.41,
-    "orig": 5.41,
-    "de": 4.67,
-    "es": 4.39,
-    "fr": 5.18
+    "en": 3.43,
+    "orig": 5.43,
+    "de": 4.69,
+    "es": 4.41,
+    "fr": 5.2
    }
   },
   {
@@ -125,17 +125,17 @@
     "en": "I saw that yesterday. Two of my test accounts got nothing.",
     "tr": "Dün ben de gördüm. İki deneme hesabıma hiçbir şey gelmedi.",
     "de": "Das hatte ich gestern auch. Zwei meiner Testkonten haben nichts bekommen.",
-    "es": "Ayer me pasó. A dos de mis cuentas de prueba no llegó nada.",
+    "es": "Ayer me pasó. A dos de mis cuentas de prueba no les llegó nada.",
     "fr": "J'ai vu ça hier. Deux de mes comptes de test n'ont rien reçu."
    },
-   "duration_s": 4.11,
+   "duration_s": 4.13,
    "gap_s": 1.7,
    "audio_s": {
-    "en": 3.41,
-    "tr": 3.27,
-    "orig": 4.11,
-    "es": 3.32,
-    "fr": 4.11
+    "en": 3.43,
+    "tr": 3.29,
+    "orig": 4.13,
+    "es": 3.99,
+    "fr": 4.13
    }
   },
   {
@@ -148,14 +148,14 @@
     "es": "Si pasa el viernes, soporte se va a ver desbordado.",
     "fr": "Si ça arrive vendredi, le support va être débordé."
    },
-   "duration_s": 2.53,
+   "duration_s": 2.55,
    "gap_s": 1.8,
    "audio_s": {
-    "en": 2.34,
-    "tr": 2.81,
-    "de": 2.67,
-    "es": 2.62,
-    "orig": 2.53
+    "en": 2.37,
+    "tr": 2.83,
+    "de": 2.69,
+    "es": 2.64,
+    "orig": 2.55
    }
   },
   {
@@ -168,34 +168,34 @@
     "es": "¿Pasamos el lanzamiento a la semana que viene?",
     "fr": "On repousse le lancement à la semaine prochaine ?"
    },
-   "duration_s": 1.93,
+   "duration_s": 1.95,
    "gap_s": 1.7,
    "audio_s": {
-    "orig": 1.93,
-    "tr": 1.69,
-    "de": 2.39,
-    "es": 2.16,
-    "fr": 2.25
+    "orig": 1.95,
+    "tr": 1.72,
+    "de": 2.41,
+    "es": 2.18,
+    "fr": 2.27
    }
   },
   {
    "speaker": "Lucía",
    "language": "es",
    "texts": {
-    "en": "I'd rather not. We've already announced Friday online.",
+    "en": "I'd rather not. We've already announced Friday on social media.",
     "tr": "Ertelemesek iyi olur. Cuma gününü sosyal medyada duyurduk bile.",
-    "de": "Lieber nicht. Wir haben Freitag schon online angekündigt.",
+    "de": "Lieber nicht. Wir haben Freitag schon in den sozialen Medien angekündigt.",
     "es": "Mejor que no. Ya hemos anunciado el viernes en redes.",
-    "fr": "J'aimerais mieux pas. On a déjà annoncé vendredi en ligne."
+    "fr": "J'aimerais mieux pas. On a déjà annoncé vendredi sur les réseaux."
    },
-   "duration_s": 2.99,
+   "duration_s": 3.02,
    "gap_s": 1.6,
    "audio_s": {
-    "en": 3.18,
-    "tr": 3.23,
-    "de": 3.27,
-    "orig": 2.99,
-    "fr": 3.27
+    "en": 3.57,
+    "tr": 3.25,
+    "de": 5.25,
+    "orig": 3.02,
+    "fr": 3.16
    }
   },
   {
@@ -208,14 +208,14 @@
     "es": "Quizá no haga falta. Puedo cambiar de servicio de correo.",
     "fr": "Ce n'est pas forcément nécessaire. Je peux changer de service d'envoi."
    },
-   "duration_s": 4.11,
+   "duration_s": 4.13,
    "gap_s": 1.8,
    "audio_s": {
-    "en": 3.41,
-    "orig": 4.11,
-    "de": 3.64,
-    "es": 3.18,
-    "fr": 3.37
+    "en": 3.43,
+    "orig": 4.13,
+    "de": 3.67,
+    "es": 3.2,
+    "fr": 3.39
    }
   },
   {
@@ -228,14 +228,14 @@
     "es": "¿Cuánto tardarías?",
     "fr": "Ça te prendrait combien de temps ?"
    },
-   "duration_s": 1.37,
+   "duration_s": 1.39,
    "gap_s": 1.5,
    "audio_s": {
-    "orig": 1.37,
-    "tr": 1.28,
-    "de": 1.37,
-    "es": 1.23,
-    "fr": 1.55
+    "orig": 1.39,
+    "tr": 1.3,
+    "de": 1.39,
+    "es": 1.25,
+    "fr": 1.58
    }
   },
   {
@@ -248,14 +248,14 @@
     "es": "Para el miércoles por la noche. La cuenta de reserva ya está creada.",
     "fr": "C'est fait mercredi soir. Le compte de secours est déjà prêt."
    },
-   "duration_s": 4.25,
+   "duration_s": 4.27,
    "gap_s": 1.8,
    "audio_s": {
-    "en": 3.41,
-    "orig": 4.25,
-    "de": 3.64,
-    "es": 4.43,
-    "fr": 3.6
+    "en": 3.43,
+    "orig": 4.27,
+    "de": 3.67,
+    "es": 4.46,
+    "fr": 3.62
    }
   },
   {
@@ -268,14 +268,14 @@
     "es": "Entonces el jueves lo pruebo con cincuenta cuentas nuevas.",
     "fr": "Alors jeudi, je teste avec cinquante nouveaux comptes."
    },
-   "duration_s": 4.06,
+   "duration_s": 4.08,
    "gap_s": 1.6,
    "audio_s": {
-    "en": 3.27,
-    "tr": 3.74,
-    "orig": 4.06,
-    "es": 3.74,
-    "fr": 3.27
+    "en": 3.29,
+    "tr": 3.76,
+    "orig": 4.08,
+    "es": 3.76,
+    "fr": 3.29
    }
   },
   {
@@ -288,14 +288,14 @@
     "es": "¿Y si el jueves sigue fallando?",
     "fr": "Et si ça bloque encore jeudi ?"
    },
-   "duration_s": 1.88,
+   "duration_s": 1.9,
    "gap_s": 1.7,
    "audio_s": {
-    "orig": 1.88,
-    "tr": 2.2,
-    "de": 2.11,
-    "es": 1.74,
-    "fr": 1.65
+    "orig": 1.9,
+    "tr": 2.23,
+    "de": 2.13,
+    "es": 1.76,
+    "fr": 1.67
    }
   },
   {
@@ -308,14 +308,14 @@
     "es": "Entonces pasamos al martes, y yo aviso a los primeros inscritos.",
     "fr": "Dans ce cas, on passe à mardi, et je préviens les premiers inscrits."
    },
-   "duration_s": 3.23,
+   "duration_s": 3.25,
    "gap_s": 1.9,
    "audio_s": {
-    "en": 2.81,
-    "tr": 2.9,
-    "de": 3.69,
-    "es": 3.18,
-    "orig": 3.23
+    "en": 2.83,
+    "tr": 2.92,
+    "de": 3.71,
+    "es": 3.2,
+    "orig": 3.25
    }
   },
   {
@@ -323,39 +323,39 @@
    "language": "en",
    "texts": {
     "en": "Deal. If Thursday's test passes, we launch on Friday.",
-    "tr": "Anlaştık. Perşembe testi geçersek cuma günü yayındayız.",
+    "tr": "Anlaştık. Perşembe testinden geçersek cuma günü yayındayız.",
     "de": "Abgemacht. Klappt der Test am Donnerstag, starten wir Freitag.",
     "es": "Hecho. Si la prueba del jueves sale bien, lanzamos el viernes.",
     "fr": "Marché conclu. Si le test de jeudi passe, on lance vendredi."
    },
-   "duration_s": 3.23,
+   "duration_s": 3.25,
    "gap_s": 2.0,
    "audio_s": {
-    "orig": 3.23,
-    "tr": 2.85,
-    "de": 3.46,
-    "es": 3.69,
-    "fr": 3.32
+    "orig": 3.25,
+    "tr": 3.39,
+    "de": 3.48,
+    "es": 3.71,
+    "fr": 3.34
    }
   },
   {
    "speaker": "Lucía",
    "language": "es",
    "texts": {
-    "en": "I'll schedule the announcement on Thursday, after the test.",
-    "tr": "Ben de duyuruyu perşembe günü, testten sonra zamanlarım.",
-    "de": "Dann plane ich die Ankündigung am Donnerstag nach dem Test ein.",
-    "es": "Yo programo el anuncio el jueves, después de la prueba.",
-    "fr": "Je programme l'annonce jeudi, après le test."
+    "en": "I'll set up the launch-day post on Thursday, after the test.",
+    "tr": "Ben de lansman günü paylaşımını perşembe günü, testten sonra ayarlarım.",
+    "de": "Dann plane ich am Donnerstag nach dem Test den Post für den Launch-Tag ein.",
+    "es": "Yo programo la publicación del día del lanzamiento el jueves, después de la prueba.",
+    "fr": "Je programme le post du jour du lancement jeudi, après le test."
    },
-   "duration_s": 3.09,
+   "duration_s": 3.99,
    "gap_s": 1.6,
    "audio_s": {
-    "en": 2.95,
-    "tr": 3.32,
-    "de": 3.41,
-    "orig": 3.09,
-    "fr": 2.58
+    "en": 3.16,
+    "tr": 4.08,
+    "de": 4.18,
+    "orig": 3.99,
+    "fr": 3.16
    }
   },
   {
@@ -363,19 +363,19 @@
    "language": "en",
    "texts": {
     "en": "Elif, switch by Wednesday night. Lena, results by Thursday noon.",
-    "tr": "Elif, servis çarşamba akşamına değişmiş olsun. Lena, sonuç perşembe öğlen.",
+    "tr": "Elif, servis çarşamba akşamına kadar değişsin. Lena, sonuçları perşembe öğlen isterim.",
     "de": "Elif, Wechsel bis Mittwochabend. Lena, Ergebnisse bis Donnerstagmittag.",
     "es": "Elif, el cambio antes del miércoles noche. Lena, resultados el jueves a mediodía.",
     "fr": "Elif, bascule mercredi soir. Lena, les résultats jeudi midi."
    },
-   "duration_s": 4.02,
+   "duration_s": 4.04,
    "gap_s": 1.8,
    "audio_s": {
-    "orig": 4.02,
-    "tr": 4.85,
-    "de": 4.43,
-    "es": 5.27,
-    "fr": 3.55
+    "orig": 4.04,
+    "tr": 5.43,
+    "de": 4.46,
+    "es": 5.29,
+    "fr": 3.57
    }
   },
   {
@@ -388,14 +388,14 @@
     "es": "Vale. Aviso en el grupo en cuanto esté cambiado.",
     "fr": "Ça marche. J'écris sur le groupe dès que c'est basculé."
    },
-   "duration_s": 2.67,
+   "duration_s": 2.69,
    "gap_s": 1.6,
    "audio_s": {
-    "en": 3.27,
-    "orig": 2.67,
-    "de": 3.78,
-    "es": 3.18,
-    "fr": 3.64
+    "en": 3.29,
+    "orig": 2.69,
+    "de": 3.81,
+    "es": 3.2,
+    "fr": 3.67
    }
   },
   {
@@ -408,14 +408,14 @@
     "es": "Gracias a todos. Hablamos el jueves.",
     "fr": "Merci à tous. On se reparle jeudi."
    },
-   "duration_s": 1.97,
+   "duration_s": 1.99,
    "gap_s": 1.6,
    "audio_s": {
-    "orig": 1.97,
-    "tr": 2.34,
-    "de": 1.65,
-    "es": 2.07,
-    "fr": 2.2
+    "orig": 1.99,
+    "tr": 2.37,
+    "de": 1.67,
+    "es": 2.09,
+    "fr": 2.23
    }
   }
  ]

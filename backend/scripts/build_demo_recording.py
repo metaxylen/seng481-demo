@@ -11,12 +11,13 @@ hand). This script renders, for every turn and every language of its texts, an E
 (multilingual model) in the speaker's own voice (`voice_id` in recording.json): the original
 line in the speaker's language (audio/NN_orig.mp3, played to listeners who read that language)
 and the dubbing in each other language (audio/NN_<lang>.mp3). Needs ELEVENLABS_API_KEY in
-backend/.env and ffmpeg; costs one ElevenLabs character per character of text. The length of each
+backend/.env and ffmpeg; every clip is levelled to -16 LUFS; costs one ElevenLabs character per character of text. The length of each
 original clip is written back to recording.json as duration_s.
 """
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,10 @@ DEMO = ROOT / "app" / "demo"
 RECORDING = DEMO / "recording.json"
 AUDIO = DEMO / "audio"
 MODEL_ID = "eleven_multilingual_v2"  # natural in all five languages; flash sounds flatter
+# Every clip is levelled to the same loudness, so no speaker drops away in a lecture hall.
+TARGET_LUFS = -16.0
+LUFS_TOLERANCE = 1.0
+PEAK_LIMIT_DB = -1.5  # true peak
 
 
 def to_mp3(src: Path, dst: Path) -> None:
@@ -40,6 +45,50 @@ def to_mp3(src: Path, dst: Path) -> None:
          "-c:a", "libmp3lame", "-b:a", "48k", str(dst)],
         check=True,
     )
+
+
+def loudness(path: Path) -> tuple[float, float]:
+    """Integrated loudness (LUFS) and true peak (dBFS) of a clip."""
+    report = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"],
+        check=True, capture_output=True, text=True,
+    ).stderr
+    summary = report[report.rindex("Summary:"):]
+    return (
+        float(re.search(r"I:\s+(-?[\d.]+) LUFS", summary).group(1)),
+        float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summary).group(1)),
+    )
+
+
+def normalise(path: Path) -> None:
+    """Bring a clip to TARGET_LUFS with a limiter for the peaks; its length does not change.
+    A clip already within tolerance is left alone, so running this again does nothing."""
+    level, peak = loudness(path)
+    if abs(level - TARGET_LUFS) <= LUFS_TOLERANCE and peak <= PEAK_LIMIT_DB:
+        return
+    gain, ceiling = TARGET_LUFS - level, PEAK_LIMIT_DB - 0.7
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "out.mp3"
+        for _ in range(8):  # the limiter eats some level and mp3 moves the peaks: adjust
+            limit = 10 ** (ceiling / 20)
+            chain = (
+                f"volume={gain:.2f}dB,aresample=96000,"
+                f"alimiter=limit={limit:.4f}:level=false:latency=true:attack=3:release=60"
+            )
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", chain, "-ac", "1",
+                 "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", str(out)],
+                check=True,
+            )
+            level, peak = loudness(out)
+            if abs(level - TARGET_LUFS) <= LUFS_TOLERANCE / 2 and peak <= PEAK_LIMIT_DB:
+                break
+            gain += TARGET_LUFS - level
+            if peak > PEAK_LIMIT_DB:
+                ceiling -= peak - PEAK_LIMIT_DB + 0.1
+        else:
+            raise SystemExit(f"{path.name}: could not reach the target ({level} LUFS, {peak} dB)")
+        path.write_bytes(out.read_bytes())
 
 
 def duration(path: Path) -> float:
@@ -73,6 +122,7 @@ def main() -> None:
                     to_mp3(raw, out)
                 chars += len(text)
                 print(f"rendered {out.name} ({len(text)} chars)")
+            normalise(out)
         turn["duration_s"] = duration(AUDIO / f"{i:02d}_orig.mp3")
         # Length of every clip a listener may hear, so the replay can wait for it to finish.
         turn["audio_s"] = {
