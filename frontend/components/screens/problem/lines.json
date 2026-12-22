@@ -1,0 +1,216 @@
+{
+ "speakers": [
+  {
+   "name": "Mark",
+   "language": "en"
+  },
+  {
+   "name": "Elif",
+   "language": "tr"
+  },
+  {
+   "name": "Lena",
+   "language": "de"
+  },
+  {
+   "name": "Lucía",
+   "language": "es"
+  },
+  {
+   "name": "Camille",
+   "language": "fr"
+  }
+ ],
+ "turns": [
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Hi all. We launch on Friday, so let's check we're ready.",
+    "tr": "Herkese merhaba. Cuma günü yayına çıkıyoruz, hazır mıyız bir bakalım.",
+    "de": "Hallo zusammen. Freitag gehen wir live, also: Sind wir bereit?",
+    "es": "Hola a todos. El viernes lanzamos, así que veamos si estamos listos.",
+    "fr": "Salut tout le monde. On lance vendredi, voyons si on est prêts."
+   }
+  },
+  {
+   "speaker": "Elif",
+   "texts": {
+    "en": "Hi. Up front: we've got a problem.",
+    "tr": "Selam. Baştan söyleyeyim, bir sorunumuz var.",
+    "de": "Hi. Ich sag's gleich: Wir haben ein Problem.",
+    "es": "Hola. Os lo digo ya: tenemos un problema.",
+    "fr": "Salut. Je préfère le dire tout de suite : on a un problème."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Okay, what's going on?",
+    "tr": "Tamam, ne oldu?",
+    "de": "Okay, was ist los?",
+    "es": "Vale, ¿qué pasa?",
+    "fr": "D'accord, qu'est-ce qui se passe ?"
+   }
+  },
+  {
+   "speaker": "Elif",
+   "texts": {
+    "en": "Sign-up emails arrive twenty minutes late. Some never arrive.",
+    "tr": "Kayıt onay e-postaları yirmi dakika geç geliyor, bazıları hiç gelmiyor.",
+    "de": "Die Bestätigungsmails kommen zwanzig Minuten zu spät. Manche gar nicht.",
+    "es": "Los correos de confirmación tardan veinte minutos. Algunos ni llegan.",
+    "fr": "Les mails de confirmation arrivent vingt minutes trop tard. Certains jamais."
+   }
+  },
+  {
+   "speaker": "Lena",
+   "texts": {
+    "en": "I saw that yesterday. Two of my test accounts got nothing.",
+    "tr": "Dün ben de gördüm. İki deneme hesabıma hiçbir şey gelmedi.",
+    "de": "Das hatte ich gestern auch. Zwei meiner Testkonten haben nichts bekommen.",
+    "es": "Ayer me pasó. A dos de mis cuentas de prueba no les llegó nada.",
+    "fr": "J'ai vu ça hier. Deux de mes comptes de test n'ont rien reçu."
+   }
+  },
+  {
+   "speaker": "Camille",
+   "texts": {
+    "en": "If that happens on Friday, support will be swamped.",
+    "tr": "Cuma günü de böyle olursa destek ekibi mesaja boğulur.",
+    "de": "Wenn das am Freitag passiert, wird der Support überrannt.",
+    "es": "Si pasa el viernes, soporte se va a ver desbordado.",
+    "fr": "Si ça arrive vendredi, le support va être débordé."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Should we push the launch to next week?",
+    "tr": "Lansmanı haftaya mı ertelesek?",
+    "de": "Sollen wir den Start auf nächste Woche verschieben?",
+    "es": "¿Pasamos el lanzamiento a la semana que viene?",
+    "fr": "On repousse le lancement à la semaine prochaine ?"
+   }
+  },
+  {
+   "speaker": "Lucía",
+   "texts": {
+    "en": "I'd rather not. We've already announced Friday on social media.",
+    "tr": "Ertelemesek iyi olur. Cuma gününü sosyal medyada duyurduk bile.",
+    "de": "Lieber nicht. Wir haben Freitag schon in den sozialen Medien angekündigt.",
+    "es": "Mejor que no. Ya hemos anunciado el viernes en redes.",
+    "fr": "J'aimerais mieux pas. On a déjà annoncé vendredi sur les réseaux."
+   }
+  },
+  {
+   "speaker": "Elif",
+   "texts": {
+    "en": "We may not have to. I can switch to another email service.",
+    "tr": "Ertelemek şart değil. Başka bir e-posta servisine geçebilirim.",
+    "de": "Müssen wir vielleicht nicht. Ich kann den Mail-Anbieter wechseln.",
+    "es": "Quizá no haga falta. Puedo cambiar de servicio de correo.",
+    "fr": "Ce n'est pas forcément nécessaire. Je peux changer de service d'envoi."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "How long would that take you?",
+    "tr": "Bu ne kadar sürer?",
+    "de": "Wie lange brauchst du dafür?",
+    "es": "¿Cuánto tardarías?",
+    "fr": "Ça te prendrait combien de temps ?"
+   }
+  },
+  {
+   "speaker": "Elif",
+   "texts": {
+    "en": "Done by Wednesday night. The backup account is already set up.",
+    "tr": "Çarşamba akşamına kadar hallederim, yedek hesabımız zaten hazır.",
+    "de": "Bis Mittwochabend. Das Ersatzkonto ist schon eingerichtet.",
+    "es": "Para el miércoles por la noche. La cuenta de reserva ya está creada.",
+    "fr": "C'est fait mercredi soir. Le compte de secours est déjà prêt."
+   }
+  },
+  {
+   "speaker": "Lena",
+   "texts": {
+    "en": "Then on Thursday I'll test it with fifty new accounts.",
+    "tr": "O zaman perşembe günü elli yeni hesapla denerim.",
+    "de": "Dann teste ich das am Donnerstag mit fünfzig neuen Konten.",
+    "es": "Entonces el jueves lo pruebo con cincuenta cuentas nuevas.",
+    "fr": "Alors jeudi, je teste avec cinquante nouveaux comptes."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "And if it still fails on Thursday?",
+    "tr": "Peki perşembe hâlâ sorun çıkarsa?",
+    "de": "Und wenn es am Donnerstag immer noch hakt?",
+    "es": "¿Y si el jueves sigue fallando?",
+    "fr": "Et si ça bloque encore jeudi ?"
+   }
+  },
+  {
+   "speaker": "Camille",
+   "texts": {
+    "en": "Then we move to Tuesday, and I'll tell the early sign-ups.",
+    "tr": "O zaman salıya alırız, ilk kaydolanlara da ben haber veririm.",
+    "de": "Dann gehen wir auf Dienstag, und ich sage den Vorangemeldeten Bescheid.",
+    "es": "Entonces pasamos al martes, y yo aviso a los primeros inscritos.",
+    "fr": "Dans ce cas, on passe à mardi, et je préviens les premiers inscrits."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Deal. If Thursday's test passes, we launch on Friday.",
+    "tr": "Anlaştık. Perşembe testinden geçersek cuma günü yayındayız.",
+    "de": "Abgemacht. Klappt der Test am Donnerstag, starten wir Freitag.",
+    "es": "Hecho. Si la prueba del jueves sale bien, lanzamos el viernes.",
+    "fr": "Marché conclu. Si le test de jeudi passe, on lance vendredi."
+   }
+  },
+  {
+   "speaker": "Lucía",
+   "texts": {
+    "en": "I'll set up the launch-day post on Thursday, after the test.",
+    "tr": "Ben de lansman günü paylaşımını perşembe günü, testten sonra ayarlarım.",
+    "de": "Dann plane ich am Donnerstag nach dem Test den Post für den Launch-Tag ein.",
+    "es": "Yo programo la publicación del día del lanzamiento el jueves, después de la prueba.",
+    "fr": "Je programme le post du jour du lancement jeudi, après le test."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Elif, switch by Wednesday night. Lena, results by Thursday noon.",
+    "tr": "Elif, servis çarşamba akşamına kadar değişsin. Lena, sonuçları perşembe öğlen isterim.",
+    "de": "Elif, Wechsel bis Mittwochabend. Lena, Ergebnisse bis Donnerstagmittag.",
+    "es": "Elif, el cambio antes del miércoles noche. Lena, resultados el jueves a mediodía.",
+    "fr": "Elif, bascule mercredi soir. Lena, les résultats jeudi midi."
+   }
+  },
+  {
+   "speaker": "Elif",
+   "texts": {
+    "en": "Will do. I'll post in the group once it's switched.",
+    "tr": "Tamamdır. Geçişi bitirince gruba yazarım.",
+    "de": "Mach ich. Ich schreibe in die Gruppe, sobald es umgestellt ist.",
+    "es": "Vale. Aviso en el grupo en cuanto esté cambiado.",
+    "fr": "Ça marche. J'écris sur le groupe dès que c'est basculé."
+   }
+  },
+  {
+   "speaker": "Mark",
+   "texts": {
+    "en": "Thanks, everyone. Talk to you on Thursday.",
+    "tr": "Herkese teşekkürler. Perşembe görüşürüz.",
+    "de": "Danke euch. Bis Donnerstag.",
+    "es": "Gracias a todos. Hablamos el jueves.",
+    "fr": "Merci à tous. On se reparle jeudi."
+   }
+  }
+ ]
+}
