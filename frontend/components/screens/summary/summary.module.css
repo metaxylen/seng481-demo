@@ -278,3 +278,9 @@
     overflow: visible;
   }
 }
+/* The foot stays free for the screen bar. */
+@media (min-width: 900px) {
+  .screen > main {
+    padding-bottom: 3.25rem;
+  }
+}

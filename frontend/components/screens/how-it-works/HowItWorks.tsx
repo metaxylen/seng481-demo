@@ -173,6 +173,15 @@ export function HowItWorks({ sentences }: { sentences: Sentence[] }) {
     setAt(next);
   };
 
+  // Coming back to this screen starts the walk from the first stage again.
+  useEffect(
+    () => () => {
+      setAt(0);
+      setChosen(0);
+    },
+    [],
+  );
+
   // Arrows walk the stages first; past either end the key moves on to the next screen.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

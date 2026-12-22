@@ -32,6 +32,15 @@ export function ProblemScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Coming back to this screen starts without the app again.
+  useEffect(
+    () => () => {
+      setTranslated(false);
+      setLine(FIRST_LINE);
+    },
+    [],
+  );
+
   // The right arrow first shows the app's answer, then moves on; the left arrow does the reverse.
   useEffect(() => {
     function onStep(e: KeyboardEvent) {

@@ -275,3 +275,12 @@
 .value .pair {
   margin-right: 0;
 }
+/* Keep the two directions apart, and the foot free for the screen bar. */
+.value .pair + .pair {
+  margin-left: 0.35em;
+}
+@media (min-width: 900px) {
+  .page {
+    padding-bottom: 3.25rem;
+  }
+}
