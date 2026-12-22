@@ -286,3 +286,11 @@
 .title {
   text-align: left;
 }
+
+/* The same column as the site header. */
+.top,
+.main {
+  width: 100%;
+  max-width: calc(96rem - 2 * var(--pad));
+  margin-inline: auto;
+}

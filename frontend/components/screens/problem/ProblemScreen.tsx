@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { assignTints, initials } from "@/components/SpeakerChip";
-import { FIRST_LINE, LANGUAGE_NAMES, lineOf, received, SPEAKERS, stepLine, TURNS } from "./logic";
+import { FIRST_LINE, LANGUAGE_NAMES, lineOf, received, SPEAKERS, TURNS } from "./logic";
 import { keepWhole } from "@/lib/recording";
 import styles from "./problem.module.css";
 
@@ -71,20 +71,11 @@ export function ProblemScreen() {
       </div>
 
       <nav className={`glass dock ${styles.lines}`} aria-label="Line from the meeting">
-        <button type="button" className={styles.arrow} aria-label="Previous line" onClick={() => setLine(stepLine(line, -1))}>
-          ‹
-        </button>
         {SPEAKERS.map((s) => (
           <button key={s.name} type="button" aria-pressed={s.name === speaker} onClick={() => setLine(lineOf(s.name))}>
             {s.name}
           </button>
         ))}
-        <button type="button" className={styles.arrow} aria-label="Next line" onClick={() => setLine(stepLine(line, 1))}>
-          ›
-        </button>
-        <span className={styles.position}>
-          {line + 1}/{TURNS.length}
-        </span>
       </nav>
     </section>
   );
