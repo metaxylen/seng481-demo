@@ -179,13 +179,13 @@
   grid-template-columns: calc(var(--u) * 12.5) minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
-  padding-block: calc(var(--u) * 0.31);
+  padding-block: calc(var(--u) * 0.16);
 }
 .hiw-rows li + li {
   border-top: 1px solid var(--line);
 }
 .hiw-rows p {
-  font-size: calc(var(--u) * 1.98);
+  font-size: calc(var(--u) * 1.84);
   line-height: 1.25;
 }
 .hiw-rows li[data-original] p,
@@ -386,4 +386,12 @@
   .hiw-track {
     display: none;
   }
+}
+
+.hiw-rows p {
+  line-height: 1.2;
+}
+.hiw-codes,
+.hiw-snip {
+  font-size: calc(var(--u) * 1.15);
 }
