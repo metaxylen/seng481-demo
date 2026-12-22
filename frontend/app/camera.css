@@ -661,7 +661,8 @@
   }
 
   /* The older line shows no original: its empty box must not take half of the row. */
-  .cinema[data-recorded="true"] .cap[data-age="1"] :is(.lang-chip, .cap-orig-wrap) {
+  .cinema[data-recorded="true"] .cap[data-age="1"] .lang-chip,
+  .cinema[data-recorded="true"] .cap[data-age="1"] .cap-orig-wrap {
     display: none;
   }
 
