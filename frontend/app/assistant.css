@@ -24,24 +24,35 @@
   }
 }
 
-/* Tiles, captions and dock share one centre axis: with the card open all three give up the same
+/* Avatar tiles, captions and dock share one centre axis: with the card open all three give up the same
    strip on the right, so nothing sits under it; with the card closed all three use the whole page. */
 @media (min-width: 1280px) {
-  .cinema.cinema.cinema.cinema[data-card="open"] > .vgrid-wrap,
-  .cinema.cinema.cinema.cinema[data-card="open"] > section[aria-label="People"] {
+  .cinema.cinema.cinema.cinema[data-card="open"]:not([data-hero]) > .vgrid-wrap,
+  .cinema.cinema.cinema.cinema[data-card="open"]:not([data-hero]) > section[aria-label="People"] {
     margin-right: 0;
     padding-right: calc(0.75rem + var(--card-reserve));
   }
-  .cinema.cinema.cinema.cinema[data-card="open"] > main > [role="log"] {
+  .cinema.cinema.cinema.cinema[data-card="open"]:not([data-hero]) > main > [role="log"] {
     padding-right: calc(2.5rem + var(--card-reserve));
   }
-  .cinema.cinema.cinema[data-card="open"] .dock-zone[data-transcript="closed"] {
+  .cinema.cinema.cinema[data-card="open"]:not([data-hero]) .dock-zone[data-transcript="closed"] {
     right: var(--card-reserve);
   }
   /* Nothing is beside the card any more: with notes to show it grows up to the top line of the
      tiles. The people and chat drawers sit above it, so with one open it keeps its short height. */
-  .cinema.cinema.cinema[data-card="open"]:not([data-chat]):not([data-people]) .assistant-card {
+  .cinema.cinema.cinema[data-card="open"]:not([data-hero]):not([data-chat]):not([data-people]) .assistant-card {
     max-height: calc(100dvh - 4.25rem - 1.5rem);
+  }
+}
+
+/* With cameras on the video keeps the whole width, as before: the card sits under it and only the
+   captions and the dock move aside, as far as they need to. */
+@media (min-width: 1280px) {
+  .cinema.cinema[data-card="open"][data-hero="true"] > main > [role="log"] {
+    padding-right: calc(2.5rem + max(0px, min(var(--card-reserve) - 2.5rem, 62rem + 2 * var(--card-reserve) - 100vw)));
+  }
+  .cinema[data-card="open"][data-hero="true"] .dock-zone[data-transcript="closed"] {
+    right: max(0px, calc(49rem + 2 * var(--card-reserve) - 100vw));
   }
 }
 
